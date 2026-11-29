@@ -28,7 +28,16 @@ if(!l)return Response.redirect(u.origin+'/en/',308);
 if(['style.css','logo.svg','robots.txt'].includes(l)){return new Response(l==='style.css'?css:l==='logo.svg'?logo:'User-agent: *\nDisallow: /',{headers:{'Content-Type':l==='style.css'?'text/css':l.endsWith('svg')?'image/svg+xml':'text/plain'}})}
 if(!Object.hasOwn(locales,l)||!messages[l])return new Response('404',{status:404});const t=messages[l],base='/'+l+'/';try{
 if(route==='image-search'){return layout(u,l,imageSearchLabel(l),imageSearchPage(l))}
-if(!route){const h=await read('/AllProducts/'),ps=cards(h),total=Number(h.match(/class="results-summary">([\d,]+)/i)?.[1]?.replace(/,/g,''));if(!ps.length)throw Error('source');await prepareProductNames(ps.slice(0,9).map(p=>p.name),l);const p=ps[0];return layout(u,l,'FansBuy '+t[1],'<section class=hero><div class=intro><h1>FansBuy<br>'+e(t[1])+'.</h1><p>'+e(t[7])+'</p>'+search(l)+'<div class=links><a href="'+base+'spreadsheet/">'+e(t[10])+(total?' ('+total.toLocaleString(l)+')':'')+'</a></div></div><a class=feature href="'+base+'product'+p.path+'"><img src="'+e(p.img)+'" alt="'+e(title(p.name,l,p.path))+'"><span class=caption><b>'+e(title(p.name,l,p.path))+'</b><span class=price>'+money(p.price,l)+'</span></span></a></section><div class=sect><h2>'+e(t[11])+'</h2><a href="'+base+'spreadsheet/">'+e(t[12])+'</a></div>'+chipList(l,'AllProducts')+'<div class=grid>'+ps.slice(1,9).map(p=>tile(p,l)).join('')+'</div>')}
+if(!route){
+ const listing=await read('/AllProducts/'), products=cards(listing).slice(0,8);
+ if(!products.length)throw Error('source');
+ await prepareProductNames(products.map(item=>item.name),l);
+ const total=Number(listing.match(/class="results-summary">([\d,]+)/i)?.[1]?.replace(/,/g,''));
+ const catalogTitle='FansBuy '+t[1];
+ const hero='<section class="home-search"><div class="home-panel"><h1>FansBuy <span>'+e(t[1])+'</span></h1><p>'+e(t[7])+'</p>'+search(l)+chipList(l,'AllProducts')+'</div></section>';
+ const count=total?' <small>'+total.toLocaleString(l)+'</small>':'';
+ return layout(u,l,catalogTitle,hero+'<section class="home-products"><div class="sect"><h2>'+e(t[11])+'</h2><a href="'+base+'spreadsheet/">'+e(t[12])+count+'</a></div><div class="grid">'+products.map(p=>tile(p,l)).join('')+'</div></section>');
+}
 if(route==='categories'){return layout(u,l,t[2],'<section class=listing><h1>'+e(t[2])+'</h1>'+chipList(l,'')+'</section>')}
 if(route==='spreadsheet'){const cat=cats.includes(u.searchParams.get('category'))?u.searchParams.get('category'):'AllProducts',p=Math.min(10000,Math.max(1,parseInt(u.searchParams.get('page'))||1)),q=(u.searchParams.get('q')||'').slice(0,180);const h=await read('/'+cat+'/?'+new URLSearchParams({page:String(Math.ceil(p/3)),q:localSourceQuery(q,l)})),all=cards(h),offset=((p-1)%3)*20,ps=all.slice(offset,offset+20);await prepareProductNames(ps.map(x=>x.name),l);const total=Number(h.match(/class="results-summary">([\d,]+)/i)?.[1]?.replace(/,/g,'')||all.length),max=Math.max(1,Math.ceil(total/20));if(p>max){u.searchParams.set('page',max);return Response.redirect(u.href,302)}return layout(u,l,t[1],'<section class=listing><h1>'+e(t[1])+'</h1>'+search(l,q)+chipList(l,cat)+'<div class=sect><h2>'+e(t[13].split('|')[cats.indexOf(cat)])+'</h2><span class=meta>'+total.toLocaleString(l)+' '+e(t[13].split('|')[cats.indexOf(cat)])+' · '+p.toLocaleString(l)+' / '+max.toLocaleString(l)+'</span></div><div class=grid>'+ps.map(x=>tile(x,l)).join('')+'</div>'+(!ps.length?e(t[27]):'')+pages(u,p,max,t)+'</section>')}
 if(route==='product'&&productPath.test('/'+rest.join('/'))){
