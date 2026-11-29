@@ -14,5 +14,9 @@
   ],
   "build": {
     "command": "node build.mjs"
+  },
+  "assets": {
+    "directory": "./dist/sitemaps",
+    "html_handling": "none"
   }
 }

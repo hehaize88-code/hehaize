@@ -17,4 +17,28 @@ const worker = [
   ...modules.map(read)
 ];
 fs.mkdirSync('dist/server', {recursive:true});
-fs.writeFileSync('dist/server/index.js', worker.join('\n'));
+const script = worker.join('\n');
+fs.writeFileSync('dist/server/index.js', script);
+
+// Render the same canonical routes as the application, once per deployment.
+const {default: app} = await import('data:text/javascript;base64,' + Buffer.from(script).toString('base64'));
+const output = 'dist/sitemaps';
+fs.mkdirSync(output, {recursive:true});
+const index = new URL('https://pikobuyfindshub.com/sitemap.xml');
+async function writeMap(url) {
+  const response = await app.fetch(new Request(url));
+  if (response.status !== 200 || !response.headers.get('content-type')?.includes('xml')) {
+    throw new Error('Invalid sitemap response for ' + url.pathname);
+  }
+  const xml = await response.text();
+  fs.writeFileSync(output + url.pathname, xml);
+  return xml;
+}
+for (const match of (await writeMap(index)).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const url = new URL(match[1]);
+  if (url.origin !== index.origin || !/^\/sitemap-[a-z]+\.xml$/.test(url.pathname)) {
+    throw new Error('Unexpected sitemap URL ' + url.href);
+  }
+  await writeMap(url);
+}
+fs.writeFileSync(output+'/_headers', '/sitemap*.xml\n  Content-Type: application/xml; charset=utf-8\n  Cache-Control: public, max-age=900\n');
