@@ -1,0 +1,33 @@
+name: Localize PikoBuy Finds Hub articles
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pikobuyfindshub-com/src/reading/**'
+      - 'pikobuyfindshub-com/src/questions.txt'
+      - 'pikobuyfindshub-com/scripts/localize.py'
+concurrency:
+  group: pikobuyfindshub-editorial
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pikobuyfindshub-com
+      - run: python3 pikobuyfindshub-com/scripts/localize.py
+      - name: Publish completed language editions
+        run: |
+          git add pikobuyfindshub-com/src/editions
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish translated PikoBuy Finds Hub editorial editions"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

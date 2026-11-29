@@ -10,6 +10,19 @@ const references={
 const publication='2026-11-29';
 const frontMatter=slug=>[articles[slug][0].slice(2),articles[slug][1]];
 const translatedBlocks=new Map();
+const editionCache=new Map();
+async function staticReading(l,id){
+ if(!readingEditions[l])return null;
+ if(!editionCache.has(l)){
+  const bytes=Uint8Array.from(atob(readingEditions[l]),c=>c.charCodeAt(0));
+  const json=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  editionCache.set(l,json.content);
+ }
+ const book=editionCache.get(l),latest=[...readingOrder].reverse();
+ if(id==='latest')return [...book.faq.slice(-2),...book.faq.slice(-4,-2),...latest.slice(0,3).flatMap(s=>book[s].slice(0,2))];
+ if(id==='index')return latest.flatMap(s=>book[s].slice(0,2));
+ return book[id];
+}
 async function readingTranslation(group,l) {
  const opts={client:'dict-chrome-ex',sl:'en',tl:l==='zh'?'zh-CN':l};
  const query=new URLSearchParams(opts);
@@ -33,6 +46,7 @@ async function readingTranslation(group,l) {
 }
 async function readingText(l,id,lines){
  if(l==='en')return lines;
+ const edition=await staticReading(l,id);if(edition)return edition;
  const key=publicOrigin+'/_reading-cache/2/'+l+'/'+id;
  if(translatedBlocks.has(key))return translatedBlocks.get(key);
  const edge=globalThis.caches?.default,hit=await edge?.match(key);
