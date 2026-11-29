@@ -13,7 +13,7 @@ async function sitemap(path){
  if(!/^\/assets\/visual-index\/[a-f0-9]{16}\/titles\.json$/.test(manifest.titles.url))throw Error();
  const paths=Object.keys(await get(manifest.titles.url)).filter(p=>productPath.test(p));
  if(!paths.length||paths.length!==manifest.indexedProductCount)throw Error();
- return xml('<urlset xmlns="'+ns+'">'+['','spreadsheet/','categories/','guide/','image-search/',...paths.map(p=>'product'+p)].map(p=>'<url><loc>'+publicOrigin+'/'+lang+'/'+p+'</loc></url>').join('')+'</urlset>');
+ return xml('<urlset xmlns="'+ns+'">'+['','spreadsheet/','categories/','guide/','image-search/','faq/','articles/',...articleSlugs.map(s=>'articles/'+s+'/'),...paths.map(p=>'product'+p)].map(p=>'<url><loc>'+publicOrigin+'/'+lang+'/'+p+'</loc></url>').join('')+'</urlset>');
  }catch{return new Response('Catalogue temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
 }
 function htmlMetadata(u,l,status){
