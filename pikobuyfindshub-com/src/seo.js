@@ -7,6 +7,8 @@ function seoHead(u,l,status){
  return '<link rel="canonical" href="'+e(url.href)+'">'+[...Object.keys(locales),'x-default'].map(k=>'<link rel="alternate" hreflang="'+k+'" href="'+e(alt(k==='x-default'?'en':k))+'">').join('');
 }
 function seoRoute(u){
+ if(u.pathname==='/BingSiteAuth.xml')return new Response('<?xml version="1.0"?><users><user>5C3F81E3632C3A1AB9E5CF1F80D171BD</user></users>',{headers:{'Content-Type':'application/xml; charset=utf-8'}});
+
  if(u.pathname==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html',{headers:{'content-type':'text/html; charset=utf-8'}});
  if(u.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /_visual/\nSitemap: '+publicOrigin+'/sitemap.xml\n',{headers:{'content-type':'text/plain; charset=utf-8'}});
  const index=u.pathname==='/sitemap.xml',lang=u.pathname.match(/^\/sitemap-([a-z]+)\.xml$/)?.[1];
