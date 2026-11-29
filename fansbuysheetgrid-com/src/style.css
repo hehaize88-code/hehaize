@@ -14,3 +14,15 @@ body{background:#fff;color:#231d21}header{background:#262126;color:white;max-wid
 .home-panel .chips{justify-content:center;gap:8px;margin:16px auto 0;max-width:790px}.home-panel .chip{color:#fff;font-size:.87rem;border-color:#ffffff48;background:#ffffff0d;padding:5px 12px}.home-panel .chip:hover,.home-panel .chip:focus-visible{background:#fff;color:#292128}.home-products .sect small{font-size:.85em}
 .vis #visual-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0}.vis .drop label{position:relative}.vis .drop .action{display:inline-block;padding:10px 22px;border-radius:24px;background:#bd193b;color:white;font-weight:650}.vis .drop input:focus-visible+.action{outline:3px solid #202127;outline-offset:3px}
 @media(max-width:620px){.home-search{margin:12px 0 22px;border-radius:14px}.home-panel .chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.home-panel .go{padding-inline:14px}.home-panel .find{margin-top:18px}.home-panel p{font-size:.96rem}}
+
+.reading-section{max-width:1230px;margin:2rem auto;padding:0 1.25rem}
+.reading-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+.reading-card{display:block;border:1px solid #dcd6d7;border-radius:14px;background:white;padding:1.1rem;color:inherit;text-decoration:none}
+.reading-card:hover,.reading-card:focus-visible{border-color:#ad153d}
+.reading-card h3{font-size:1.12rem;line-height:1.32;margin:0 0 .55rem}
+.reading-card p{margin:0;color:#4f4650;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.reading{max-width:780px;margin:2rem auto;padding:0 1.2rem;line-height:1.65;overflow-wrap:anywhere}
+.reading h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:.7em 0 .35em}
+.reading h2{font-size:1.45rem;line-height:1.3;margin:1.8em 0 .5em}
+.reading time{color:#655c61}.reading-intro{font-size:1.13em}
+.reading details{scroll-margin-top:6rem;padding:.8em 0;border-bottom:1px solid #e7dfe1}.reading summary{cursor:pointer;font-weight:600}
