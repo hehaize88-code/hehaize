@@ -7,7 +7,7 @@ const styles = ['style.css', 'detail-upgrade.css'];
 const worker = [
   define('editorialNav', Object.fromEntries(fs.readdirSync('src/content').map(file => {
     const bytes = fs.readFileSync('src/content/' + file);
-    return [file.split('.')[0], JSON.parse(file.endsWith('.gz') ? gunzipSync(bytes) : bytes).labels[0]];
+    return [file.split('.')[0], JSON.parse(file.endsWith('.gz') ? gunzipSync(bytes) : bytes).labels.slice(0, 2)];
   }))),
   define('readingBundles', Object.fromEntries(fs.readdirSync('src/content').map(file => {
     const bytes = fs.readFileSync('src/content/' + file);
