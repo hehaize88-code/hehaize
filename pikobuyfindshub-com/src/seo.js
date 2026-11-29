@@ -14,6 +14,6 @@ function seoRoute(u){
  const index=u.pathname==='/sitemap.xml',lang=u.pathname.match(/^\/sitemap-([a-z]+)\.xml$/)?.[1];
  if(!index&&(!lang||!Object.hasOwn(locales,lang)))return null;
  const type=index?'sitemapindex':'urlset',entry=index?'sitemap':'url';
- const paths=index?Object.keys(locales).map(k=>'/sitemap-'+k+'.xml'):['','spreadsheet/','categories/','guide/','image-search/',...productPaths.map(p=>'product'+p)].map(p=>'/'+lang+'/'+p);
+ const paths=index?Object.keys(locales).map(k=>'/sitemap-'+k+'.xml'):['','spreadsheet/','categories/','guide/','articles/',...Object.keys(articles).map(s=>'articles/'+s+'/'),'image-search/',...productPaths.map(p=>'product'+p)].map(p=>'/'+lang+'/'+p);
  return new Response('<?xml version="1.0" encoding="UTF-8"?><'+type+' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'<'+entry+'><loc>'+publicOrigin+p+'</loc></'+entry+'>').join('')+'</'+type+'>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=900'}});
 }

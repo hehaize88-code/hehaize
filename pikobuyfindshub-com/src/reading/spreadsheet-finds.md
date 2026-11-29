@@ -1,0 +1,30 @@
+# How to use the PikoBuy spreadsheet to compare two finds
+Two listings can share a photograph and still lead to different products. Follow a pair of jackets through the catalogue and decide which details deserve a second look.
+
+## Start with one decision
+Suppose you want a lightweight jacket that closes at the neck and has pockets deep enough for your phone. Typing a brand into a spreadsheet may produce several pages of results, many featuring nearly identical black garments. Before opening twenty tabs, write down what would make a jacket unsuitable. In this case a decorative chest pocket is unimportant, but shallow side pockets would rule it out. That short description gives you a reason to open certain results and to close others. It also gives you something more useful to ask a seller than whether the jacket is good quality.
+
+Open the jackets category and look at the outlines of the garments. A photograph of a model wearing the jacket can tell you where the hem sits relative to the pockets. A flat photograph might show the fastenings more clearly. Save two listings that between them answer most of your questions. Leave yourself one sentence about the outstanding question beside each link. A shortlist works because you can retrace a choice after leaving the site.
+
+## Read a row as an introduction
+The product card groups a picture, a seller-derived title and a displayed item price. A title can describe a collection containing several designs. The card photograph can represent just one of them. Open the detail page before treating the card as a description of what you will receive. Zoom the main image and then select the thumbnail for the version you would actually order. Look for the neck fastening again. If it disappears in the chosen photograph, the difference matters more than the similarity between the two cards.
+
+Switching the site's language helps with ordinary product descriptions, colours and sizes. A brand, seller code or model identifier may look identical in two languages. Preserve those identifiers in your notes. They let you find the same option again if another page uses a different translation. The original marketplace item number is particularly helpful when a seller edits a product title. Record it alongside the option, since an item number alone can cover several jackets and sizes.
+
+## Compare like with like
+Put both finalists in the same display currency. Take a note of the item price, the selected version and the time of your comparison. Open each corresponding listing on PikoBuy and check which colour and size the purchase page currently displays. A lower starting price might belong to a different option. Keep an unresolved price as an open question until you can reproduce it for the exact combination. Comparing the cheapest option on one listing with the preferred size on another gives an attractive but misleading saving.
+
+Now compare measurements from the seller's chart, if available. A medium from the first listing may have the same garment width as a large from the second. Check how the seller measures the width and whether the chart is for that exact design. A lining, dropped shoulder or elasticated hem can change how two otherwise similar measurements feel. If the chart lacks the one dimension you need, note the missing dimension explicitly. This is where one clear question can save another hour of browsing.
+
+## Give each photograph a job
+Use the gallery to check the visible construction. For the jacket example, find the pocket opening, the seam that forms the pocket and an angle showing the collar closed. Those are three different questions. A large number of photographs from the same angle still leaves the third unanswered. A picture showing an open zip does not establish that the zip runs smoothly. For an expensive or difficult-to-return choice, decide which of these uncertainties you can accept before moving on.
+
+Warehouse inspection photographs serve another purpose. PikoBuy's shopping guide describes inspection after an item arrives at its warehouse. Earlier public photos can help you recognise details worth checking later. Your own order photos let you compare the delivered jacket with your saved selection. Keep the colour code and measurements beside the photographs for that later comparison. When there are no warehouse photos for a find, you can still evaluate its seller listing and ask for the missing information.
+
+## Decide whether to open the order
+Imagine jacket A has the preferred collar, a clear measurement chart and no picture of the pocket depth. Jacket B has a convincing pocket photograph but no size information for the available colour. If fit is the harder issue to resolve, asking about the pocket on A is a reasonable next step. Someone who needs a jacket to fit over protective equipment might reach the opposite decision. The comparison is doing its job when you can explain why one missing fact matters more than the others.
+
+Before continuing, open the original listing again from the saved link. Confirm the item number, option name, size, currency and quantity. Keep the international shipping estimate in a separate line of your notes. PikoBuy's guide places international shipping after the warehouse stage, so a catalogue price cannot answer what the finished parcel will cost. If both jackets still suit your needs, compare their packed measurements or request them before treating a small item-price difference as decisive.
+
+## Leave a shortlist you can reopen
+A useful final note reads much like a message to your future self. It names the jacket, identifies the exact option, records one measurement and explains the remaining uncertainty. Include the link that reopened correctly and the date you checked it. When a seller removes a colour or a link goes stale, these details let you search the catalogue for an alternative without reconstructing your original reasoning. Your shortlist is complete when you can return tomorrow and recover both the product and the reason you chose it.
