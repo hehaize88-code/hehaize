@@ -1,0 +1,16 @@
+{
+  "name": "hipobuysheetgrid-com",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "hipobuysheetgrid.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.hipobuysheetgrid.com",
+      "custom_domain": true
+    }
+  ]
+}
