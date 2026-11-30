@@ -1,0 +1,19 @@
+{
+  "name": "oopbuysheetgrid-com",
+  "main": "dist/server/index.js",
+  "build": {
+    "command": "node build.mjs"
+  },
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "oopbuysheetgrid.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.oopbuysheetgrid.com",
+      "custom_domain": true
+    }
+  ]
+}
