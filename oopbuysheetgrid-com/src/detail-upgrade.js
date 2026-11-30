@@ -1,4 +1,4 @@
-const publicSellerStyles = false;
+const publicSellerStyles = true;
 const productLabels={
  "en": {
   "gallery": "Product photos",
