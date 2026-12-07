@@ -77,13 +77,14 @@ function resizeFingerprint(image) {
  fetch('similar/?asset=manifest').then(r=>r.ok?r.json():null).then(manifest=>{
    if(!manifest)return;
    root.querySelector('[data-products]').textContent=format.format(manifest.indexedProductCount);
-   root.querySelector('[data-images]').textContent=format.format(manifest.indexedImageCount-manifest.sellerImageCount);
+   root.querySelector('[data-images]').textContent=format.format(manifest.indexedImageCount);
  }).catch(()=>{});
  async function search(file){
    const job=++current;
    worker?.terminate(); matches.replaceChildren();retry.hidden=true;progress.hidden=true;preview.hidden=true;
    if(objectURL)URL.revokeObjectURL(objectURL);
-   if(!acceptsImage(file)){display.textContent=words[7];return}
+   if(!acceptsImage(file)){lastFile=null;root.querySelector('.filename').textContent='';display.textContent=words[7];return}
+   root.querySelector('.filename').textContent=file.name||'';
    lastFile=file;objectURL=URL.createObjectURL(file);preview.src=objectURL;
    try{
      await preview.decode();if(job!==current)return;preview.hidden=false;
@@ -98,15 +99,15 @@ function resizeFingerprint(image) {
        if(data.progress){progress.max=data.total;progress.value=data.progress;
          display.textContent=words[6]+' '+data.progress.toLocaleString(document.documentElement.lang)+' / '+data.total.toLocaleString(document.documentElement.lang);return}
        worker.terminate();progress.hidden=true;display.textContent=data.rows.length?words[5]:words[9];
-       const links=[];
+       const links=[],displayedPaths=[];
        for(const row of data.rows){
          const m=/^\/([a-z0-9-]+)\/(\d+)\.html$/.exec(row.path);if(!m)continue;
          const url=new URL(row.image,'https://cnbuycha.com');if(url.protocol!=='https:'||!['cnbuycha.com','www.cnbuycha.com'].includes(url.hostname)&&!url.hostname.endsWith('.geilicdn.com'))continue;
          const a=document.createElement('a'),pic=new Image(),heading=document.createElement('h3');a.className='card';
          a.href='../product/'+m[1]+'~'+m[2]+'/?photo='+encodeURIComponent(url.href);
-         heading.textContent=row.title;links.push(heading);pic.src=url.href;pic.referrerPolicy='no-referrer';pic.alt='';pic.loading='lazy';a.append(pic,heading);matches.append(a);
+         heading.textContent=row.title;links.push(heading);displayedPaths.push(row.path);pic.src=url.href;pic.referrerPolicy='no-referrer';pic.alt='';pic.loading='lazy';a.append(pic,heading);matches.append(a);
        }
-       if(document.documentElement.lang!=='en'&&links.length){const p=new URLSearchParams({asset:'names'});data.rows.forEach(row=>p.append('path',row.path));try{const res=await fetch('similar/?'+p);const names=await res.json();if(job===current)links.forEach((h,i)=>{if(names[i])h.textContent=names[i]})}catch{}}
+       if(document.documentElement.lang!=='en'&&links.length){const p=new URLSearchParams({asset:'names'});displayedPaths.forEach(path=>p.append('path',path));try{const res=await fetch('similar/?'+p);const names=await res.json();if(job===current)links.forEach((h,i)=>{if(names[i])h.textContent=names[i]})}catch{}}
      };
      worker.postMessage(query);
    }catch{if(job===current){display.textContent=words[10];retry.hidden=false}}
@@ -163,8 +164,7 @@ async function compactSearch(manifest, query, get, onProgress, limit) {
         paths.add(path);
         let best = null;
         for (const [image,hash,color,kind] of images) {
-          if (kind === 'gallery') continue;
-          if (!['source','style','qc','detail'].includes(kind)) throw Error('Unexpected image kind');
+          if (!['source','style','qc','detail','gallery'].includes(kind)) throw Error('Unexpected image kind');
           searched++;
           const score = scorePhoto(hash, color, features);
           if (!best || score < best.score) {
@@ -176,11 +176,11 @@ async function compactSearch(manifest, query, get, onProgress, limit) {
       }
       if (count !== shard.count) throw Error('Incomplete image shard');
       loaded += count;
-      onProgress(searched, manifest.indexedImageCount - manifest.sellerImageCount);
+      onProgress(searched, manifest.indexedImageCount);
     }
   }
   await Promise.all(Array.from({length:4},lane));
-  if (loaded !== manifest.indexedImageCount || searched !== manifest.indexedImageCount-manifest.sellerImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
+  if (loaded !== manifest.indexedImageCount || searched !== manifest.indexedImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
   matches.sort((a,b) => a.score-b.score || a.p.path.localeCompare(b.p.path));
   const weak = !matches.length || matches[0].score > .24;
   const items = weak ? [] : matches.filter(x => x.score <= Math.min(.24, matches[0].score + .075)).slice(0,limit);
@@ -202,7 +202,7 @@ async function compactSearch(manifest, query, get, onProgress, limit) {
 function visualView({lang,t,escape:e}){
  const words=visualLabels[lang]||visualLabels[lang.split('-')[0]]||visualLabels.en;
  const fmt=new Intl.NumberFormat(lang);
- return '<section class="listing" id="photo-search" data-words="'+e(JSON.stringify(words))+'"><h1>'+e(words[0])+'</h1><p>'+e(t.sheet)+' · '+'<span data-products>'+fmt.format(photoSignatures.indexedProductCount)+'</span> &nbsp; '+e(t.gallery)+' · '+'<span data-images>'+fmt.format(photoSignatures.indexedImageCount-photoSignatures.sellerImageCount)+'</span></p><label class="upload">'+e(words[2])+'<input type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>'+e(words[3])+'</small></label><img class="preview" style="max-height:100px;max-width:180px;object-fit:contain" alt="" hidden><p><output aria-live="polite"></output></p><progress hidden></progress><button class="retry" hidden>'+e(words[4])+'</button><div class="cards" id="matches"></div></section><script>('+photoPicker.toString()+')()</script>';
+ return '<section class="listing" id="photo-search" data-words="'+e(JSON.stringify(words))+'"><h1>'+e(words[0])+'</h1><p>'+e(t.sheet)+' · '+'<span data-products>'+fmt.format(photoSignatures.indexedProductCount)+'</span> &nbsp; '+e(t.gallery)+' · '+'<span data-images>'+fmt.format(photoSignatures.indexedImageCount)+'</span></p><div class="upload"><label class="photo-select"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="photo-instructions"><span>'+e(words[2])+'</span></label> <span class="filename" dir="auto"></span><small id="photo-instructions">'+e(words[3])+'</small></div><img class="preview" style="max-height:100px;max-width:180px;object-fit:contain" alt="" hidden><p><output aria-live="polite"></output></p><progress hidden></progress><button class="retry" hidden>'+e(words[4])+'</button><div class="cards" id="matches"></div></section><script>('+photoPicker.toString()+')()</script>';
 }
 const indexRoots=['https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net','https://cssbuychina.net'];
 async function imageIndexFile(path){
