@@ -107,7 +107,7 @@ function resizeFingerprint(image) {
          a.href='../product/'+m[1]+'~'+m[2]+'/?photo='+encodeURIComponent(url.href);
          heading.textContent=row.title;links.push(heading);displayedPaths.push(row.path);pic.src=url.href;pic.referrerPolicy='no-referrer';pic.alt='';pic.loading='lazy';a.append(pic,heading);matches.append(a);
        }
-       if(document.documentElement.lang!=='en'&&links.length){const p=new URLSearchParams({asset:'names'});displayedPaths.forEach(path=>p.append('path',path));try{const res=await fetch('similar/?'+p);const names=await res.json();if(job===current)links.forEach((h,i)=>{if(names[i])h.textContent=names[i]})}catch{}}
+       if(links.length){const p=new URLSearchParams({asset:'names'});displayedPaths.forEach(path=>p.append('path',path));try{const res=await fetch('similar/?'+p);const names=await res.json();if(job===current)links.forEach((h,i)=>{if(names[i])h.textContent=names[i]})}catch{}}
      };
      worker.postMessage(query);
    }catch{if(job===current){display.textContent=words[10];retry.hidden=false}}
