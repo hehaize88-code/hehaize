@@ -1,0 +1,19 @@
+{
+  "name": "hipobuyfinds-site",
+  "main": "dist/server/index.js",
+  "build": {
+    "command": "node build.mjs"
+  },
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "hipobuyfinds.site",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.hipobuyfinds.site",
+      "custom_domain": true
+    }
+  ]
+}
