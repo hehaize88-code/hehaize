@@ -1,0 +1,19 @@
+{
+  "name": "superbuypicks-site",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "build": {
+    "command": "node build.mjs"
+  },
+  "routes": [
+    {
+      "pattern": "superbuypicks.site",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.superbuypicks.site",
+      "custom_domain": true
+    }
+  ]
+}
