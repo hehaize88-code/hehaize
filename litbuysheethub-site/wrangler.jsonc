@@ -1,0 +1,11 @@
+{
+  "name": "litbuysheethub-site",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "build": {"command": "node build.mjs"},
+  "routes": [
+    {"pattern": "litbuysheethub.site", "custom_domain": true},
+    {"pattern": "www.litbuysheethub.site", "custom_domain": true}
+  ]
+}
