@@ -43,7 +43,11 @@ function chipList(l,cat){const labels=messages[l][13].split('|');return '<div cl
 function tile(p,l){return '<a class=tile href="/'+l+'/product'+p.path+'"><img loading=lazy src="'+e(p.img)+'" alt="'+e(title(p.name,l,p.path))+'"><h3>'+e(title(p.name,l,p.path))+'</h3><span class=price>'+money(p.price,l)+'</span></a>'}
 function pages(u,p,max,t){const link=n=>{let v=new URLSearchParams(u.search);v.set('page',n);return '?'+e(v)};return '<div class=pages>'+(p>1?'<a href="'+link(p-1)+'">'+e(t[25])+'</a>':'')+'<form>'+[...u.searchParams].filter(([k])=>['q','category'].includes(k)).map(([k,v])=>'<input type=hidden name="'+k+'" value="'+e(v)+'">').join('')+'<input aria-label="'+e(t[1])+'" type=number min=1 max="'+max+'" name=page value="'+p+'"> / '+max+' <button>'+e(t[37])+'</button></form>'+(p<max?'<a href="'+link(p+1)+'">'+e(t[26])+'</a>':'')+'</div>'}
 export default {async fetch(request){const u=new URL(request.url),[l,route,...rest]=u.pathname.split('/').filter(Boolean);
-if(u.protocol!=='https:'||u.hostname==='www.oopbuyfinds.store')return Response.redirect(siteRoot+u.pathname+u.search,308);
+if(u.protocol!=='https:'){u.protocol='https:';return Response.redirect(u.href,308);}
+if(u.hostname==='www.oopbuyfinds.store'){
+ if(!l && u.pathname==='/')return Response.redirect(u.origin+'/en/'+u.search,302);
+ u.hostname='oopbuyfinds.store';
+}
 if(u.pathname==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html',{headers:{'content-type':'text/html'}});
 if(u.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /_visual/\nSitemap: '+siteRoot+'/sitemap.xml\n',{headers:{'content-type':'text/plain; charset=utf-8'}});
 if(u.pathname==='/sitemap.xml'||/^\/sitemap-[a-z]+\.xml$/.test(u.pathname))return sitemapResponse(u.pathname);
