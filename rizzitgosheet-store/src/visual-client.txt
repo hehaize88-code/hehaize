@@ -213,6 +213,31 @@ function launchVisualSearch() {
     }catch(error){if(!signal.aborted){status.textContent=words[decoded?8:10];retry.hidden=false;}}
     finally{URL.revokeObjectURL(objectUrl);if(!signal.aborted)progress.hidden=true}
   }
+  // Keep the complete match set and switch only the visible mobile range.
+  const mobile=matchMedia('(max-width:740px)');
+  const pages=document.createElement('div');
+  pages.className='result-pages';
+  results.before(pages);
+  function paginate(){
+    const cards=Array.from(results.children), size=12;
+    pages.replaceChildren();
+    cards.forEach(card=>card.hidden=false);
+    if(!mobile.matches||cards.length<=size)return;
+    function select(start){
+      cards.forEach((card,i)=>card.hidden=i<start||i>=start+size);
+      Array.from(pages.children).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i*size===start)));
+    }
+    for(let start=0;start<cards.length;start+=size){
+      const btn=document.createElement('button');
+      btn.type='button';btn.textContent=(start+1)+'–'+Math.min(start+size,cards.length);
+      btn.setAttribute('aria-controls',results.id);
+      btn.onclick=()=>select(start);
+      pages.append(btn);
+    }
+    select(0);
+  }
+  new MutationObserver(paginate).observe(results,{childList:true});
+  mobile.addEventListener('change',paginate);
   const input=el('file');
   function searchSelection(){
     const file=input.files[0];

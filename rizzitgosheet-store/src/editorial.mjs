@@ -28,6 +28,16 @@ export async function renderEditorial(parts,l){
 }
 export function marks(l){
  return '<script>('+function(txt){
+ const narrow=matchMedia('(max-width:740px)')
+ const panels=document.querySelectorAll('.ed details,.below details')
+ function groupPanels(){
+   for(const panel of panels){
+     if(narrow.matches)panel.setAttribute('name','mobile-reading')
+     else panel.removeAttribute('name')
+   }
+ }
+ groupPanels()
+ narrow.addEventListener('change',groupPanels)
  let cache={}
  try{cache=JSON.parse(localStorage.getItem('rg-hearts')||'{}')}catch{}
  const header=document.querySelector('header .controls'),flag=document.createElement('button')

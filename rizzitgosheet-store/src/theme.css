@@ -6,3 +6,46 @@ main .chips{overflow:auto;scrollbar-width:thin;flex-wrap:nowrap;padding-bottom:8
 @media(max-width:400px){header .controls select{max-width:72px}.logo{zoom:.73}header .controls{gap:1px}}
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 25px}.quick a{display:flex;align-items:center;gap:12px;padding:15px 18px;border-radius:14px;border:1px solid #e2e5db;font-weight:600}.quick svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.quick small{margin-left:auto;font-size:17px}.quick a:hover{background:#f2f9de;text-decoration:none}.help a{text-decoration:underline;color:#272b26}
 @media(max-width:740px){.quick{gap:6px;margin:12px 0}.quick a{padding:10px 4px;text-align:center;font-size:12px;line-height:1.2;flex-direction:column;justify-content:center;overflow-wrap:anywhere;gap:6px}.quick small{display:none}.quick svg{width:18px;height:18px}}
+
+/* Compact portrait layouts. Keep the catalogue offsets and desktop grids intact. */
+@media(max-width:740px){
+  main,.ed,.pd,.sheet,.vis,.below,footer{overflow-wrap:anywhere}
+  .sheet .bar{gap:4px 12px}
+  .sheet .bar h1,.ed h1,.vis.vis h1{font-size:clamp(23px,6.8vw,29px);line-height:1.13;letter-spacing:-.03em;margin:0 0 8px}
+  .sheet .bar strong{font-size:13px}
+  .sheet .querybox{display:grid;grid-template-columns:minmax(0,1fr) 40px auto;border-radius:15px;padding:5px;gap:4px}
+  .sheet .querybox input[type=search]{width:100%;grid-column:1;grid-row:1;font-size:16px}
+  .sheet .querybox .camera{grid-column:2;grid-row:1;justify-self:center}
+  .sheet .querybox button{grid-column:3;grid-row:1;padding:10px 12px;max-width:30vw}
+  .sheet .querybox select{grid-column:1/-1;width:100%;max-width:none;padding:7px 10px;background:#f6f8f2;border-radius:10px;font-size:14px}
+  .sheet .paging{margin:6px 0;gap:4px 8px}
+  .sheet .paging button{padding:9px 12px}
+  main .grid,main .batch-cards{row-gap:12px}
+  main .card .name{margin:6px 0 2px;line-height:1.26}
+  .ed,.below{margin:16px auto}
+  .ed summary,.below summary{padding:10px 0;line-height:1.35;min-height:44px}
+  .ed details p,.below details p,.ed article p{line-height:1.55;margin:0 0 12px}
+  .ed details[open] summary,.below details[open] summary{color:#395900}
+  .ed .ed-sources{margin-top:14px}
+  .ed .ed-sources a{font-size:14px;padding:4px 0}
+  .ed>h2{display:block;margin:16px 0 4px;font-size:19px}
+  .story{padding:12px}
+  .pd .pd-purchase h1{font-size:23px;line-height:1.18}
+  .pd .pd-price{font-size:23px;margin:10px 0}
+  .pd .pd-media,.pd .pd-options{margin-top:16px;padding-top:12px}
+  .pd .pd-actions>*{min-width:0}
+  .vis #visual-results:not(:empty){max-height:none;overflow:visible}
+  .vis .result-pages{display:flex;gap:8px;margin:12px 0}
+  .result-pages button{border:1px solid #d7dccd;background:white;color:inherit;border-radius:24px;padding:10px 18px;min-height:42px}
+  .result-pages [aria-pressed=true]{background:var(--lime);border-color:var(--lime);font-weight:700}
+  .vis #visual-results .card[hidden]{display:none}
+  footer{margin-top:12px;line-height:1.4}
+}
+@media(max-width:740px) and (max-height:730px){
+  main>.grid .card .frame,.sheet .card .frame,.vis .card .frame{height:min(42vw,18svh)}
+  .welcome{padding:15px 12px 10px;margin-bottom:12px}
+  .sheet .chips{margin:6px 0}
+  .ed summary,.below summary{padding:8px 0}
+  .ed article p,.ed details p{font-size:15px;line-height:1.5}
+  .below .bar{margin:12px 0 6px}
+}
