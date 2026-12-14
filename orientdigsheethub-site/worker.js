@@ -1218,8 +1218,8 @@ const analytics='<script async src="https://www.googletagmanager.com/gtag/js?id=
 const verification='<meta name="google-site-verification" content="RiclWMFx7NKLCt4GODx8QLF-aGeGCafhKHLLy_4GATU" /><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD" />'
 export default {async fetch(req,env,ctx){
  const u=new URL(req.url),p=u.pathname
- if(u.hostname==='www.'+hostname||u.protocol==='http:'){u.protocol='https:';u.host=hostname;return Response.redirect(u.href,308)}
- if(u.hostname!==hostname)return new Response('Not found',{status:404})
+ if(u.hostname!==hostname&&u.hostname!=='www.'+hostname)return new Response('Not found',{status:404})
+ if(u.protocol==='http:'){u.protocol='https:';return Response.redirect(u.href,308)}
  if(!['GET','HEAD'].includes(req.method))return new Response('',{status:405})
  if(p==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /options/\nDisallow: /sample/\nSitemap: '+origin+'/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8'}})
  if(p==='/sitemap.xml'){
