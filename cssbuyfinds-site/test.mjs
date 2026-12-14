@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import app from './dist/server/index.js'
+import {langs} from './locales.mjs'
+const articles=[...'abc'].flatMap(c=>JSON.parse(readFileSync('editorial-'+c+'.json','utf8')))
+import {readFileSync} from 'node:fs'
+const faq=JSON.parse(readFileSync('faq-data.json','utf8'))
+assert.equal(Object.keys(langs).length,24)
+assert(faq.length>20)
+assert.equal(articles.length,10)
+const page=async path=>{const r=await app.fetch(new Request('https://preview.local/'+path),{});assert.equal(r.status,200,path);return r.text()}
+global.fetch=async u=>{
+ const url=new URL(u)
+ if(url.hostname!=='cnbuycha.com')return new Response('',{status:503})
+ if(url.pathname==='/shoes/3475.html')return new Response('<h1>Timberland x Louis Vuitton</h1><div class="product-id">ID: 7880141682</div><meta itemprop="price" content="66.67"><img itemprop="image" src="/images/item.jpg"><a href="https://weidian.com/item.html?itemID=7880141682"></a>')
+ const offset=(Number(url.searchParams.get('page')||1)-1)*60
+ return new Response('<div class="results-summary">6,364 products</div>'+Array.from({length:Math.min(60,6364-offset)},(_,i)=>'<article class="product-card"><a href="/shoes/'+(offset+i+1)+'.html"><img src="/item.png"><h3>Test</h3><div class="product-price">1</div></a></article>').join(''))
+}
+for(const lang of Object.keys(langs)){
+ const html=await page(lang+'/product/shoes/3475.html')
+ assert(html.includes('type=micro&amp;id=7880141682'))
+ assert(!html.includes('undefined'))
+}
+for(const size of [12,60]){
+ const seen=new Set()
+ for(let p=1;p<=Math.ceil(6364/size);p++){
+ const html=await page('en/spreadsheet/?size='+size+'&page='+p)
+ for(const [,i] of html.matchAll(/class="card" href="[^"]*?shoes\/(\d+).html/g))seen.add(i)
+ }
+ assert.equal(seen.size,6364)
+}
+for(const a of articles){
+ const body=await page('en/articles/'+a.slug+'/')
+ assert(body.includes('application/ld+json'))
+ assert(a.sections.flatMap(x=>x.paragraphs).join(' ').split(/\s+/).length>=900)
+}
+console.log('24 locales, 638 pagination cases, 10 articles, '+faq.length+' FAQ')
+const xml=await page('sitemap.xml')
+const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
+assert.equal(new Set(urls).size,6724)
+assert.equal(urls.length,6724)
+assert(urls.every(u=>u.startsWith('https://cssbuyfinds.site/')))
+assert(urls.includes('https://cssbuyfinds.site/en/product/shoes/3475.html'))
+for(const p of ['http://cssbuyfinds.site/','https://www.cssbuyfinds.site/en/'])assert.equal((await app.fetch(new Request(p))).status,308)
