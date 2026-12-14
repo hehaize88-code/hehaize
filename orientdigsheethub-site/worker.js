@@ -1238,10 +1238,10 @@ const hostname='orientdigsheethub.site',origin='https://'+hostname
 const xmlEscape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const standard=['/','/faq','/articles','/image-search',...Ia.map(cat=>'/?cat='+cat),...editorial.articles.map(a=>'/articles/'+a.slug),...Object.keys(locales).filter(x=>x!=='en').map(x=>'/?lang='+x)]
 let lastMap
-async function sitemap(){
+async function sitemap(refresh=true){
  if(lastMap?.until>Date.now())return lastMap.xml
  let paths=fallbackPaths
- try{
+ if(refresh)try{
  const r=await fetch(de+'/sitemap.xml',{signal:AbortSignal.timeout(5500),cf:{cacheEverything:true,cacheTtl:600}})
  if(r.ok){
  const p=new Set(Array.from((await r.text()).matchAll(/<loc>https:\/\/(?:www\.)?cnbuycha\.com(\/[a-z0-9-]+\/\d+\.html)<\/loc>/ig),x=>x[1]))
@@ -1250,7 +1250,7 @@ async function sitemap(){
  }
  }catch{}
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...standard,...paths].map(x=>'<url><loc>'+origin+xmlEscape(x)+'</loc></url>').join('\n')+'\n</urlset>'
- lastMap={until:Date.now()+600000,xml}
+ if(refresh)lastMap={until:Date.now()+600000,xml}
  return xml
 }
 function canonical(u){
@@ -1263,13 +1263,23 @@ function canonical(u){
 }
 const analytics='<script async src="https://www.googletagmanager.com/gtag/js?id=G-QT79WCV482"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-QT79WCV482");</script>'
 const verification='<meta name="google-site-verification" content="RiclWMFx7NKLCt4GODx8QLF-aGeGCafhKHLLy_4GATU" /><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD" />'
-export default {async fetch(req){
+export default {async fetch(req,env,ctx){
  const u=new URL(req.url),p=u.pathname
  if(u.hostname==='www.'+hostname||u.protocol==='http:'){u.protocol='https:';u.host=hostname;return Response.redirect(u.href,308)}
  if(u.hostname!==hostname)return new Response('Not found',{status:404})
  if(!['GET','HEAD'].includes(req.method))return new Response('',{status:405})
  if(p==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /options/\nDisallow: /sample/\nSitemap: '+origin+'/sitemap.xml\n',{headers:{'Content-Type':'text/plain; charset=utf-8'}})
- if(p==='/sitemap.xml')return new Response(await sitemap(),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=600','X-Content-Type-Options':'nosniff'}})
+ if(p==='/sitemap.xml'){
+ const key=origin+'/sitemap.xml'
+ const response=xml=>new Response(xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=600','X-Content-Type-Options':'nosniff'}})
+ let result
+ if(ctx&&typeof caches!=='undefined'){
+ try{result=await caches.default.match(key)}catch{}
+ if(!result)ctx.waitUntil(sitemap().then(xml=>caches.default.put(key,response(xml))).catch(()=>{}))
+ }
+ if(!result)result=response(await sitemap(false))
+ return req.method==='HEAD'?new Response(null,{headers:result.headers}):result
+ }
  if(p==='/favicon.ico')return Response.redirect('https://orientdig.com/site.ico',302)
  if(p!=='/'&&p.endsWith('/')){u.pathname=p.replace(/\/+$/,'');return Response.redirect(u.href,308)}
  let r=await storefront.fetch(req)
