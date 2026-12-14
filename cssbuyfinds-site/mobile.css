@@ -55,3 +55,58 @@
   .portal-hero>*{min-width:0}
   .portal .querybox input[type=search]{width:0}
 }
+.saved-pages[hidden]{display:none}
+@media(max-width:740px){
+  main,header,.portal header,footer{width:93%}
+  header .mainnav{width:100%;order:3;gap:16px;padding:4px 0}
+  header .controls{gap:3px;max-width:100%}
+  .controls .language-picker{position:static}
+  .portal .portal-hero{padding:14px 0;gap:6px}
+  .portal .portal-poster{min-height:112px}
+  .portal .portal-tiles{padding-bottom:14px}
+  .portal .portal-tiles a{padding:6px 9px;overflow-wrap:anywhere}
+  .portal .portal-lower{padding-top:14px}
+  .portal .portal-lower .grid{gap:12px 10px;margin-bottom:16px}
+  .portal .portal-lower .card .frame{height:min(42vw,20svh)}
+  .portal .portal-lower .card .name{margin:6px 0 2px}
+  .bar{flex-wrap:wrap;gap:4px 10px}
+  .sheet .bar h1,.vis h1,main>h1,.ed h1{font-size:clamp(23px,6vw,29px);overflow-wrap:anywhere}
+  .sheet .bar strong{font-size:14px}
+  .sheet .querybox input[type=search]{width:0;min-width:42px;padding-inline:5px}
+  .sheet .querybox select{max-width:26vw;padding-inline:3px}
+  .sheet .paging{margin:7px 0;gap:6px}
+  .sheet .paging :is(button,a,input){padding:7px;min-height:36px}
+  .sheet .grid,#saved{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .sheet .card,#saved a{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;column-gap:12px;row-gap:3px;padding:8px 0;border-bottom:1px solid #e3ebe8;position:relative;padding-right:41px;overflow-wrap:anywhere}
+  .sheet .grid .card .frame,#saved a img{width:clamp(62px,10svh,92px);height:clamp(62px,10svh,92px);grid-row:1/3;border-radius:9px;align-self:center}
+  .sheet .grid .card .frame{overflow:visible;position:static}
+  .sheet .grid .card .frame img{border-radius:9px}
+  .sheet .grid .card .heart,#saved a .heart{right:0;top:50%;transform:translateY(-50%);width:40px;height:42px}
+  .sheet .grid .card .name,#saved a span{margin:0;font-size:14px;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:end}
+  #saved a span{grid-row:1/3;align-self:center}
+  .sheet .card .price{font-size:15px;align-self:start;color:#08674e}
+  .pd .pd-back{padding:9px 0}
+  .pd .pd-columns{gap:8px}
+  .pd :is(figure,fieldset){min-width:0;margin:0}
+  .pd .pd-media h2,.pd .pd-options h2{font-size:18px;margin:8px 0}
+  .pd .pd-purchase h1{font-size:clamp(21px,5.6vw,25px);line-height:1.18}
+  .pd .pd-price{margin:8px 0;font-size:23px}
+  .pd .pd-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .pd :is(.pd-copy,.pd-agent summary){font-size:13px;overflow-wrap:anywhere;padding:9px 4px;min-height:44px}
+  .pd .pd-agent-list{width:min(76vw,295px)}
+  .pd .pd-options{margin-top:12px;max-height:65svh;overflow:auto;overflow-wrap:anywhere}
+  .pd .pd-photos{max-height:32svh;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .pd .pd-field .pd-choices{max-height:23svh;overscroll-behavior:auto}
+  .ed{margin:14px auto}
+  .ed details>summary{padding:11px 0;overflow-wrap:anywhere;min-height:44px}
+  .ed h2{margin:0;line-height:1.32}
+  .ed .ed-cards{margin:10px 0 15px;gap:8px}
+  .ed .ed-cards a{padding:12px;overflow-wrap:anywhere}
+  .ed .ed-cards p{margin:5px 0 0;font-size:14px;line-height:1.4}
+  .ed-story .ed-part p{line-height:1.5;margin:10px 0}
+  .ed-story .ed-lead{margin:9px 0;font-size:16px;line-height:1.45}
+  .ed .ed-sources{padding:4px 0 10px;overflow-wrap:anywhere}
+  main .vis .drop{padding:16px 8px}
+  .vis #visual-results .frame{width:clamp(50px,9svh,76px);height:clamp(50px,9svh,76px)}
+  footer{margin-top:12px;padding:12px 0;font-size:13px}
+}

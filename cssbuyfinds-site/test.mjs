@@ -20,7 +20,7 @@ for(const lang of Object.keys(langs)){
  assert(html.includes('type=micro&amp;id=7880141682'))
  assert(!html.includes('undefined'))
 }
-for(const size of [12,60]){
+for(const size of [12,20,60]){
  const seen=new Set()
  for(let p=1;p<=Math.ceil(6364/size);p++){
  const html=await page('en/spreadsheet/?size='+size+'&page='+p)
@@ -33,7 +33,7 @@ for(const a of articles){
  assert(body.includes('application/ld+json'))
  assert(a.sections.flatMap(x=>x.paragraphs).join(' ').split(/\s+/).length>=900)
 }
-console.log('24 locales, 638 pagination cases, 10 articles, '+faq.length+' FAQ')
+console.log('24 locales, 957 pagination cases, 10 articles, '+faq.length+' FAQ')
 const xml=await page('sitemap.xml')
 const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
 assert.equal(new Set(urls).size,6724)
@@ -41,3 +41,16 @@ assert.equal(urls.length,6724)
 assert(urls.every(u=>u.startsWith('https://cssbuyfinds.site/')))
 assert(urls.includes('https://cssbuyfinds.site/en/product/shoes/3475.html'))
 for(const p of ['http://cssbuyfinds.site/','https://www.cssbuyfinds.site/en/'])assert.equal((await app.fetch(new Request(p))).status,308)
+const mobile=async path=>(await app.fetch(new Request('https://cssbuyfinds.site/en/'+path,{headers:{'user-agent':'iPhone Mobile'}}),{})).text()
+for(const [path,count] of [['spreadsheet/',20],['spreadsheet/?page=319',4]]){
+ const html=await mobile(path)
+ assert.match(html,/max="319"/)
+ assert.equal([...html.matchAll(/class="card" href=/g)].length,count)
+ assert(html.includes('G-YY8Q4KG3DZ'))
+}
+assert.match(await page('en/spreadsheet/'),/max="107"/)
+assert.match(await mobile('spreadsheet/?size=60&page=4'),/set\("page","10"\)/)
+for(const p of ['','saved/','faq/','image-search/','product/shoes/3475.html','spreadsheet/','articles/']){
+ const html=await mobile(p)
+ for(const [,s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(s)
+}
