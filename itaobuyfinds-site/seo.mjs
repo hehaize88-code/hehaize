@@ -14,6 +14,8 @@ function sitemap(){
 export function siteRoute(u){
  if(u.origin!==host)return Response.redirect(host+u.pathname+u.search,308)
  const path=u.pathname
+ if(path==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html',{headers:{'content-type':'text/html'}})
+ if(path==='/BingSiteAuth.xml')return new Response('<?xml version="1.0"?><users><user>5C3F81E3632C3A1AB9E5CF1F80D171BD</user></users>',{headers:{'content-type':'application/xml'}})
  if(path==='/')return Response.redirect(host+'/en/'+u.search,308)
  if(path==='/sitemap.xml')return new Response(xml||=sitemap(),{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public,max-age=900'}})
  if(path==='/robots.txt')return new Response('User-agent: *\nAllow: /\nSitemap: '+host+'/sitemap.xml\n')

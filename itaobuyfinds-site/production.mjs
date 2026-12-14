@@ -1,1 +1,1 @@
-export const tracking='',checks=''
+export const checks="<meta name=\"google-site-verification\" content=\"vlC5M3m7QuwiW24EX8wpXfveE_GP8u6AGAZzqh52CCo\" /><meta name=\"msvalidate.01\" content=\"5C3F81E3632C3A1AB9E5CF1F80D171BD\" />",tracking="<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-ZMBEF1B7NR\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag(\"js\",new Date());gtag(\"config\",\"G-ZMBEF1B7NR\");</script>"
