@@ -1,0 +1,11 @@
+{
+  "name": "ootdbuyfinds-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "no_bundle": true,
+  "routes": [
+    {"pattern": "ootdbuyfinds.site", "custom_domain": true},
+    {"pattern": "www.ootdbuyfinds.site", "custom_domain": true}
+  ]
+}
