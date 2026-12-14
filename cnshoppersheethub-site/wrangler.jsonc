@@ -1,0 +1,12 @@
+{
+ "name":"cnshoppersheethub-site",
+ "main":"dist/server/index.js",
+ "compatibility_date":"2026-06-01",
+ "workers_dev":false,
+ "preview_urls":false,
+ "routes":[
+  {"pattern":"cnshoppersheethub.site","custom_domain":true},
+  {"pattern":"www.cnshoppersheethub.site","custom_domain":true}
+ ],
+ "build":{"command":"node build.mjs"}
+}
