@@ -1,3 +1,4 @@
+import {localPhoto} from './photos.mjs'
 import {dict} from './locales.mjs';
 
 const pdText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -116,7 +117,7 @@ function pdClient(){
   let target=copy?.dataset.copyItem;
   const pickPhoto=image=>{
     if(!image||!main)return;
-    const lookup=root.querySelector('.lookup');if(lookup){const u=new URL(lookup.href);u.searchParams.set('pic',image);lookup.href=u.href}main.href=image;main.querySelector('img').src=image;
+    const lookup=root.querySelector('.lookup');if(lookup){const u=new URL(lookup.href);u.searchParams.set('pic',image);lookup.href=u.href}const display=image.replace(/^https:\/\/cnbuycha\.com\/media\//,'/_photo/media/');main.href=display;main.querySelector('img').src=display;
     const pos=model.gallery.indexOf(image),count=main.querySelector('output');
     count.hidden=pos<0;
     if(pos>=0)count.textContent=(pos+1)+' / '+model.gallery.length;
@@ -220,8 +221,8 @@ export async function renderProductDetail({detail:d,lang,title,backUrl,priceHtml
   const label=x=>/^(?:model|style|colour|color|型号|款式|颜色)[.。:]?$/i.test(x)?t.style:/^(?:size|尺码|尺寸)[.。:]?$/i.test(x)?t.size:names.get(x)||x;
   const photos=[...assets.gallery,...assets.qc,...assets.details,...assets.styles.map(v=>v.image),...groups.flatMap(g=>g.values.map(v=>v.image)),...assets.skus.map(s=>s.image)];
   const matched=photos.includes(match)?match:'',first=matched||photos.find(Boolean)||'',pos=assets.gallery.indexOf(first);
-  const image=(src,alt,lazy=true)=>'<img src="'+e(src)+'" alt="'+e(alt)+'" decoding="async"'+(lazy?' loading="lazy"':'')+'>';
-  const hero=first?'<a class="pd-main" href="'+e(first)+'" target="_blank" rel="noopener">'+image(first,title,false)+'<output'+(pos<0?' hidden':'')+'>'+(pos+1)+' / '+assets.gallery.length+'</output></a>':'';
+  const image=(src,alt,lazy=true)=>'<img src="'+e(localPhoto(src))+'" alt="'+e(alt)+'" decoding="async"'+(lazy?' loading="lazy"':'')+'>';
+  const hero=first?'<a class="pd-main" href="'+e(localPhoto(first))+'" target="_blank" rel="noopener">'+image(first,title,false)+'<output'+(pos<0?' hidden':'')+'>'+(pos+1)+' / '+assets.gallery.length+'</output></a>':'';
   const film=assets.gallery.length>1?'<div class="pd-film">'+assets.gallery.map((url,i)=>'<button class="pd-thumb" data-gallery-photo="'+e(url)+'" aria-label="'+e(t.photos)+' '+(i+1)+'" aria-pressed="'+(url===first)+'">'+image(url,'')+'</button>').join('')+'</div>':'';
   const pictureButton=(v)=>{
     const name=label(v.name)||t.option+' '+v.id;
@@ -236,7 +237,7 @@ export async function renderProductDetail({detail:d,lang,title,backUrl,priceHtml
   const otherAgents=agents.filter(a=>a.domain!=='itaobuy');
   const links=otherAgents.length?'<details class="pd-agent"><summary>'+e(t.agents)+'</summary><div class="pd-agent-list">'+otherAgents.map(a=>'<a href="'+e(a.url)+'" target="_blank" rel="nofollow noopener noreferrer">'+e(a.name)+'</a>').join('')+'</div></details>':'';
   const copy=original?'<button class="pd-copy" type="button" data-copy-item="'+e(original.href)+'" data-item-text="'+e(t.copy)+'" data-style-text="'+e(t.copyStyle)+'" data-success="'+e(t.copied)+'" data-manual="'+e(t.manual)+'">'+e(t.copy)+'</button>':'';
-  const photoGrid=(caption,urls,empty)=>'<section class="pd-media"><h2>'+e(caption)+' <small>'+urls.length+'</small></h2>'+(urls.length?'<div class="pd-photos">'+urls.map((src,i)=>'<a href="'+e(src)+'" target="_blank" rel="noopener">'+image(src,caption+' '+(i+1))+'</a>').join('')+'</div>':'<p>'+e(empty)+'</p>')+'</section>';
+  const photoGrid=(caption,urls,empty)=>'<section class="pd-media"><h2>'+e(caption)+' <small>'+urls.length+'</small></h2>'+(urls.length?'<div class="pd-photos">'+urls.map((src,i)=>'<a href="'+e(localPhoto(src))+'" target="_blank" rel="noopener">'+image(src,caption+' '+(i+1))+'</a>').join('')+'</div>':'<p>'+e(empty)+'</p>')+'</section>';
   const model=JSON.stringify({gallery:assets.gallery,skus:assets.skus,hint:t.selectAll,photo:matched}).replace(/</g,'\\u003c');
   return '<article class="pd" data-product-view><a class="pd-back" href="'+e(backUrl)+'">‹ '+e(t.back)+'</a><div class="pd-columns"><figure><figcaption>'+e(t.photos)+' <small>'+assets.gallery.length+'</small></figcaption>'+hero+film+'</figure><section class="pd-purchase"><h1>'+e(title)+'</h1><div class="pd-id">'+e(t.id)+' <b>'+e(d.id)+'</b></div><div class="pd-price">'+priceHtml+'</div>'+(buy?'<a class="action pd-buy" href="'+e(buy)+'" target="_blank" rel="noopener nofollow">'+e(t.buy)+'</a>':'')+'<div class="pd-actions">'+links+copy+'</div><div class="pd-status" role="status"></div><section class="pd-options">'+(fields?'':'<h2>'+e(t.styles)+'</h2>')+variants+'</section></section></div>'+photoGrid(t.qc,assets.qc,t.noQc)+(assets.details.length?photoGrid(t.detailPhotos,assets.details,''):'')+'<script class="pd-model" type="application/json">'+model+'</script><script>('+pdClient.toString()+')()</script></article>';
 }

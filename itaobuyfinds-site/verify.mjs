@@ -47,3 +47,28 @@ assert((await res.text()).includes('rel="canonical" href="'+host+path+'"'))
 }
 assert.equal((await app.fetch(new Request('http://www.itaobuyfinds.site/sitemap.xml'),{})).status,308)
 console.log('XML, canonical and redirects OK')
+const {localPhoto}=await import('./photos.mjs')
+const fixture='/media/products/6368/b6a8c711-5137-4c2e-8529-a743346421b6.jpg?v=2'
+const local=localPhoto('https://cnbuycha.com'+fixture)
+assert.equal(local,'/_photo'+fixture)
+let calls=[]
+global.fetch=async (url,opts)=>{
+ calls.push(url)
+ assert.equal(opts.redirect,'follow')
+ if (url.endsWith('?v=2'))return new Response('<html>error</html>',{status:200})
+ const jpg=new Uint8Array(64);jpg.set([255,216,255])
+ return new Response(jpg,{headers:{'Content-Type':'application/octet-stream'}})
+}
+const photo=await app.fetch(new Request(host+local),{})
+assert.equal(photo.headers.get('content-type'),'image/jpeg')
+assert.equal(calls.length,2)
+assert.equal(calls[1],'https://cnbuycha.com'+fixture.split('?')[0])
+for(const bad of ['/_photo/admin/a.jpg','/_photo/media/products/123/file.svg','/_photo/media/products/123/file.jpg?redirect=x']){
+ assert.equal((await app.fetch(new Request(host+bad),{})).status,404)
+}
+assert.equal(calls.length,2)
+global.fetch=async()=>new Response('<html>error</html>')
+const missing=await app.fetch(new Request(host+local),{})
+assert.equal(missing.status,502)
+assert.equal(missing.headers.get('cache-control'),'no-store')
+console.log('Image path, content checks, retry and error caching OK')

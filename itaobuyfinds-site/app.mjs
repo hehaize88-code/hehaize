@@ -1,3 +1,4 @@
+import {localPhoto,servePhoto,cover,recoverPhotos} from './photos.mjs'
 import {siteRoute,seoMetadata} from './seo.mjs';
 import {catalog,detail} from './catalog.mjs';
 import {dict,langs} from './locales.mjs';
@@ -67,13 +68,13 @@ async function renderSite(url,request,env) {
    if(isSheet&&page>pages)return Response.redirect(new URL(pageLink(sheet,displayParams,{page:pages}),url),302);
    const items=isHome?data.items.slice(0,11):data.items.slice(offset%60,offset%60+size);
    const names=await words(items.map(p=>p.title),items.map(p=>p.path));
-   const cards=items.map((p,i)=>'<a class="card" href="'+escape(root+'product'+p.path)+'"><div class="frame"><img src="'+escape(p.image)+'" alt="'+escape(names[i])+'" '+(i<4?'':'loading="lazy"')+'></div><div class="name">'+escape(names[i])+'</div><div class="price">'+fxPrice(p.price,lang)+'</div></a>');
+   const cards=items.map((p,i)=>'<a class="card" href="'+escape(root+'product'+p.path)+'"><div class="frame"><img src="'+escape(localPhoto(p.image))+'" alt="'+escape(names[i])+'" '+(i<4?'':'loading="lazy"')+'></div><div class="name">'+escape(names[i])+'</div><div class="price">'+fxPrice(p.price,lang)+'</div></a>');
    const total=data.total.toLocaleString(lang),range=items.length?(offset+1).toLocaleString(lang)+'–'+(offset+items.length).toLocaleString(lang):'0';
    const rangeText=range+' / '+total;
    const hidden=[['cat',cat],['q',q],['sort',sort]].filter(([,v])=>v).map(([k,v])=>'<input type="hidden" name="'+k+'" value="'+escape(v)+'">').join('');
    const paging='<form class="paging" action="'+sheet+'">'+sizeField+hidden+(page>1?'<a href="'+browseTo({page:page-1})+'">'+t.prev+'</a>':'')+'<label>'+t.page+' <input type="number" name="page" min="1" max="'+pages+'" value="'+page+'"> / '+pages+'</label> <button>'+t.go+'</button>'+(page<pages?'<a href="'+browseTo({page:page+1})+'">'+t.next+'</a>':'')+'</form>';
    if(isHome){
-    const poster=items.slice(0,3).map((p,i)=>'<a href="'+escape(root+'product'+p.path)+'"><img src="'+escape(p.image)+'" alt="'+escape(names[i])+'"></a>').join('');
+    const poster=items.slice(0,3).map((p,i)=>'<a href="'+escape(root+'product'+p.path)+'"><img src="'+escape(localPhoto(p.image))+'" alt="'+escape(names[i])+'"></a>').join('');
     const resources=[[sheet,t.browse],[visual,imageLabel],[root+'articles/itaobuy-warehouse-qc-photos/',t.qc],[root+'articles/itaobuy-shipping-calculator/',edLabels[1]+' · ✈']];
     const tiles=resources.map(([href,label],i)=>'<a href="'+href+'"><b>'+['▦',camera,'✓','✈'][i]+'</b>'+escape(label)+' </a>').join('');
     body='<div class="portal-top"><div class="portal-inner"><a class="portal-notice" href="'+sheet+'"><b>'+escape(t.items)+'</b> '+total+' · '+escape(t.browse)+'</a><section class="portal-hero"><div><h1>'+escape(t.headline)+'</h1><p>'+escape(t.intro)+'</p>'+form(true)+'<div class="portal-links"><a href="#categories">'+escape(t.category)+'</a><a href="https://www.itaobuy.com/freight-estimate" target="_blank" rel="noopener">iTaoBuy ✈</a></div></div><div class="portal-poster">'+poster+'</div></section><nav class="portal-tiles">'+tiles+'</nav></div></div><div class="portal-lower"><section id="categories"><div class="bar"><h2>'+escape(t.latest)+'</h2><a href="'+sheet+'">'+escape(t.browse)+'</a></div>'+chips+'<div class="grid">'+cards.slice(3).join('')+'</div></section>'+await homeEditorial(lang)+'</div>';
@@ -82,10 +83,10 @@ async function renderSite(url,request,env) {
   }
  }catch(error){status=error.status===404?404:503;title=status===404?t.empty:t.unavailable;body='<section class="notice"><h1>'+escape(title)+'</h1><a href="'+escape(url.pathname+url.search)+'">'+t.retry+'</a> · <a href="'+sheet+'">'+t.back+'</a></section>'}
  const seo=seoMetadata(url,lang,title,status,env);
- const html='<!doctype html><html lang="'+lang+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo.head+'<title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+editorialCss+revision+mobileCss+'</style></head><body class="'+(isHome?'portal':'')+'">'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+(lang==='zh'?'独立商品目录，非 iTaoBuy 官方网站。':lang==='en'?'Independent directory, unaffiliated with iTaoBuy.':'')+' '+fxCredit+' · <time></time></footer>'+fxScripts()+'<script>('+favorites.toString()+')();'+translateVisible.toString()+'</script>'+'</body></html>';
+ const html='<!doctype html><html lang="'+lang+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo.head+'<script>('+recoverPhotos.toString()+')()</script><title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+editorialCss+revision+mobileCss+'</style></head><body class="'+(isHome?'portal':'')+'">'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+(lang==='zh'?'独立商品目录，非 iTaoBuy 官方网站。':lang==='en'?'Independent directory, unaffiliated with iTaoBuy.':'')+' '+fxCredit+' · <time></time></footer>'+fxScripts()+'<script>('+favorites.toString()+')();'+translateVisible.toString()+'</script>'+'</body></html>';
  return new Response(html,{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':status===200?'public,max-age=30':'no-store','X-Robots-Tag':seo.robots,'Vary':'User-Agent'}});
 }
-export default {async fetch(request,env){const url=new URL(request.url);if(url.origin!=='https://itaobuyfinds.site')return siteRoute(url,env);if(url.pathname==='/photo-for-search'){
+export default {async fetch(request,env){const url=new URL(request.url);if(url.origin!=='https://itaobuyfinds.site')return siteRoute(url,env);if(url.pathname.startsWith('/_photo/'))return servePhoto(url);if(url.pathname==='/_cover')return cover(url);if(url.pathname==='/photo-for-search'){
  const item=url.searchParams.get('from')
  if(!/^\/[a-z0-9-]+\/\d+\.html$/i.test(item))return new Response('',{status:400})
  try{
@@ -136,7 +137,7 @@ function favorites(){
  let current=0
  phone.addEventListener('change',()=>{current=0;renderSaved()})
  function renderSaved(){
- const keys=[...saved],size=phone.matches?20:Math.max(1,keys.length),total=Math.ceil(keys.length/size)
+ const keys=[...saved],size=phone.matches?12:Math.max(1,keys.length),total=Math.ceil(keys.length/size)
  current=Math.max(0,Math.min(current,total-1))
  box.replaceChildren();nav.replaceChildren()
  nav.hidden=total<=1

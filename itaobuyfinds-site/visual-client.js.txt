@@ -57,7 +57,7 @@ function launchVisualSearch() {
         const url=imageURL(p.image);if(!url || !/^\/[a-z0-9-]+\/\d+\.html$/i.test(p.path))return;
         const a=document.createElement('a'),holder=document.createElement('div'),img=new Image(),name=document.createElement('div');
         a.className='card';a.href='/'+lang+'/spreadsheet/?'+new URLSearchParams({item:p.path,match:url});
-        holder.className='frame';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
+        holder.className='frame';img.src=url.replace(/^https:\/\/cnbuycha\.com\/media\//,'/_photo/media/');img.loading='lazy';img.alt='';holder.append(img);
         name.className='name';name.textContent=titles[index];a.append(holder,name);results.append(a);
       });
     }catch(error){if(!signal.aborted){status.textContent=words[decoded?8:10];retry.hidden=!decoded;}}

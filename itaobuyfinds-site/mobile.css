@@ -124,3 +124,43 @@
 @media(max-width:740px){.pd-columns .pd-choices{max-height:155px}.sheet .grid,body .vis .grid,.portal-lower #categories .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}.portal .portal-hero h1{font-size:clamp(28px,7vw,38px)}.ed-home>details{padding:0 10px}.ed-home>details summary{font-size:.91rem}.portal .portal-tiles a{overflow-wrap:anywhere}.pd-agent-list{z-index:10}}
 .portal .portal-poster:before,.portal .portal-poster:after{border-color:#e88c4c66}.portal .portal-notice{border-radius:20px;width:fit-content;margin-top:16px;padding:6px 14px}.portal-top{padding-top:1px}.portal .portal-tiles a>span:empty{display:none}.portal .portal-hero .portal-links a{color:#963b00}.portal .portal-hero .querybox input{color:#24201c}.portal .portal-hero .querybox input::placeholder{color:#726257}.portal .portal-hero .querybox button{background:#c54a00}
 .pd-status a{display:block;overflow-wrap:anywhere;font-size:13px;text-decoration:underline;color:#9b3c00}.pd-status{height:auto;white-space:normal}.pd-columns>section{min-width:0}
+@media(max-width:740px){
+ html{-webkit-text-size-adjust:100%}
+ body main,main>section,.sheet,.vis,.pd,.pd-purchase,.ed,.ed-part,.ed-cards>a{min-width:0}
+ header .controls .join{max-width:31vw;white-space:normal;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+ .portal .portal-hero .querybox button,.sheet .querybox button{max-width:31vw;padding-inline:9px;white-space:normal;line-height:1.16;overflow-wrap:anywhere}
+ .portal .portal-hero h1,.portal .ed-home h2,.sheet .bar h1,.pd .pd-purchase h1,.ed summary,.pd-id,.pd-status,.ed p{overflow-wrap:anywhere}
+ .portal .portal-hero p{margin-block:6px 12px;line-height:1.38}
+ .portal .portal-hero h1{margin-bottom:7px}
+ .portal .portal-notice{margin-top:9px}
+ .portal .portal-tiles a{min-height:46px}
+ .portal .portal-lower .card .frame,.sheet .grid .card .frame,#saved a img{height:min(43vw,21svh);aspect-ratio:auto}
+ .sheet .grid,#saved,.portal .portal-lower .grid{row-gap:13px}
+ .sheet .paging{margin:8px 0;gap:6px}
+ .pd .pd-main{height:min(77vw,35svh)}
+ .pd .pd-film button{width:min(15vw,8svh);height:min(15vw,8svh)}
+ .pd .pd-options{max-height:54svh}
+ .pd .pd-media .pd-photos{max-height:30svh;overflow:auto}
+ .pd .pd-media{padding:10px 0;margin:10px 0}
+ .pd .pd-purchase .pd-actions{gap:8px}
+ .pd .pd-actions .pd-agent-list{max-height:37svh;overflow:auto}
+ .vis #visual-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 10px}
+ .vis #visual-results .card{display:block;min-width:0;padding:0;border:0}
+ .vis #visual-results .frame{width:100%;height:min(41vw,19svh);border-radius:10px}
+ .vis #visual-results .frame img{object-fit:contain}
+ .vis #visual-results .name{margin:5px 0;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+ .ed .ed-part[open] p,.ed details p{font-size:1rem;line-height:1.52}
+ .ed .ed-part>summary,.ed-group>summary{line-height:1.35;padding:10px 0}
+ .ed-home .bar{margin-block:13px 7px}
+ .ed-home .ed-cards a,.ed .ed-cards a{padding:10px 12px}
+ .ed .ed-cards a h2{margin:0;line-height:1.32}
+ .ed .ed-cards p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .portal .ed-home .ed-cards p{display:none}
+ .ed .ed-sources{overflow-wrap:anywhere}
+ .portal .ed-home>details{margin-bottom:6px}
+ .portal .ed-home>details summary{padding-block:10px}
+ footer{padding:12px 0;margin-top:16px;font-size:13px;overflow-wrap:anywhere}
+}
+@media(min-width:520px) and (max-width:740px){
+ .sheet .grid,#saved,.portal-lower #categories .grid,.vis #visual-results{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
