@@ -1,1 +1,1 @@
-export const tags='<meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD">'
+export const tags='<meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD">' + "<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-G6LNMEBCJP\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag(\"js\",new Date());gtag(\"config\",\"G-G6LNMEBCJP\")</script>"
