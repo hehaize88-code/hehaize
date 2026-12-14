@@ -1,5 +1,5 @@
 const apex='bbdbuysheethub.site',site='https://'+apex
-const gaId='',bingToken='5C3F81E3632C3A1AB9E5CF1F80D171BD'
+const gaId='G-PD3QK9R1LM',bingToken='5C3F81E3632C3A1AB9E5CF1F80D171BD'
 const contentPaths=['','spreadsheet/','categories/','image-search/','faq/','articles/',...stories.map(x=>'articles/'+x.slug+'/')]
 let sitemapXML
 function serveMap(){
