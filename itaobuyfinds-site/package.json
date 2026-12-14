@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "deploy": "npm run build && node verify.mjs && wrangler deploy"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "wrangler": "4.92.0"
+  },
+  "name": "itaobuyfinds-site",
+  "private": true
+}
