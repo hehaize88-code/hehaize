@@ -1,4 +1,4 @@
-import {production} from './production.mjs'
+import {production,base} from './production.mjs'
 import {directoryFaq} from "./faq.js"
 import {visualLabels} from "./visual.mjs"
 import {catalogLabel,cleanTitle} from './terms.js'
@@ -70,4 +70,24 @@ async function handle(request){
  }
  return new Response(shell({lang,t,u,body,title,description,href,path,route}),{headers:{'content-type':'text/html;charset=utf-8','cache-control':'public,max-age=60'}})
 }
-export default {async fetch(req){try{return await handle(req)}catch(err){if(err.status===404)return missing();const d=dict[new URL(req.url).pathname.split('/')[1]]||dict.en;return new Response('<meta charset=utf-8><h2>EastMallBuy</h2><p>'+esc(d.unavailable)+'</p><a href="">'+esc(d.retry)+'</a>',{status:503,headers:{'Content-Type':'text/html;charset=utf-8'}})}}}
+// Explicit www access for networks where TLS fails on the apex.
+async function routeRequest(req){
+ const u=new URL(req.url)
+ if(u.origin!=='https://www.eastmallbuysheet.store'||!['GET','HEAD'].includes(req.method))return handle(req)
+ const start=u.searchParams.get('direct')==='1'&&/^\/[a-z]{2}\/$/.test(u.pathname)
+ const active=(req.headers.get('cookie')||'').split(';').some(v=>v.trim()==='__Host-embDirect=1')
+ if(!start&&!active)return handle(req)
+ u.searchParams.delete('direct')
+ const target=new URL(base)
+ target.pathname=u.pathname
+ target.search=u.search
+ const result=await handle(new Request(target.href,req))
+ const headers=new Headers(result.headers)
+ const location=headers.get('location')
+ if(location?.startsWith(base+'/'))headers.set('location',u.origin+location.slice(base.length))
+ headers.set('Cache-Control','private, no-store')
+ headers.set('X-Robots-Tag','noindex, follow')
+ if(start&&result.ok)headers.append('Set-Cookie','__Host-embDirect=1; Path=/; Secure; HttpOnly; SameSite=Lax')
+ return new Response(result.body,{status:result.status,headers})
+}
+export default {async fetch(req){try{return await routeRequest(req)}catch(err){if(err.status===404)return missing();const d=dict[new URL(req.url).pathname.split('/')[1]]||dict.en;return new Response('<meta charset=utf-8><h2>EastMallBuy</h2><p>'+esc(d.unavailable)+'</p><a href="">'+esc(d.retry)+'</a>',{status:503,headers:{'Content-Type':'text/html;charset=utf-8'}})}}}
