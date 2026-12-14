@@ -110,3 +110,10 @@
   .vis #visual-results .frame{width:clamp(50px,9svh,76px);height:clamp(50px,9svh,76px)}
   footer{margin-top:12px;padding:12px 0;font-size:13px}
 }
+@media(max-width:740px){
+  .vis #visual-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .vis #visual-results .card{flex-direction:column;align-items:stretch;gap:5px;padding:0 0 6px}
+  .vis #visual-results .card .frame{width:100%;height:min(31vw,13svh);background:#f6f8f7}
+  .vis #visual-results .frame img{object-fit:contain}
+  .vis #visual-results .card .name{font-size:14px;line-height:1.25;margin:0}
+}
