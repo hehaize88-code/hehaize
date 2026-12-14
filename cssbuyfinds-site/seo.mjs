@@ -2,7 +2,7 @@ import paths from './paths.json'
 import {langs} from './locales.mjs'
 import {articles} from './editorial.mjs'
 const origin='https://cssbuyfinds.site',languages=Object.keys(langs),pages=['','spreadsheet/','image-search/','faq/','articles/',...articles.map(x=>'articles/'+x.slug+'/')]
-const config={google:'',bing:'',ga:''}
+const config={google:'OLRZFkeu2d6bCxDU0hgcnOmkzxZ0C1CktrWni4RJm5k',bing:'5C3F81E3632C3A1AB9E5CF1F80D171BD',ga:'G-YY8Q4KG3DZ'}
 const xmlHeaders={'content-type':'application/xml; charset=utf-8','cache-control':'public,max-age=1800'}
 export function sitemap(){
  const urls=languages.flatMap(l=>pages.map(p=>'/'+l+'/'+p))
