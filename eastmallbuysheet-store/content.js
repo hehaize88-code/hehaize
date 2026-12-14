@@ -1,0 +1,25 @@
+import source from "./editorial-content.json" with {type:"json"}
+import de from "./editorial-locales/de.json" with {type:"json"}
+import sk from "./editorial-locales/sk.json" with {type:"json"}
+import cs from "./editorial-locales/cs.json" with {type:"json"}
+import zh from "./editorial-locales/zh.json" with {type:"json"}
+import el from "./editorial-locales/el.json" with {type:"json"}
+import sv from "./editorial-locales/sv.json" with {type:"json"}
+import pt from "./editorial-locales/pt.json" with {type:"json"}
+import th from "./editorial-locales/th.json" with {type:"json"}
+import es from "./editorial-locales/es.json" with {type:"json"}
+import pl from "./editorial-locales/pl.json" with {type:"json"}
+import hr from "./editorial-locales/hr.json" with {type:"json"}
+import vi from "./editorial-locales/vi.json" with {type:"json"}
+import fr from "./editorial-locales/fr.json" with {type:"json"}
+import fi from "./editorial-locales/fi.json" with {type:"json"}
+import ro from "./editorial-locales/ro.json" with {type:"json"}
+import id from "./editorial-locales/id.json" with {type:"json"}
+import ja from "./editorial-locales/ja.json" with {type:"json"}
+import ko from "./editorial-locales/ko.json" with {type:"json"}
+import hu from "./editorial-locales/hu.json" with {type:"json"}
+import da from "./editorial-locales/da.json" with {type:"json"}
+import bg from "./editorial-locales/bg.json" with {type:"json"}
+import nl from "./editorial-locales/nl.json" with {type:"json"}
+import it from "./editorial-locales/it.json" with {type:"json"}
+export const editorialContent={en:source.en,de,sk,cs,zh,el,sv,pt,th,es,pl,hr,vi,fr,fi,ro,id,ja,ko,hu,da,bg,nl,it}

@@ -1,0 +1,23 @@
+{
+  "name": "eastmallbuysheet-store",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "no_bundle": true,
+  "assets": {
+    "directory": "./dist/public"
+  },
+  "routes": [
+    {
+      "pattern": "eastmallbuysheet.store",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.eastmallbuysheet.store",
+      "custom_domain": true
+    }
+  ],
+  "build": {
+    "command": "node build.mjs"
+  }
+}
