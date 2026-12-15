@@ -1,5 +1,5 @@
 const publicOrigin='https://fansbuysheethub.store'
-const measurement=''
+const measurement='G-2QKZJG5H1B'
 const googleCode='oxIDQLVGgMP_Iv2tLZ8C0HPDt2dUkI-g_vzw7b2Ht3o'
 const bingCode='5C3F81E3632C3A1AB9E5CF1F80D171BD'
 const langs=Object.keys(locales)
