@@ -1,0 +1,8 @@
+{
+ "name":"fansbuysheethub-store",
+ "main":"dist/server/index.js",
+ "compatibility_date":"2026-11-01",
+ "workers_dev":false,
+ "routes":[{"pattern":"fansbuysheethub.store","custom_domain":true},{"pattern":"www.fansbuysheethub.store","custom_domain":true}],
+ "build":{"command":"node build.mjs"}
+}
