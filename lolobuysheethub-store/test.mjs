@@ -1,0 +1,25 @@
+import app from './dist/server/index.js'
+import assert from 'node:assert/strict'
+const base='https://lolobuysheethub.store'
+const get=path=>app.fetch(new Request(base+path))
+const r=await get('/sitemap.xml'),xml=await r.text()
+assert.match(r.headers.get('Content-Type'),/^application\/xml/)
+const urls=Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1])
+assert.equal(urls.length,new Set(urls).size)
+assert.equal(urls.filter(u=>u.includes('/product/')).length,6364)
+for(const url of urls){
+ assert(url.startsWith(base+'/'))
+ const p=new URL(url).pathname
+ if(p.includes('/product/')||p.endsWith('/spreadsheet/')||p.length===4)continue
+ const res=await get(p);assert.equal(res.status,200,p)
+ const h=await res.text()
+ assert(h.includes('rel="canonical" href="'+url+'"'),url)
+ assert(!h.includes('noindex'),url)
+}
+assert.equal((await get('/en/invalid/')).status,404)
+assert((await (await get('/robots.txt')).text()).includes(base+'/sitemap.xml'))
+for(const u of ['http://lolobuysheethub.store','https://www.lolobuysheethub.store']){
+ const res=await app.fetch(new Request(u+'/en/?q=test'))
+ assert.equal(res.status,308);assert.equal(res.headers.get('Location'),base+'/en/?q=test')
+}
+console.log('Sitemap URLs:',urls.length)
