@@ -1,5 +1,5 @@
 const publicOrigin='https://lolobuysheethub.store';
-const measurement='';
+const measurement='G-9WTJWSW36P';
 const languages=Object.keys(locales).filter(k=>messages[k]);
 const sitePaths=['','spreadsheet/','categories/','faq/','articles/','guide/','image-search/',...articleSlugs.map(s=>'articles/'+s+'/')];
 function sitemap(){
