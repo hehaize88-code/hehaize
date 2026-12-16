@@ -1,0 +1,8 @@
+name = "usfanssheethub-site"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+routes = [
+  { pattern = "usfanssheethub.site", custom_domain = true },
+  { pattern = "www.usfanssheethub.site", custom_domain = true }
+]
