@@ -1,0 +1,11 @@
+{
+  "name": "oopbuysheethub-store",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "build":{"command":"node build.mjs"},
+  "routes":[
+    {"pattern":"oopbuysheethub.store","custom_domain":true},
+    {"pattern":"www.oopbuysheethub.store","custom_domain":true}
+  ]
+}

@@ -1,0 +1,22 @@
+import w from './dist/server/index.js'
+import assert from 'node:assert/strict'
+const base='https://oopbuysheethub.store'
+const get=path=>w.fetch(new Request(base+path))
+const locs=s=>Array.from(s.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1])
+const maps=locs(await (await get('/sitemap.xml')).text())
+assert.equal(maps.length,24)
+const urls=new Set()
+for(const map of maps){
+ const r=await get(new URL(map).pathname)
+ assert.match(r.headers.get('content-type'),/^application\/xml/)
+ const links=locs(await r.text())
+ assert.equal(links.length,6381)
+ for(const url of links){assert(url.startsWith(base+'/')&&!urls.has(url)&&!url.endsWith('/en/'));urls.add(url)}
+}
+for(const url of ['http://www.oopbuysheethub.store/zh/?page=2','http://oopbuysheethub.store/zh/?page=2','https://www.oopbuysheethub.store/zh/?page=2']){
+ const r=await w.fetch(new Request(url));assert.equal(r.status,308);assert.equal(r.headers.get('location'),base+'/zh/?page=2')
+}
+assert.equal((await get('/bad/')).status,404)
+assert.equal((await get('/en/')).status,308)
+assert.equal((await get('/sitemap-xx.xml')).status,404)
+console.log(maps.length,urls.size,'URLs OK')
