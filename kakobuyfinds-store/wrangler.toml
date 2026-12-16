@@ -1,0 +1,9 @@
+name = "kakobuyfinds-store"
+main = "production.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+preview_urls = false
+routes = [
+ { pattern = "kakobuyfinds.store", custom_domain = true },
+ { pattern = "www.kakobuyfinds.store", custom_domain = true }
+]
