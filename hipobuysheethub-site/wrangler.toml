@@ -1,0 +1,8 @@
+name = "hipobuysheethub-site"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+workers_dev = false
+routes = [
+  { pattern = "hipobuysheethub.site", custom_domain = true },
+  { pattern = "www.hipobuysheethub.site", custom_domain = true }
+]
