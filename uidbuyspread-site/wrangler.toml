@@ -1,0 +1,10 @@
+name = "uidbuyspread-site"
+main = "dist/server/index.js"
+compatibility_date = "2026-06-01"
+workers_dev = false
+routes = [
+ { pattern = "uidbuyspread.site", custom_domain = true },
+ { pattern = "www.uidbuyspread.site", custom_domain = true }
+]
+[build]
+command = "node build.mjs"
