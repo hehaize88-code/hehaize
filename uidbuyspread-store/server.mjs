@@ -70,12 +70,18 @@ try{
  const p=q.get('item'),cat=cats[+q.get('c')]||cats[0]
  if(p)return json(await item(p))
  let url=new URL('/'+cat+'/',origin)
- if(+q.get('page')>1)url.searchParams.set('page',Math.min(500,Math.floor(+q.get('page'))))
+ if(+q.get('page')>1)url.searchParams.set('page',String(Math.min(500,Math.floor(+q.get('page')))))
  if(q.get('q'))url.searchParams.set('q',q.get('q').trim().slice(0,100))
  if(['click','price'].includes(q.get('sort')))url.searchParams.set('sort',q.get('sort'))
- let r=await cached(url),h=await r.text()
- if(!r.ok||!h.includes('results-summary'))throw Error()
- return json(parse(h))
+ for(let attempt=0;attempt<2;attempt++){
+ try{
+ const r=await cached(url,300,7500),h=await r.text()
+ if(r.ok&&h.includes('results-summary'))return json(parse(h))
+ if(r.status>=400&&r.status<500)break
+ }catch{}
+ if(!attempt)await new Promise(resolve=>setTimeout(resolve,350))
+ }
+ throw Error()
  }
  if(path==='/options'){let p=q.get('item'),d=await item(p);return json(await seller(d.id),600)}
  if(path==='/rates'){
@@ -107,7 +113,7 @@ try{
  let text=g?article(g):path==='/faq'?trans.en.slice(55,105).map((x,i)=>i%2?'<p>'+safe(x)+'</p>':'<h2>'+safe(x)+'</h2>').join(''):''
  const guideList='<div class="wrap block">'+guides.map(v=>'<p><a href="/guides/'+v.slug+'">'+safe(v.title)+'</a></p>').join('')+'</div>'
  const faq=Array.from({length:25},(_,i)=>({'@type':'Question',name:trans.en[55+i*2],acceptedAnswer:{'@type':'Answer',text:trans.en[56+i*2]}}))
- let meta=g?{'@type':'Article',headline:g.title,description:g.body[0],inLanguage:'en',author:{'@type':'Organization',name:'UIDBuy Spreadsheet'}}:path==='/faq'?{'@type':'FAQPage',mainEntity:faq}:path==='/'?{'@type':'WebSite',name:'UIDBuy Spreadsheet',url:u.origin}:null
+ let meta=/** @type {Record<string, any> | null} */ (g?{'@type':'Article',headline:g.title,description:g.body[0],inLanguage:'en',author:{'@type':'Organization',name:'UIDBuy Spreadsheet'}}:path==='/faq'?{'@type':'FAQPage',mainEntity:faq}:path==='/'?{'@type':'WebSite',name:'UIDBuy Spreadsheet',url:u.origin}:null)
  let description=g?g.body[0].split('. ').slice(0,2).join('. '):path==='/guides'?'Read independent guides to UIDBuy image search, Weidian styles, size charts, warehouse checks and shipping.':path==='/faq'?'Answers to 25 questions about UIDBuy links, spreadsheet prices, product options and shipping.':'Browse UIDBuy product links, compare Weidian options and explore independent guides to warehouse checks and shipping.'
  let headline=g?g.title+' | ':({'/guides':'Shopping guides | ','/faq':'FAQ | ','/categories':'Categories | ','/image-search':'Image search | ','/saved':'Saved | '})[path]||''
  if(path==='/guides')text=guideList
