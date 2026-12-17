@@ -1,0 +1,69 @@
+.landing{--p:#186ef9;color:#202b40;--ribbon:clamp(64px,6.3vw,120px);background:#fffcf6}
+.landing .wrap{width:min(1440px,90%)}
+.campaign{display:block;height:var(--ribbon);position:relative;background:#31170c;overflow:hidden}
+.campaign img{width:100%;height:100%;object-fit:cover;object-position:center}
+.campaign .dismiss{position:absolute;right:1.7%;top:50%;transform:translateY(-50%);color:#fff;background:#1117;border-radius:50%;display:grid;place-items:center;width:26px;height:26px}
+.dismiss svg{width:16px}
+.landing #header{position:absolute;background:transparent;top:var(--ribbon);width:100%;border:0;color:white}
+.landing #header>.wrap{height:80px;min-height:0}.landing #header img{width:120px;filter:drop-shadow(0 0 6px #fff4)}
+.landing nav{gap:24px;margin-right:auto;margin-left:17px}
+.landing nav a{border:0}.landing nav a.active,.landing nav a:hover{color:#4293ff}
+.landing .tools .btn{border-radius:24px;padding:10px 22px}
+.landing .tools .ico,.landing .tools .small{background:transparent;color:#fff}.landing .tools select{color:#182337}
+.landing.docked #header{position:fixed;top:0;background:#fff;box-shadow:0 2px 14px #13234412;color:#182337}
+.landing.docked .tools .ico,.landing.docked .tools .small{color:#182337}
+.sky{height:clamp(570px,37.8vw,720px);position:relative;isolation:isolate;color:white;background:#10071e;overflow:hidden}
+.sky .space{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.sky .wrap{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:start;padding-top:clamp(40px,3.5vw,68px)}
+.sky h1{font:500 clamp(37px,3.1vw,50px)/1.18 Arial,sans-serif;letter-spacing:-.04em;margin-bottom:24px;max-width:66%;text-wrap:balance;text-shadow:0 2px 15px #100b2f88}
+.sky form{border:3px solid var(--p);border-radius:50px;width:min(62%,896px);max-width:none;min-height:0;height:clamp(65px,4.2vw,81px);padding:0 0 0 28px;gap:15px;position:relative;overflow:hidden;flex:none}
+.sky form>svg{display:none}.sky form input{height:90%;font-size:16px;color:#15213a;width:0}.sky form input::placeholder{color:#7d8fb3}
+.sky form .ico{color:#172544;border:0;padding:4px}.sky form .ico:hover{color:var(--p)}
+.sky form .ico svg{width:30px;height:30px}
+.sky .btn{height:100%;border:0;border-radius:0 42px 42px 0;width:20%;min-width:124px;font-size:18px;gap:9px;padding:0 14px;background:#186ef9 url('/art/5.webp') center/cover}
+.sky .btn svg{width:26px;height:26px;stroke-width:2.5}
+.sky .btn:hover{background-color:#075acc}
+.popular{display:flex;gap:12px;align-items:center;margin-top:22px;max-width:65%;flex-wrap:wrap}
+.popular a{display:flex;align-items:center;color:white;gap:7px;padding:8px 18px;font-size:16px;border-radius:24px;background:#000a;border:1px solid #ffffff29}
+.popular a:first-child{font-weight:bold;color:#ffdf95;background:linear-gradient(105deg,#54260a,#251502);border-color:#ffca78}
+.popular a:hover{background:#186ef9;border-color:#79beff;color:white}
+.popular svg{width:17px;height:17px}
+.steps{margin-top:clamp(50px,4.5vw,90px);display:grid;grid-template-columns:repeat(3,1fr);width:min(792px,59%)}
+.steps a{position:relative;display:block;padding:0 22px 0 0;color:white}
+.steps a:not(:last-child):after{content:"";position:absolute;top:12px;height:1px;width:calc(100% - 42px);left:32px;background:repeating-linear-gradient(90deg,#ffffff8c 0 5px,transparent 5px 10px)}
+.steps i{display:grid;place-items:center;color:#f46026;background:#fff3e2;font:700 14px Arial;width:24px;height:24px;border-radius:50%;margin-bottom:9px}
+.steps b{font-size:16px}.steps span{display:block;color:#d4efff;font-size:14px;margin-top:3px;line-height:1.45}
+.steps a:hover b{text-decoration:underline}
+.news{background:#def0fb}.news a{display:flex;align-items:center;gap:13px;height:56px;font-size:14px}
+.news svg,.news b{flex:none;color:#186ef9}.news span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.promos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,30px);margin:24px 0 36px}
+.promos a{position:relative;display:block;overflow:hidden;aspect-ratio:928/444;border-radius:15px;background:#e2efff;isolation:isolate}
+.promos img{width:100%;height:100%;object-fit:cover;z-index:-1;position:absolute;transition:transform .3s}
+.promos a:hover img{transform:scale(1.03)}
+.promos span{display:none}
+.service h2{text-align:center;font-size:30px;margin:36px auto}
+.services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;text-align:center}
+.services img{width:clamp(120px,12vw,180px);margin:0 auto 14px;aspect-ratio:1;object-fit:contain}
+.services b{font-size:18px}.services p{font-size:14px;line-height:1.7;color:#65748f;margin:8px auto;max-width:295px}
+.landing .strip{margin-top:30px;border-top:1px solid var(--l);scrollbar-width:thin}
+.landing .strip a:not(.active){background:white}
+.landing .card .ico{background:white}
+.landing footer{background:white}
+@media(max-width:1450px){.sky .space{object-position:55% center}.sky h1{font-size:clamp(34px,3.3vw,46px)}.sky form{width:61%}.popular a{font-size:14px;padding:8px 14px}.steps{margin-top:52px}.landing #header>.wrap{gap:12px}.landing nav{margin-left:12px;gap:18px}}
+@media(max-width:1150px){.landing #header>.wrap{height:auto;gap:0}.landing nav{margin:0;gap:25px}.sky .space{object-position:55% center}.sky .wrap{padding-top:88px}.sky form{width:65%}.sky h1{font-size:34px}.popular{gap:8px;max-width:68%}.popular a{font-size:13px;padding:7px 10px}.steps{width:70%}.steps span{font-size:13px}.sky .btn{min-width:120px;font-size:16px}.sky .btn svg{width:21px}}
+@media(max-width:850px){.sky{height:590px}.sky .space{object-position:60% center}.sky form{width:72%;height:60px}.sky h1{font-size:32px}.steps{width:80%;margin-top:45px}.popular a svg{display:none}.services{grid-template-columns:1fr 1fr}.promos{gap:12px}.landing nav{gap:20px}.news b{max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:650px){
+.landing{--ribbon:46px}.landing .wrap{width:92%}.campaign img{object-position:50% 50%;object-fit:cover;height:100%}.campaign .dismiss{right:5px;width:20px;height:20px}
+.landing #header img{width:104px}.landing .tools .btn{padding:8px 12px}.landing nav{gap:19px}.landing #header{background:linear-gradient(#100624 0%,#100624a6 65%,transparent)}
+.sky{height:auto;min-height:0;background:linear-gradient(150deg,#100824,#170b31 49%,#10051f)}
+.sky .space{height:310px;width:100%;object-position:69% 50%;top:47px;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 74%,transparent)}
+.sky .wrap{padding:130px 0 27px;min-height:496px;justify-content:start}
+.sky h1{font-weight:700;letter-spacing:-.045em;max-width:49%;font-size:clamp(25px,7.4vw,37px);min-height:144px;margin:0 0 14px;display:flex;align-items:center;overflow-wrap:anywhere;line-height:1.13;text-shadow:0 2px 12px #130122}
+.sky form{width:100%;height:53px;gap:5px;padding-left:15px;border-width:2px}.sky form .btn{min-width:fit-content;width:auto;font-size:14px;padding:0 16px}.sky form .btn svg{display:none}.sky form .ico svg{width:24px;height:24px}.sky form input{font-size:14px}
+.popular{margin-top:14px;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.popular a{white-space:nowrap;font-size:12px;padding:7px 11px}
+.steps{margin-top:29px;width:100%}.steps a{padding-right:9px}.steps i{width:20px;height:20px;font-size:12px;margin-bottom:7px}.steps a:not(:last-child):after{top:10px;left:25px;width:calc(100% - 31px)}.steps b{font-size:13px;line-height:1.24;display:block;overflow-wrap:anywhere}.steps span{font-size:11px;line-height:1.4}
+.news a{height:43px;font-size:12px;gap:6px}.news svg{width:17px}.promos{margin:16px 0 23px;display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.promos a{flex:0 0 76%;scroll-snap-align:start;border-radius:12px}
+.service h2{font-size:22px;margin:23px auto 15px}.services{gap:14px 10px}.services img{width:93px;margin:0 auto 4px}.services b{font-size:14px}.services p{font-size:12px;line-height:1.4;margin:5px auto}.landing .strip{margin-top:20px}.landing .tools .small svg:first-child{display:none}
+}
+@media(max-width:400px){.sky .space{object-position:68% center;height:278px;top:63px}.campaign img{height:39px;margin-top:3px}.steps span{display:none}.sky .wrap{min-height:0}.sky form .btn{padding:0 12px}}
+@media(max-width:355px){.campaign img{height:34px;margin-top:6px}.sky .space{height:250px;top:70px}.sky h1{font-size:24px}.landing #header img{width:88px}}

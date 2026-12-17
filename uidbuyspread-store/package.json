@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node build.mjs && node verify.mjs && node production-test.mjs","deploy":"node build.mjs && npx wrangler@4 deploy"}}

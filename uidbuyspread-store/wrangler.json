@@ -1,0 +1,20 @@
+{
+  "name": "uidbuyspread-store",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "uidbuyspread.store",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.uidbuyspread.store",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist/assets"
+  }
+}
