@@ -28,7 +28,7 @@ function withGoogleAnalytics(response, request) {
 }
 
 
-export default {
+const originalFieldApp = {
   async fetch(request, env) {
     const experience = await experienceRoute(request);
     if (experience) return experience;
@@ -50,3 +50,6 @@ export default {
     return withGoogleAnalytics(response, request);
   },
 };
+
+import {withFieldNotes as attachEnglishArticles} from "./field-notes.mjs";
+export default attachEnglishArticles(originalFieldApp);

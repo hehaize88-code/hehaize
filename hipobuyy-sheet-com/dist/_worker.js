@@ -612,8 +612,11 @@ const coreHandler = {
  }
 };
 
-export default {
+const originalFieldApp = {
   fetch(request, env, ctx) {
     return localeResponse(request, env, ctx, (r, e, c) => coreHandler.fetch(r, e, c));
   }
 };
+
+import {withFieldNotes as attachEnglishArticles} from "./field-notes.mjs";
+export default attachEnglishArticles(originalFieldApp);

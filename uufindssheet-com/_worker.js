@@ -597,4 +597,7 @@ const googleAnalyticsWorker = {
   },
 };
 
-export default googleAnalyticsWorker;
+const originalFieldApp = googleAnalyticsWorker;
+
+import {withFieldNotes as attachEnglishArticles} from "./field-notes.mjs";
+export default attachEnglishArticles(originalFieldApp);

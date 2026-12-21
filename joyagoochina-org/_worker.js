@@ -1024,4 +1024,7 @@ const worker = {
   },
 };
 
-export default localizeWorker(worker);
+const originalFieldApp = localizeWorker(worker);
+
+import {withFieldNotes as attachEnglishArticles} from "./field-notes.mjs";
+export default attachEnglishArticles(originalFieldApp);

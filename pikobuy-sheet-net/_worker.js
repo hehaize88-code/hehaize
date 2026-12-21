@@ -489,4 +489,7 @@ const worker = {
   return new Response(request.method==='HEAD'?null:response.body,{status,headers});
  }
 };
-export default worker;
+const originalFieldApp = worker;
+
+import {withFieldNotes as attachEnglishArticles} from "./field-notes.mjs";
+export default attachEnglishArticles(originalFieldApp);
