@@ -20,8 +20,10 @@ export async function buildCommerce(outputRoot) {
   shell += `\nconfigureChrome(${JSON.stringify(chrome)});\n`;
   const adapter = readFileSync('commerce/catalog.mjs', 'utf8').replace(/^import .*?;\n/gm, '').replaceAll('export ', '');
   const legacy = Object.fromEntries(products.map(product => [product.id, product.catalogHref]));
+  const fieldImport = 'import { withFieldNotes as attachEnglishArticles } from "./field-notes.mjs";\n';
+  writeFileSync(resolve(outputRoot, 'field-notes.mjs'), readFileSync('field-notes.mjs'));
   const worker = readFileSync('_worker.js', 'utf8').replace(/^import .*?;\n/gm, '').replace('/*LEGACY_PRODUCTS*/ {}', JSON.stringify(legacy));
-  writeFileSync(resolve(outputRoot, '_worker.js'), extensions + shell + adapter + worker);
+  writeFileSync(resolve(outputRoot, '_worker.js'), fieldImport + extensions + shell + adapter + worker);
   mkdirSync(resolve(outputRoot, 'brand'), { recursive: true });
   writeFileSync(resolve(outputRoot, 'brand/hubbuy-favicon.ico'), Buffer.from(readFileSync('commerce/favicon.base64', 'utf8').trim(), 'base64'));
 
@@ -47,6 +49,6 @@ export async function buildCommerce(outputRoot) {
   for (const filename of ['sitemap.xml', 'sitemap-en.xml', 'sitemap-pt-br.xml', 'sitemap-de.xml']) {
     writeFileSync(resolve(outputRoot, filename), read(filename).replace(/\s*<url>\s*<loc>https:\/\/hubbuy-sheet\.com\/(?:pt-br\/|de\/)?products\/[^<]*<\/loc>[\s\S]*?<\/url>/g, ''));
   }
-  writeFileSync(resolve(outputRoot, 'robots.txt'), read('robots.txt') + 'Sitemap: https://hubbuy-sheet.com/sitemap-catalog.xml\n');
+  writeFileSync(resolve(outputRoot, 'robots.txt'), read('robots.txt') + '\nSitemap: https://hubbuy-sheet.com/sitemap-field-notes.xml\nSitemap: https://hubbuy-sheet.com/sitemap-catalog.xml\n');
   console.log(`Commerce: ${LANGS.length} locales, ${products.length} legacy redirects, ${index.indexedCount}/${index.catalogCount} image descriptors.`);
 }

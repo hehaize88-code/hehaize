@@ -13,15 +13,22 @@ export function withFieldNotes(site) {
     }})
     const index=key===notes.index, robots=path==='/robots.txt'
     if ((!index&&!robots)||request.method!=='GET'||request.headers.get('RSC')==='1') return site.fetch(request,env,ctx)
-    const r=await site.fetch(request,env,ctx)
+    const fresh=new Request(request)
+    fresh.headers.delete('If-Modified-Since')
+    fresh.headers.delete('If-None-Match')
+    const r=await site.fetch(fresh,env,ctx)
     const type=r.headers.get('content-type')||''
     if(r.status!==200||!type.includes(index?'text/html':'text/plain'))return r
     const h=new Headers(r.headers)
     for(const k of ['Content-Length','Content-Encoding','ETag','Content-MD5','Last-Modified'])h.delete(k)
     let text=await r.text()
     if(index&&!text.includes('data-field-notes')) {
-      const anchor=/<\/main>/i.test(text)?/<\/main>/i:/<\/body>/i
-      text=text.replace(anchor,m=>notes.links+m)
+      const anchor=/<\/body>/i.test(text)?/<\/body>/i:/<\/html>/i
+      // The storefront may replace the server markup during hydration.
+      const script='<script>(function(){const block=document.querySelector("[data-field-notes]");if(!block)return;const initial=location.pathname;function restore(){if(location.pathname===initial&&!document.querySelector("[data-field-notes]"))document.body.append(block)}window.addEventListener("load",function(){restore();setTimeout(restore,1200)},{once:true})})()</script>'
+      const extra=notes.links+script
+      text=anchor.test(text)?text.replace(anchor,m=>extra+m):text+extra
+      h.set('Cache-Control','no-cache')
     }
     if(robots&&!text.includes('sitemap-field-notes.xml')) text+='\nSitemap: https://'+notes.domain+'/sitemap-field-notes.xml\n'
     return new Response(text,{headers:h})

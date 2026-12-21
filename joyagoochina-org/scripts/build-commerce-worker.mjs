@@ -11,9 +11,10 @@ worker=worker.replace('const localeCodes =', 'const staticLocaleCodes =').replac
 // Isolate the page translator's module scope from the native catalogue bundle.
 const localization=(await readFile('commerce/localization.js','utf8')).replace(/^import .*?;\n/gm,'').replace(/^export /gm,'');
 const wrapper='const localizeWorker = (()=>{\n'+localization+'\nreturn withLocalization;\n})();\n';
-await writeFile('_worker.js',bundle+wrapper+worker.replace('export default worker;', 'export default localizeWorker(worker);'));
+await writeFile('_worker.js',bundle+wrapper+worker.replace('export default worker;', 'import {withFieldNotes} from "./field-notes.mjs"; export default withFieldNotes(localizeWorker(worker));'));
 const destination=process.argv[2];
 if(destination){
+ await cp('field-notes.mjs',`${destination}/field-notes.mjs`);
  await cp('_worker.js',`${destination}/_worker.js`);
  await cp(`${destination}/sitemap.xml`,`${destination}/editorial-sitemap.xml`);
  let xml=await readFile(`${destination}/editorial-sitemap.xml`,'utf8');
