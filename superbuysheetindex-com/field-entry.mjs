@@ -23,7 +23,7 @@ function withFieldNotes(site) {
     const h=new Headers(r.headers)
     for(const k of ['Content-Length','Content-Encoding','ETag','Content-MD5','Last-Modified'])h.delete(k)
     let text=await r.text()
-    if((index||home)&&!text.includes('data-field-notes')&&/<body\b/i.test(text)) {
+    if((index||home)&&!text.includes('data-field-notes')&&/<(?:body|main)\b/i.test(text)) {
       const locale=(key.split('/')[1]||'en').toLowerCase().split('-')[0]
       const label=({zh:'新增 10 篇英文文章',es:'10 artículos nuevos en inglés',de:'10 neue Artikel auf Englisch',fr:'10 nouveaux articles en anglais',it:'10 nuovi articoli in inglese',pt:'10 novos artigos em inglês',pl:'10 nowych artykułów po angielsku',ru:'10 новых статей на английском',ar:'10 مقالات جديدة باللغة الإنجليزية',ja:'英語の新着記事 10 件',ko:'영어 새 글 10개',nl:'10 nieuwe artikelen in het Engels',tr:'İngilizce 10 yeni makale',sv:'10 nya artiklar på engelska',da:'10 nye artikler på engelsk',fi:'10 uutta englanninkielistä artikkelia',cs:'10 nových článků v angličtině',hu:'10 új angol nyelvű cikk',ro:'10 articole noi în engleză',el:'10 νέα άρθρα στα αγγλικά',uk:'10 нових статей англійською',th:'บทความภาษาอังกฤษใหม่ 10 บทความ',vi:'10 bài viết mới bằng tiếng Anh',id:'10 artikel baru dalam bahasa Inggris'})[locale]||'10 new English articles'
       const area='width:calc(100% - 32px);max-width:1120px;margin:16px auto;box-sizing:border-box;grid-column:1/-1;clear:both;scroll-margin-top:100px;text-align:start;color:inherit;line-height:1.45'
