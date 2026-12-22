@@ -11,17 +11,36 @@ export function withFieldNotes(site) {
       'Content-Type':map?'application/xml; charset=utf-8':'text/html; charset=utf-8',
       'Cache-Control':'public, max-age=600','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'
     }})
-    const index=key===notes.index, robots=path==='/robots.txt'
-    if ((!index&&!robots)||request.method!=='GET'||request.headers.get('RSC')==='1') return site.fetch(request,env,ctx)
-    const r=await site.fetch(request,env,ctx)
+    const route=key.replace(/^\/[a-z]{2}(?:-[a-z]{2,8})?\//i,'/')
+    const index=key===notes.index||route===notes.index.replace(/^\/en\//,'/')
+    const home=route==='/', robots=path==='/robots.txt'
+    if ((!index&&!home&&!robots)||request.method!=='GET'||request.headers.get('RSC')==='1') return site.fetch(request,env,ctx)
+    const fresh=new Request(request)
+    fresh.headers.delete('If-Modified-Since')
+    fresh.headers.delete('If-None-Match')
+    const r=await site.fetch(fresh,env,ctx)
     const type=r.headers.get('content-type')||''
-    if(r.status!==200||!type.includes(index?'text/html':'text/plain'))return r
+    if(r.status!==200||!type.includes(robots?'text/plain':'text/html'))return r
     const h=new Headers(r.headers)
     for(const k of ['Content-Length','Content-Encoding','ETag','Content-MD5','Last-Modified'])h.delete(k)
     let text=await r.text()
-    if(index&&!text.includes('data-field-notes')) {
-      const anchor=/<\/main>/i.test(text)?/<\/main>/i:/<\/body>/i
-      text=text.replace(anchor,m=>notes.links+m)
+    if((index||home)&&!text.includes('data-field-notes')) {
+      const first=Object.keys(notes.pages)[0]
+      const title=notes.pages[first].match(/<title>(.*?)<\/title>/)[1]
+      const target="/articles/"
+      const locale=key.split('/')[1].toLowerCase().split('-')[0]
+      const label=({zh:'新增 10 篇英文文章',fr:'10 nouveaux articles en anglais',es:'10 artículos nuevos en inglés',it:'10 nuovi articoli in inglese',ru:'10 новых статей на английском',de:'10 neue Artikel auf Englisch',pt:'10 novos artigos em inglês',pl:'10 nowych artykułów po angielsku',ja:'英語の新着記事 10 件',ko:'영어 새 글 10개',nl:'10 nieuwe artikelen in het Engels',ar:'10 مقالات جديدة باللغة الإنجليزية',sv:'10 nya artiklar på engelska',da:'10 nye artikler på engelsk',fi:'10 uutta englanninkielistä artikkelia',tr:'İngilizce 10 yeni makale',cs:'10 nových článků v angličtině',hu:'10 új angol nyelvű cikk',ro:'10 articole noi în engleză',el:'10 νέα άρθρα στα αγγλικά',uk:'10 нових статей англійською',th:'บทความภาษาอังกฤษใหม่ 10 บทความ',vi:'10 bài viết mới bằng tiếng Anh',id:'10 artikel baru dalam bahasa Inggris'})[locale]||'10 new English articles'
+      const area='width:calc(100% - 32px);max-width:1080px;box-sizing:border-box;grid-column:1/-1;clear:both;scroll-margin-top:110px;text-align:start;color:inherit;line-height:1.45;margin:16px auto;border:1px solid #82969f60;border-radius:12px'
+      const banner='<div data-field-notes="home" style="'+area+';padding:10px 16px;display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap"><a style="font-size:15px;font-weight:700;text-decoration:underline;color:inherit" href="'+target+'#latest-articles">'+label+' →</a><a lang="en" style="font-size:14px;line-height:1.5;color:inherit;overflow-wrap:anywhere" href="'+first+'">'+title+'</a></div>'
+      const block=index?notes.links.replace(/^<section[^>]*>/,'<section id="latest-articles" data-field-notes="en" lang="en" style="'+area+';padding:18px 16px">').replace(' field notes</h2>',' · 10 new English articles</h2>'):banner
+      const main=/<main\b[^>]*>/i, header=/<\/header\s*>/i
+      if(main.test(text)&&(!header.test(text)||text.search(main)>text.search(header)))text=text.replace(main,m=>block+m)
+      else if(header.test(text))text=text.replace(header,m=>m+block)
+      else text=text.replace(/<body\b[^>]*>/i,m=>m+block)
+      // Restore the server-rendered block if the app replaces it during hydration.
+      const restore='<script>(function(){const el=document.querySelector("[data-field-notes]"),path=location.pathname;if(!el)return;function check(){if(location.pathname!==path||document.querySelector("[data-field-notes]"))return;const main=document.querySelector("main"),header=document.querySelector("header");if(header&&main&&main.contains(header))header.after(el);else if(main)main.before(el);else if(header)header.after(el);else document.body.prepend(el)}window.addEventListener("load",()=>{check();setTimeout(check,1200)},{once:true})})()</script>'
+      text=text.replace(/<\/body>|<\/html>/i,m=>restore+m).replace(/>Articles\s*\(10\)</g,'>All articles<')
+      h.set('Cache-Control','no-cache')
     }
     if(robots&&!text.includes('sitemap-field-notes.xml')) text+='\nSitemap: https://'+notes.domain+'/sitemap-field-notes.xml\n'
     return new Response(text,{headers:h})
