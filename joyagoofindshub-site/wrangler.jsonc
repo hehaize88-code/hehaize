@@ -1,6 +1,6 @@
 {
- "name":"joyagoofindshub-site","main":"dist/index.js","compatibility_date":"2026-11-01",
- "workers_dev":false,"no_bundle":true,"build":{"command":"node build.mjs"},
+ "name":"joyagoofindshub-site","main":"field-entry.mjs","compatibility_date":"2026-11-01",
+ "workers_dev":false,"no_bundle":false,"build":{"command":"node build.mjs"},
  "assets":{"directory":"public","binding":"ASSETS","run_worker_first":true},
  "routes":[{"pattern":"joyagoofindshub.site","custom_domain":true},{"pattern":"www.joyagoofindshub.site","custom_domain":true}]
 }
