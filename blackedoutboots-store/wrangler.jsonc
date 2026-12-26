@@ -1,8 +1,0 @@
-{
- "name":"blackedoutboots-store",
- "compatibility_date":"2026-06-01",
- "main":"worker.js",
- "workers_dev":true,
- "assets":{"directory":"./public","binding":"ASSETS","html_handling":"none","run_worker_first":true},
- "routes":[{"pattern":"blackedoutboots.store","custom_domain":true},{"pattern":"www.blackedoutboots.store","custom_domain":true}]
-}
