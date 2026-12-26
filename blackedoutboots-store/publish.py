@@ -4,10 +4,14 @@ base='https://blackedoutboots.store'
 root=Path('public')
 measurement='G-H7TB5P4WFB'
 urls=[]
+descriptions=json.loads(Path("descriptions.json").read_text())
+for k in ["crazyfast","f50","hypervenom","mercurial","phantom-gx-2","phantom","predator","tiempo"]:
+ descriptions[k]="Explore "+k.replace("-"," ").title().replace("Gx","GX")+" football boots. Compare colourways, prices and stud patterns and use the UK size guide to find your fit."
 for p in sorted(root.glob('*.html')):
  if p.name=="googledec2538cb510c9a8.html":continue
  path='/' if p.stem=='index' else '/'+p.name
  src=p.read_text()
+ if p.stem in descriptions:src=re.sub('<meta name="description" content="[^"]*"','<meta name="description" content="'+descriptions[p.stem]+'"',src)
  hide=p.stem in ['saved','search','best-sellers']
  url=base+('/shop.html' if p.stem=='best-sellers' else path)
  if not hide:urls.append(url)
