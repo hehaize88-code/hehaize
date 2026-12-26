@@ -1,0 +1,37 @@
+const origin='https://cdn.jsdelivr.net/gh/hehaize88-code/hehaize@8b87784f21526e4abcac7db07c6ae91a2fa90a61/blackedoutboots-store/public';
+const types={svg:'image/svg+xml',html:'text/html; charset=utf-8',xml:'application/xml; charset=utf-8',css:'text/css',js:'application/javascript',json:'application/json',txt:'text/plain; charset=utf-8',png:'image/png',jpg:'image/jpeg',webp:'image/webp',woff:'font/woff',woff2:'font/woff2',ttf:'font/ttf'};
+export default {
+async fetch(req,env,ctx){
+const url=new URL(req.url);
+const path=url.pathname;
+if(url.protocol!=='https:'||url.hostname==='www.blackedoutboots.store'||path==='/index.html'){
+url.protocol='https:';
+url.hostname='blackedoutboots.store';
+if(path==='/index.html')url.pathname='/';
+return Response.redirect(url.href,308);
+}
+if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405});
+const file=path==='/'?'/index.html':path;
+if(path==='/articles.html')return Response.redirect(url.origin+'/'+url.search,308);
+if(path==='/saved.html')return Response.redirect(url.origin+'/?saved=1',308);
+if(path==='/search.html')return Response.redirect(url.origin+'/#search',308);
+if(["/about.html","/accessories.html","/all-boots.html","/articles.html","/best-sellers.html","/bundles.html","/contact.html","/crazyfast.html","/f50.html","/faq.html","/hypervenom.html","/kits.html","/mercurial.html","/new-drops.html","/phantom-gx-2.html","/phantom.html","/predator.html","/privacy.html","/return-policy.html","/saved.html","/search.html","/shipping.html","/shop.html","/sizing-guide.html","/stud-guide.html","/terms.html","/tiempo.html","/track-order.html"].includes(path)||path.startsWith('/products/'))return new Response('Gone',{status:410});
+if(!["/forum.css","/adidas-f50-vs-nike-mercurial-vs-predator.html","/robots.txt","/nike-hypervenom-phantom-rgn-neymar.html","/fg-vs-ag-vs-sg-football-boots-3g.html","/index.html","/adidas-f50-elite-laceless-vs-laced.html","/crest.svg","/forum.js","/pitch.svg","/best-football-boots-wide-feet-sizing.html","/nike-mercurial-vapor-17-vs-superfly-11.html","/googledec2538cb510c9a8.html","/OFL.txt","/lamine-yamal-f50-ly304-vs-heartbreaker.html","/adidas-predator-27-vs-26-icons-reborn.html","/world-cup-2026-football-boots-colourways.html","/nike-phantom-6-vs-gx-2-elite.html","/sitemap.xml","/lang/el.json","/lang/de.json","/lang/ro.json","/lang/hr.json","/lang/it.json","/lang/mt.json","/lang/hu.json","/lang/lv.json","/lang/et.json","/lang/bg.json","/lang/nl.json","/lang/sv.json","/lang/es.json","/lang/ga.json","/lang/pl.json","/lang/lt.json","/lang/fi.json","/lang/sk.json","/lang/fr.json","/lang/cs.json","/lang/pt.json","/lang/sl.json","/lang/da.json","/fonts/inter-latin-600.woff2","/fonts/inter-latin-400.woff2","/fonts/inter-latin-700.woff2","/fonts/poppins-latin-800.woff2"].includes(file))return new Response('Not found',{status:404});
+const ext=file.split('.').pop();
+if(!/^\/(?:[a-zA-Z0-9_-]+\/)*[\w-]+\.[a-z0-9]+$/.test(file)||!Object.hasOwn(types,ext))return new Response('Not found',{status:404});
+const build='8b87784f21526e4abcac7db07c6ae91a2fa90a61';
+const cache=caches.default,key=new Request(url.origin+path+'?rev='+build);
+let res=await cache.match(key);
+if(!res){
+let up=await fetch(origin+file,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':900,'400-599':0}}});
+if(!up.ok)up=await fetch('https://raw.githubusercontent.com/hehaize88-code/hehaize/'+build+'/blackedoutboots-store/public'+file);
+if(up.status>=500)up=await fetch('https://raw.githubusercontent.com/hehaize88-code/hehaize/'+build+'/blackedoutboots-store/public'+file+'?retry=1');
+if(!up.ok)return new Response(up.status===404?'Not found':'Temporarily unavailable',{status:up.status===404?404:503});
+const headers={'Content-Type':types[ext],'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':'public, max-age=300, s-maxage=3600'};
+if(url.hostname!=='blackedoutboots.store')headers['X-Robots-Tag']='noindex';
+res=new Response(up.body,{headers});
+ctx.waitUntil(cache.put(key,res.clone()));
+}
+return req.method==='HEAD'?new Response(null,{headers:res.headers}):res;
+}
+};
