@@ -6,7 +6,8 @@ base='https://blackedoutboots.store'
 posts=list(items())
 boards=['All topics','Boot comparisons','Fit & surfaces','Releases','Player editions']
 group=[3,1,2,2,2,4,1,4,1,3]
-order=list(range(10))
+group.extend([4]*(len(posts)-10))
+order=list(range(10,len(posts)))+list(range(10))
 icons={
 'search':'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
 'save':'<path d="M6 3h12v18l-6-4.5L6 21Z"/>',
@@ -34,10 +35,10 @@ def banner(i):
  item=models[i]
  return f'''<aside class="retailer"><div class="wrap"><img src="/img/{item['pic']}-0.jpg" alt=""><div><small>blackedout.io</small><b>{e(item['model'])}</b></div><a href="{e(item['url'])}" target="_blank" rel="noopener noreferrer nofollow" title="{e(item['name'])}"><span>Shop now</span>{icon('open')}</a><button type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button></div></aside>'''
 def cover(i):
- return f'''<div class="cover"><img src="/img/{models[i]['pic']}-0.jpg" alt="{e(models[i]['model'])}" loading="{'lazy' if i else 'eager'}"><small>{i+1:02}</small></div>'''
+ return f'''<div class="cover"><img src="/img/{models[i]['pic']}-0.jpg" alt="{e(models[i]['model'])}" loading="{'lazy' if i!=order[0] else 'eager'}"><small>{order.index(i)+1:02}</small></div>'''
 def row(i):
  a=posts[i]
- return f'''<div class="row{' lead' if i==0 else ''}" data-id="{i}" data-board="{group[i]}"><a href="{url(i)}">{cover(i)}<div class="caption"><div class="meta"><span class="featured">{tr('Highlights')} &nbsp; / &nbsp; </span>{tr(a['tag'])} &nbsp; / &nbsp; <span class="by">{duration(i)}</span></div><h2>{tr(a['title'])}</h2><div class="intro"><p>{tr(a['desc'])}</p><strong>{tr("Read topic")} →</strong></div></div></a>{save(i)}</div>'''
+ return f'''<div class="row{' lead' if i==order[0] else ''}" data-id="{i}" data-board="{group[i]}" data-key="{e(models[i]['name'])}"><a href="{url(i)}">{cover(i)}<div class="caption"><div class="meta"><span class="featured">{tr('Highlights')} &nbsp; / &nbsp; </span>{tr(a['tag'])} &nbsp; / &nbsp; <span class="by">{duration(i)}</span></div><h2>{tr(a['title'])}</h2><div class="intro"><p>{tr(a['desc'])}</p><strong>{tr("Read topic")} →</strong></div></div></a>{save(i)}</div>'''
 def questions(i):
  a=posts[i];lines=Path(f'posts/{i+1:02}.txt').read_text().splitlines()
  n=0;out=''
@@ -54,13 +55,13 @@ def mast(home):
 footer=f'''<footer class="wrap"><div>© 2026 Boot Journal · {tr("Independent football boot journal")}</div><details><summary>{tr('Privacy')}</summary>{tr('We use Google Analytics to measure site traffic. Your language and bookmarks stay in this browser.')}</details><a href="#top">{tr("Back to top")} ↑</a></footer>'''
 def page(path,title,desc,main,schema):
  schema.update({'@context':'https://schema.org','url':base+path})
- meta=f'''<!doctype html><html lang="en" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | Boot Journal</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{base+path}"><link rel="icon" href="/journal.svg"><meta name="google-site-verification" content="LguoaKKhNljHk-RsyMS4XPzMrEvFSRawCCKyDxajJcQ"><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD"><link rel="stylesheet" href="/journal.css"><script type="application/ld+json">{json.dumps(schema)}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-H7TB5P4WFB"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','G-H7TB5P4WFB',{{allow_google_signals:false,allow_ad_personalization_signals:false}})</script><script defer src="/journal.js"></script></head><body>'''
+ meta=f'''<!doctype html><html lang="en" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)} | Boot Journal</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{base+path}"><link rel="icon" href="/journal.svg"><meta name="google-site-verification" content="LguoaKKhNljHk-RsyMS4XPzMrEvFSRawCCKyDxajJcQ"><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD"><link rel="stylesheet" href="/journal.css"><script type="application/ld+json">{json.dumps(schema)}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-H7TB5P4WFB"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag('js',new Date());gtag('config','G-H7TB5P4WFB',{{allow_google_signals:false,allow_ad_personalization_signals:false}})</script><script defer src="/players.js"></script></head><body>'''
  (root/(path[1:] or 'index.html')).write_text(meta+mast(path=='/')+main+footer+'</body></html>')
 home=f'''<main class="wrap library"><div class="crumb"><a href="/">{tr('Home')}</a> / <span id="topicTitle">{tr('All topics')}</span></div>
 <div class="topline"><h1>{tr('Football boot forum')}</h1><div class="filters"><label class="search">{icon('search')}<input type="search" placeholder="Search by model, player or pitch" aria-label="Search topics"></label><select id="sort" aria-label="Sort topics"><option data-t value="pinned">Pinned first</option><option data-t value="short">Read time</option><option value="abc">A – Z</option></select></div></div>
-<div id="count" aria-live="polite"></div><div id="rows">{''.join(row(i) for i in order)}</div><div id="questions" hidden>{''.join(questions(i) for i in [3,4,0,1,2,5,6,7,8,9])}</div>
+<div id="count" aria-live="polite"></div><div id="rows">{''.join(row(i) for i in order)}</div><div id="questions" hidden>{''.join(questions(i) for i in order)}</div>
 <div hidden id="empty"><h2>{tr('No matching topics')}</h2><p>{tr("Try another player, boot or surface.")}</p><a href="/">{tr('Reset filters')}</a></div></main>'''
-page('/','Football boot forum','Browse ten independent football boot topics on Nike and adidas releases, player editions, wide feet, UK sizing and studs for different pitches.',home,{'@type':'CollectionPage','name':'Football boot forum','mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n,'url':base+url(i),'name':posts[i]['title']} for n,i in enumerate(order,1)]}})
+page('/','Football boot forum','Explore 20 football boot articles featuring Ronaldo, Messi, Mbappé and more. Compare Nike Mercurial, Phantom, adidas F50 and Predator fit, colourways and stud types.',home,{'@type':'CollectionPage','name':'Football boot forum','mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n,'url':base+url(i),'name':posts[i]['title']} for n,i in enumerate(order,1)]}})
 for i,a in enumerate(posts):
  raw=Path(f'posts/{i+1:02}.txt').read_text().splitlines()[1:]
  text=toc='';n=0
@@ -68,7 +69,7 @@ for i,a in enumerate(posts):
   if line.startswith('## '):
    n+=1;toc+=f'<a href="#part-{n}">{tr(line[3:])}</a>';text+=f'<h2 id="part-{n}">{tr(line[3:])}</h2>'
   elif line:text+=f'<p>{tr(line)}</p>'
- related=sorted([j for j in order if j!=i],key=lambda j:group[j]!=group[i])[:2]
+ related=({10:[7,17],11:[1,14],12:[6,3],13:[2,18],14:[11,8],15:[2,17],16:[0,6],17:[10,11],18:[5,13],19:[8,4],5:[18,2],8:[19,14],7:[10,11],1:[11,17],0:[16,4],6:[12,16],4:[19,0],2:[15,13],3:[11,12],9:[14,11]})[i]
  content=banner(i)+f'''<main class="wrap post"><div class="crumb"><a href="/">{icon('back')}{tr('All topics')}</a><span>/</span><a href="/?board={group[i]}">{tr(boards[group[i]])}</a></div><div class="columns"><article><div class="meta">{tr(a['tag'])} &nbsp; / &nbsp; {duration(i)}</div><h1>{tr(a['title'])}</h1><div class="author"><div><b>Boot Journal</b><div class="by">26 Dec 2026 · {duration(i)}</div></div>{save(i)}</div>{cover(i)}<div class="prose">{text}</div><div class="method"><b>{tr('Editorial analysis')}</b><br>{tr('Based on published specifications and photographs. We have not wear-tested or authenticated the pair in the linked listing.')}</div><div class="sources"><b>{tr('Sources')}</b>{''.join('<div>'+e(x)+'</div>' for x in a['src'].split(' / '))}</div></article><aside class="box toc"><h2>{tr('On this page')}</h2>{toc}</aside></div><section class="related"><h2>{tr("Read next")}</h2>{''.join(row(j) for j in related)}</section></main>'''
  page(url(i),a['title'],a['desc'],content,{'@type':'Article','headline':a['title'],'image':base+'/img/'+str(models[i]['pic'])+'-0.jpg','about':{'@type':'Thing','name':models[i]['name']},'description':a['desc'],'author':{'@type':'Organization','name':'Boot Journal'},'datePublished':'2026-12-26','mainEntityOfPage':base+url(i)})
 (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+p+'</loc></url>\n' for p in ['/']+[url(i) for i in order])+'</urlset>')
