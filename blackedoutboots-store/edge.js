@@ -32,6 +32,23 @@ if(url.hostname!=='blackedoutboots.store')headers['X-Robots-Tag']='noindex';
 res=new Response(up.body,{headers});
 ctx.waitUntil(cache.put(key,res.clone()));
 }
+// Keep the versioned edge cache separate from browser cache policy.
+if(ext==='html'||ext==='xml'){
+ const outgoing=new Response(req.method==='HEAD'?null:res.body,{headers:res.headers});
+ outgoing.headers.set('Cache-Control','private, no-store, no-cache, max-age=0, must-revalidate');
+ outgoing.headers.delete('last-modified');
+ outgoing.headers.delete('etag');
+ if(ext==='html'&&!file.startsWith('/google')&&req.method==='GET'){
+  // Move visitors past previously cached shop pages without changing canonicals.
+  return new HTMLRewriter().on('a[href]',{element(el){
+   const href=el.getAttribute('href');
+   if(href==='/'||/^\/[\w-]+\.html$/.test(href))el.setAttribute('href',href+'?v=journal2');
+  }}).on('head',{element(el){
+   el.prepend('<script>if(location.search==="?v=journal2")history.replaceState(null,"",location.pathname+location.hash)</script>',{html:true});
+  }}).transform(outgoing);
+ }
+ return outgoing;
+}
 return req.method==='HEAD'?new Response(null,{headers:res.headers}):res;
 }
 };
