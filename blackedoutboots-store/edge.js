@@ -19,11 +19,11 @@ if(["/about.html","/accessories.html","/all-boots.html","/articles.html","/best-
 if(!["/forum.css","/adidas-f50-vs-nike-mercurial-vs-predator.html","/robots.txt","/nike-hypervenom-phantom-rgn-neymar.html","/fg-vs-ag-vs-sg-football-boots-3g.html","/index.html","/adidas-f50-elite-laceless-vs-laced.html","/crest.svg","/forum.js","/pitch.svg","/best-football-boots-wide-feet-sizing.html","/nike-mercurial-vapor-17-vs-superfly-11.html","/googledec2538cb510c9a8.html","/OFL.txt","/lamine-yamal-f50-ly304-vs-heartbreaker.html","/adidas-predator-27-vs-26-icons-reborn.html","/world-cup-2026-football-boots-colourways.html","/nike-phantom-6-vs-gx-2-elite.html","/sitemap.xml","/lang/el.json","/lang/de.json","/lang/ro.json","/lang/hr.json","/lang/it.json","/lang/mt.json","/lang/hu.json","/lang/lv.json","/lang/et.json","/lang/bg.json","/lang/nl.json","/lang/sv.json","/lang/es.json","/lang/ga.json","/lang/pl.json","/lang/lt.json","/lang/fi.json","/lang/sk.json","/lang/fr.json","/lang/cs.json","/lang/pt.json","/lang/sl.json","/lang/da.json","/fonts/inter-latin-600.woff2","/fonts/inter-latin-400.woff2","/fonts/inter-latin-700.woff2","/fonts/poppins-latin-800.woff2"].includes(file))return new Response('Not found',{status:404});
 const ext=file.split('.').pop();
 if(!/^\/(?:[a-zA-Z0-9_-]+\/)*[\w-]+\.[a-z0-9]+$/.test(file)||!Object.hasOwn(types,ext))return new Response('Not found',{status:404});
-const build='8b87784f21526e4abcac7db07c6ae91a2fa90a61';
+const build=ext==='html'&&file.includes('-')?'9aa2e87f130a0788375a3c2fcfbe463b564ff3ad':'8b87784f21526e4abcac7db07c6ae91a2fa90a61';
 const cache=caches.default,key=new Request(url.origin+path+'?rev='+build);
 let res=await cache.match(key);
 if(!res){
-let up=await fetch(origin+file,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':900,'400-599':0}}});
+let up=await fetch(origin.replace(/@[0-9a-f]{40}/,'@'+build)+file,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':900,'400-599':0}}});
 if(!up.ok)up=await fetch('https://raw.githubusercontent.com/hehaize88-code/hehaize/'+build+'/blackedoutboots-store/public'+file);
 if(up.status>=500)up=await fetch('https://raw.githubusercontent.com/hehaize88-code/hehaize/'+build+'/blackedoutboots-store/public'+file+'?retry=1');
 if(!up.ok)return new Response(up.status===404?'Not found':'Temporarily unavailable',{status:up.status===404?404:503});
