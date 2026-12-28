@@ -4,10 +4,10 @@ const htmlEscape=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
 const notFound=()=>new Response('Not found',{status:404,headers:{'X-Robots-Tag':'noindex'}})
 function special(u){
  if(u.hostname!==new URL(canonicalOrigin).hostname||u.protocol!=='https:')return Response.redirect(canonicalOrigin+u.pathname+u.search,308)
- if(u.pathname==='/robots.txt')return file('User-agent: *\nAllow: /\nSitemap: '+canonicalOrigin+'/sitemap.xml\n','text/plain; charset=utf-8',300)
+ if(u.pathname==='/robots.txt')return file('User-agent: *\nAllow: /\nSitemap: '+canonicalOrigin+'/sitemap.xml\nSitemap: '+canonicalOrigin+'/sitemap-new-products.xml\n','text/plain; charset=utf-8',300)
  if(u.pathname==='/googledec2538cb510c9a8.html')return file('google-site-verification: googledec2538cb510c9a8.html','text/html; charset=utf-8',300)
- if(u.pathname==='/sitemap.xml'){
- const paths=[...Object.keys(pages),...GUIDES.map(x=>'/guides/'+x[0]),...PATHS.map(x=>'/product'+x)]
+ if(u.pathname==='/sitemap.xml'||u.pathname==='/sitemap-new-products.xml'){
+ const paths=u.pathname==='/sitemap-new-products.xml'?JSON.parse(NEWIMAGES).map(([p])=>'/product'+p):[...Object.keys(pages),...GUIDES.map(x=>'/guides/'+x[0]),...PATHS.map(x=>'/product'+x)]
  return file('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>'<url><loc>'+canonicalOrigin+p+'</loc></url>').join('\n')+'\n</urlset>','application/xml; charset=utf-8',900)
  }
 }

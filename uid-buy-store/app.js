@@ -20,7 +20,26 @@ const fmt=n=>Number(n).toLocaleString(lang),ln=x=>localName(x,lang),ct=i=>i?ln(c
 const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
 const cam=icon('M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1 M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')
 const img=(p,n='',lazy=true)=>'<img referrerpolicy="no-referrer" '+(lazy?'loading=lazy ':'')+'src="'+esc(p)+'" alt="'+esc(n)+'">'
-document.addEventListener('error',e=>{const x=e.target;if(x.tagName!=='IMG'||x.dataset.retry)return;let u=new URL(x.src);x.dataset.retry=1;if(u.origin===location.origin&&/^\/(uploads|media)\//.test(u.pathname))x.src='https://cnbuycha.com'+u.pathname+u.search},true)
+// Try another photo from this listing only. Never substitute a different product.
+document.addEventListener('error',async e=>{
+ const x=e.target
+ if(x.tagName!=='IMG')return
+ const failed=x.src, u=new URL(failed)
+ if(!x.dataset.retry&&u.origin===location.origin&&/^\/(uploads|media)\//.test(u.pathname)){
+  x.dataset.retry=1;x.src='https://cnbuycha.com'+u.pathname+u.search;return
+ }
+ const card=x.closest('a.card[href^="/product/"]')
+ if(!card&&x.id!=='big')return
+ if(!x.altSources){
+  x.altSources=[]
+  try{
+   const item=(card?new URL(card.href).pathname:path).slice(8)
+   const data=await api({item})
+   x.altSources=[...new Set(data.photos||[])].filter(src=>new URL(src,location.href).pathname!==u.pathname)
+  }catch{return}
+ }
+ if(x.src===failed&&x.altSources.length)x.src=x.altSources.shift()
+},true)
 let ui,topics,faq
 const err=()=>'<div class=status><p>'+t.error+'</p><button class="btn retry">'+t.retry+'</button></div>'
 const loading='<div class=load></div>'
@@ -82,8 +101,8 @@ async function home(){
  head.querySelector('nav').insertAdjacentHTML('afterend','<div class=scrollSearch>'+search+'</div>')
  const sync=()=>head.classList.toggle('solid51',window.scrollY>topAd.offsetHeight+20)
  sync();window.addEventListener('scroll',sync,{passive:true})
- fill('#recent',0,5)
- shelves.forEach(i=>fill('#s'+i,i,5))
+ fill('#recent',0,6)
+ shelves.forEach(i=>fill('#s'+i,i,6))
 }
 async function sheet(){
  const id=term.match(/^(?:https?:\/\/(?:www\.)?weidian\.com\/item\.html\?itemID=)?(\d{8,12})(?:&.*)?$/i)?.[1]

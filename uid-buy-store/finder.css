@@ -59,3 +59,13 @@ dialog.finder .jumps button{width:100%;min-height:48px}
 dialog.finder .query button{flex:0 0 42px;width:42px;white-space:nowrap}
 dialog.finder .query{top:0}
 dialog.finder .hits img{max-height:44px}
+/* Place the heading above the full row, never in a vacant product column. */
+.landingShelf .shelf{display:block;padding:24px 0}
+.landingShelf .shelf>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}
+.landingShelf .shelf :is(h2,.inline){margin:0}
+.landingShelf .shelf .inline{white-space:nowrap;flex-shrink:0}
+.landingShelf :is(.shelf .grid,#recent){grid-template-columns:repeat(6,minmax(0,1fr))}
+.landingShelf .shelf .card:nth-child(n){display:block}
+@media(max-width:1100px){.landingShelf :is(.shelf .grid,#recent){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.landingShelf :is(.shelf .grid,#recent){grid-template-columns:repeat(2,minmax(0,1fr))}
+.landingShelf :is(.shelf .grid,#recent) .card:nth-child(n+5){display:none}}
