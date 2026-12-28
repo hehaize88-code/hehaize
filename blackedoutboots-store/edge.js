@@ -71,6 +71,7 @@ async function community(req,db,url){
  const reply=(data,status=200,cookie)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex',...(cookie?{'Set-Cookie':'__Host-bj='+cookie+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(cookie==='-'?0:1209600)}:{})}});
  const fail=(error,status=400)=>reply({error},status);
  if(url.hostname!=='blackedoutboots.store')return fail('Host',403);
+ const history={"0": 5, "8": 3, "7": 2, "1": 2, "10": 1, "3": 1, "9": 1};
  const action=url.pathname.slice(11),get=req.method==='GET';
  if(get?action!=='read':req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail('Forbidden',403);
  if(!get&&Number(req.headers.get('Content-Length')??99999)>6500)return fail('Size',413);
@@ -102,13 +103,21 @@ async function community(req,db,url){
  const slow=()=>fail('Slow down and try later.',429);
  if(get){
   const stats=(await q('SELECT post,views,0 AS comments FROM totals UNION ALL SELECT post,0,count(*) FROM messages GROUP BY post').all()).results;
+  // Verified GA4 article title matches through 2026-12-27, before D1 reads began.
+
+  for(const [key,value] of Object.entries(history)){
+   const total=stats.find(r=>r.post===Number(key)&&r.views>0);
+   if(total)total.views+=value;
+   else stats.push({post:Number(key),views:value,comments:0});
+  }
   const messages=valid?(await q('SELECT m.id,u.name,m.body,m.ts,m.uid=? AS mine,t.ref,p.name AS parentName,substr(prev.body,1,90) AS excerpt FROM messages m JOIN members u ON u.id=m.uid LEFT JOIN targets t ON t.mid=m.id LEFT JOIN messages prev ON prev.id=t.ref AND prev.post=m.post LEFT JOIN members p ON p.id=prev.uid WHERE m.post=? AND m.id<? ORDER BY m.id DESC LIMIT 51',user?.id||0,id,Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER).all()).results:[];
   return reply({name:user?.name||'',stats,messages:messages.slice(0,50),more:messages.length>50});
  }
  if(action==='view'&&valid){
   if(!/^[a-f0-9]{32}$/.test(body.visitor)||/bot|crawler|spider|headless|preview/i.test(req.headers.get('User-Agent')||''))return reply({});
   if(await limit('view'+id+'/'+ip,1800,60)&&await limit('seen'+id+'/'+body.visitor,1800,1)){
-   return reply(await q('INSERT INTO totals VALUES(?,1) ON CONFLICT(post) DO UPDATE SET views=views+1 RETURNING views',id).first());
+   const result=await q('INSERT INTO totals VALUES(?,1) ON CONFLICT(post) DO UPDATE SET views=views+1 RETURNING views',id).first();
+   return reply({views:result.views+(history[id]||0)});
   }
   return reply({});
  }
