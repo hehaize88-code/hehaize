@@ -39,3 +39,17 @@ a.bjstat{text-decoration:underline;text-underline-offset:3px}
 #discussion .quotation{border-left:3px solid #156553;background:#f3f6f5;padding:10px 14px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;font-size:13px;overflow-wrap:anywhere}
 #discussion .monogram{display:inline-grid;place-items:center;width:33px;height:33px;color:white;font-size:13px;font-weight:600;border-radius:50%;margin-right:9px}
 #discussion .entry small{display:inline-block}
+#discussion .chatguide,#discussion .readnotes{border-block-start:1px solid #d8e1dc;padding:15px 0}
+#discussion .readnotes{border-bottom:1px solid #d8e1dc}
+#discussion summary{cursor:pointer;color:#285748;font:600 14px/1.5 Inter,Arial,sans-serif}
+#discussion .intro{font-size:13px;color:#617068}
+#discussion .chatline{position:relative;padding:18px 0 16px 57px;overflow-wrap:anywhere;font:600 15px/1.5 Inter,Arial,sans-serif}
+#discussion .chatline.nested{margin-left:21px;padding-left:68px;border-left:2px solid #dbe6df}
+#discussion .entry .entry.nested{margin:16px 0 0 -36px;padding-bottom:0}
+#discussion .chatline small{font:400 12px Inter,Arial,sans-serif;margin-left:9px;color:#67726e}
+#discussion .chatline p{font-size:15px;margin:5px 0;color:#1b302a}
+#discussion .kiticon{position:absolute;left:0;top:13px;width:42px;height:42px;display:grid;place-items:center;color:white;border-radius:50%;font-size:14px}
+#discussion .kiticon svg{width:36px;height:36px}
+#discussion .nested>.kiticon{left:12px}
+#discussion .reference{color:#19614e;font-size:12px;margin-top:4px}
+@media(max-width:520px){#discussion .chatline{padding-left:42px}#discussion .kiticon{width:32px;height:32px}#discussion .kiticon svg{width:29px;height:29px}#discussion .chatline.nested{margin-left:10px;padding-left:47px}#discussion .nested>.kiticon{left:6px}#discussion .entry .entry.nested{margin-left:-32px}}
