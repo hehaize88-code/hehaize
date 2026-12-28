@@ -58,7 +58,15 @@ function productAgents(html,id) {
 const slugs=["uidbuy-spreadsheet","buy-from-weidian","image-search","style-and-sku","size-guide","qc-photos","shipping-calculator","warehouse-consolidation","returns-and-exchanges","parcel-tracking"]
 const origin='https://cnbuycha.com',cats='AllProducts shoes hoodies-sweaters t-shirts jackets pants-shorts headwear accessories short-sets electronics other-stuff jersey'.split(' ')
 const un=s=>s.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#(?:39|x27);/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>')
-const img=s=>/^\/(?:media|uploads)\/[\w./?=-]+$/.test(s)?origin+s:/^https:\/\/[\w.-]+\.geilicdn\.com\//.test(s)?s:''
+// Only use image attributes supplied by the catalogue. Its CDN hosts change.
+function img(value){
+ if(!value)return ''
+ try{
+ const u=new URL(productDecode(value),origin)
+ if(u.protocol!=='https:'||u.username||u.password||u.port)return ''
+ return u.href
+ }catch{return ''}
+}
 async function api(u,short=false){
  const p=u.searchParams,path=p.get('item'),cat=cats[+p.get('cat')]||cats[0],params=new URLSearchParams()
  if(path&&(!/^\/[a-z-]+\/\d+\.html$/.test(path)||!cats.includes(path.split('/')[1])))throw Error()
@@ -69,15 +77,15 @@ async function api(u,short=false){
  if(!r.ok)throw Error(r.status)
  let h=await r.text()
  if(path){
- let id=h.match(/weidian\.com\/item\.html\?itemID=(\d+)/i)?.[1],pics=[...new Set([...h.split('class="product-info"')[0].matchAll(/src="([^"]+)"/g)].map(m=>img(m[1])).filter(Boolean))]
+ let id=h.match(/weidian\.com\/item\.html\?itemID=(\d+)/i)?.[1],pics=[...new Set([...h.split('class="product-info"')[0].matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g)].map(m=>img(m[1])).filter(Boolean))]
  let name=productDecode(h.match(/<h1[^>]*>([^<]+)/)?.[1]||''),price=h.match(/itemprop="price" content="([\d.]+)"/)?.[1]
- if(!pics.length||!name)throw Error()
+ if(!name||(!pics.length&&!id))throw Error()
  let qc=[...h.split(/class="product-list"/)[0].matchAll(/<img[^>]+(?:alt="QC |class="qc-)[^>]*>/gi)].map(m=>img(productAttrs(m[0]).src||'')).filter(Boolean)
  if(short)return {path,name,price,pic:pics[0]}
  return {id,name,price,pics,path,qc,agents:id?productAgents(h,id):[]}
  }
  let count=h.match(/class="results-summary">([\d,]+)/)?.[1]
- let items=h.split('<article class="product-card').slice(1).map(a=>({path:a.match(/href="([^"]+)"/)?.[1],pic:img(a.match(/src="([^"]+)"/)?.[1]||''),name:productDecode(a.match(/<h3>([^<]+)/)?.[1]||''),price:a.match(/class="product-price"[^>]*>([\d.]+)/)?.[1]})).filter(x=>x.pic&&x.name&&x.path)
+ let items=h.split('<article class="product-card').slice(1).map(a=>({path:a.match(/href="([^"]+)"/)?.[1],pic:img(a.match(/<img\b[^>]*?\ssrc="([^"]+)"/)?.[1]||''),name:productDecode(a.match(/<h3>([^<]+)/)?.[1]||''),price:a.match(/class="product-price"[^>]*>([\d.]+)/)?.[1]})).filter(x=>x.name&&x.path)
  if(!items.length&&count!=='0')throw Error('catalog')
  return {items,total:Number(count?.replaceAll(',','')||items.length)}
 }
