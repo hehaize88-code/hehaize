@@ -57,9 +57,18 @@ function xml(l){
 const memo=new Map()
 async function asset(file,env){
  if(env.ASSETS)return env.ASSETS.fetch(base+'/'+file)
+ const cacheKey=new Request(base+"/__static/"+revision+"/"+file),cache=typeof caches==="undefined"?null:caches.default
+ const cached=await cache?.match(cacheKey)
+ if(cached)return cached
  const src='https://raw.githubusercontent.com/hehaize88-code/hehaize/'+revision+'/blkout11.store/'+file
  let r=await fetch(src,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':86400,'400-599':0}}})
  if(!r.ok)r=await fetch('https://cdn.jsdelivr.net/gh/hehaize88-code/hehaize@'+revision+'/blkout11.store/'+file)
+ if(!r.ok)r=await fetch('https://api.github.com/repos/hehaize88-code/hehaize/contents/blkout11.store/'+file+'?ref='+revision,{headers:{'Accept':'application/vnd.github.raw+json','User-Agent':'BLKOUT11-website'}})
+ if(r.ok&&cache){
+ const copy=new Response(r.body,{headers:{'cache-control':'public,max-age=2592000'}})
+ try{await cache.put(cacheKey,copy.clone())}catch{}
+ return copy
+ }
  return r
 }
 async function main(req,env){

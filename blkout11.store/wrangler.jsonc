@@ -1,0 +1,8 @@
+{
+ "name":"blkout11-store",
+ "main":"index.mjs",
+ "compatibility_date":"2026-06-01",
+ "workers_dev":false,
+ "routes":[{"pattern":"blkout11.store","custom_domain":true},{"pattern":"www.blkout11.store","custom_domain":true}],
+ "d1_databases":[{"binding":"DB","database_name":"blkout11-forum","database_id":"616bfadb-149a-4301-96e9-3abc1acb7392"}]
+}
