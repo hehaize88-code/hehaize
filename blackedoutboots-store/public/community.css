@@ -28,3 +28,14 @@ a.bjstat{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:890px){#member{height:36px}}
 @media(max-width:425px){.bar .brand{font-size:16px;gap:4px}.bar .brand img{width:22px;height:22px}.bar .tools{gap:3px}.bar .tools a,.bar .lang{padding:0 4px}#member{width:31px}}
 @media(max-width:355px){.bar .brand img{display:none}.bar .brand{font-size:15px}}
+#discussion .threads{border-top:1px solid #dce4df}
+#discussion .starter{position:relative;padding:17px 0 13px 18px;border-bottom:1px solid #e0e6e2}
+#discussion .starter:before{content:'';position:absolute;left:0;top:23px;background:#176451;border-radius:50%;width:7px;height:7px}
+#discussion .starter b{font:700 15px Inter,Arial,sans-serif;color:#164639}
+#discussion .starter p,#discussion .entry p{font-size:15px;margin:7px 0 0;color:#293732}
+#discussion .starter button,#discussion .entry button{padding:9px 16px 4px 0;color:#175544;text-decoration:none;font-size:13px}
+#discussion button:hover{text-decoration:underline}
+#discussion .conversations h3{font-size:19px;margin:24px 0 14px}
+#discussion .quotation{border-left:3px solid #156553;background:#f3f6f5;padding:10px 14px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;font-size:13px;overflow-wrap:anywhere}
+#discussion .monogram{display:inline-grid;place-items:center;width:33px;height:33px;color:white;font-size:13px;font-weight:600;border-radius:50%;margin-right:9px}
+#discussion .entry small{display:inline-block}
