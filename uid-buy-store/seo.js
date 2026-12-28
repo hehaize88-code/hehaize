@@ -1,5 +1,5 @@
 const canonicalOrigin='https://uid-buy.store'
-const pages={'/':'UIDBuy Spreadsheet | Product Finds & Shopping Guides','/spreadsheet':'UIDBuy Spreadsheet – Search Products and Prices','/categories':'UIDBuy Product Categories','/image-search':'UIDBuy Image Search','/guides':'UIDBuy Buying Guides','/faq':'UIDBuy Frequently Asked Questions'}
+const pages={'/':'UIDBuy Spreadsheet | Search Finds, Photos & Weidian Links','/spreadsheet':'UIDBuy Spreadsheet – Search Products and Prices','/categories':'UIDBuy Product Categories','/image-search':'UIDBuy Image Search','/guides':'UIDBuy Buying Guides','/faq':'UIDBuy Frequently Asked Questions'}
 const htmlEscape=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const notFound=()=>new Response('Not found',{status:404,headers:{'X-Robots-Tag':'noindex'}})
 function special(u){
@@ -38,6 +38,12 @@ async function pageResponse(u,headers){
  schema.push({'@type':'FAQPage',mainEntity:FAQ.map(([name,a])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:a}}))})
  }else{
  body='<h1>'+title+'</h1><p>'+desc+'</p>'+Object.entries(pages).map(([url,name])=>anchor(url,name)).join(' · ')+(path==='/'||path==='/guides'?list:'')
+ if(path==='/'){
+  desc='Search the UIDBuy spreadsheet by product name, image or Weidian link. Browse new finds, compare styles and prices, and check available QC photos.'
+  const newest=Object.entries(JSON.parse(TITLES)).slice(0,10)
+  body='<h1>UIDBuy Spreadsheet</h1><p>'+desc+'</p><form class="search" action="/spreadsheet"><input name="q" type="search" aria-label="Search" placeholder="Search items, brands, categories…"><button class="btn primary">Search</button></form>'+anchor('/spreadsheet','All products')+' · '+anchor('/image-search','Image search')+' · '+anchor('/categories','Categories')+'<h2>Latest products</h2>'+newest.map(([p,n])=>anchor('/product'+p,n)).join(' · ')+'<h2>Buying guides</h2>'+list+anchor('/faq','FAQ')
+  schema.push({'@type':'ItemList',name:'Latest products',itemListElement:newest.map(([p,n],i)=>({'@type':'ListItem',position:i+1,url:canonicalOrigin+'/product'+p,name:n}))})
+ }
  if(path==='/')schema.push({'@type':'WebSite',url:canonical,name:'UIDBuy Spreadsheet',potentialAction:{'@type':'SearchAction',target:canonicalOrigin+'/spreadsheet?q={search_term_string}','query-input':'required name=search_term_string'}})
  if(path==='/spreadsheet')body+=PATHS.slice(0,60).map(p=>'<p>'+anchor('/product'+p,p.slice(1,-5))+'</p>').join('')
  }

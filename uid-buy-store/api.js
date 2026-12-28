@@ -9,7 +9,7 @@ function media(v){
  const u=pdURL(v,origin)
  if(!u)return ''
  if(u.origin===origin&&/^\/(?:media\/products|uploads\/allimg)\//.test(u.pathname))return u.pathname+u.search
- if(u.hostname.endsWith('.geilicdn.com'))return u.href
+ if(u.hostname.endsWith('.geilicdn.com')||['qcfinder.eu','r2.qcitems.com'].includes(u.hostname))return u.href
  return ''
 }
 const cached=(data,age=300)=>Response.json(data,{headers:{'Cache-Control':'public,max-age='+age}})
@@ -36,6 +36,9 @@ async function extras(path,q){
  const body=row[3].map(x=>LOCALES[lang]?.[x]||x)
  return cached(body,240)
  }
+ if(path==='/titles.json')return file(TITLES,'application/json; charset=utf-8',600)
+ if(path===MANIFEST.titles.url)return file(TITLES,'application/json; charset=utf-8',604800)
+ if(path===MANIFEST.shards[0].url)return file(NEWIMAGES,'application/octet-stream',604800)
  if(path==='/index.json')return cached(MANIFEST,180)
  if(path.startsWith('/assets/visual-index/')){
  const part=[MANIFEST.titles,...MANIFEST.shards].find(v=>v.url===path)

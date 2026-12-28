@@ -4,12 +4,12 @@ const clean=s=>s.replace(/&amp;/g,'&').replace(/&#0?39;|&apos;/g,"'").replace(/&
 function parse(html,detail){
  if(detail){
  const part=html.split('class="product-actions"')[0]
- const photos=[...new Set([...part.matchAll(/src="((?:\/(?:media\/products|uploads\/allimg)\/|https:\/\/[\w.-]+\.geilicdn\.com\/)[^"]+)"/g)].map(m=>m[1]))]
+ const photos=[...new Set([...part.matchAll(/src="((?:\/(?:media\/products|uploads\/allimg)\/|https:\/\/(?:[\w.-]+\.geilicdn\.com|qcfinder\.eu|r2\.qcitems\.com)\/)[^"]+)"/g)].map(m=>clean(m[1])))]
  const id=html.match(/weidian\.com\/item\.html\?itemID=(\d+)/i)?.[1]
- return {photos,id,title:clean(part.match(/<h1[^>]*>([^<]+)/)?.[1]||''),price:part.match(/itemprop="price" content="([\d.]+)"/)?.[1]}
+ return {photos:[...new Set(photos)],id,title:clean(part.match(/<h1[^>]*>([^<]+)/)?.[1]||''),price:part.match(/itemprop="price" content="([\d.]+)"/)?.[1]}
  }
  const items=[]
- for(const m of html.matchAll(/href="(\/[\w-]+\/\d+\.html)" class="product-image"><img src="((?:\/(?:media\/products|uploads\/allimg)\/|https:\/\/[\w.-]+\.geilicdn\.com\/)[^"]+)" alt="([^"]*)"[\s\S]*?class="product-price"[^>]*>([.\d]+)/g))items.push({path:m[1],photo:m[2],title:clean(m[3]),price:m[4]})
+ for(const m of html.matchAll(/href="(\/[\w-]+\/\d+\.html)" class="product-image"><img src="((?:\/(?:media\/products|uploads\/allimg)\/|https:\/\/(?:[\w.-]+\.geilicdn\.com|qcfinder\.eu|r2\.qcitems\.com)\/)[^"]+)" alt="([^"]*)"[\s\S]*?class="product-price"[^>]*>([.\d]+)/g))items.push({path:m[1],photo:clean(m[2]),title:clean(m[3]),price:m[4]})
  let total=Number(html.match(/results-summary">([\d,]+)/)?.[1].replaceAll(',','')??items.length)
  return {items,total}
 }

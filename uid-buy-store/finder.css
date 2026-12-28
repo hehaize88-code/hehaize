@@ -1,0 +1,55 @@
+body:has(.finder[open]){overflow:hidden}
+dialog.finder{position:fixed;inset:0;margin:auto;width:min(674px,96vw);max-width:none;max-height:93dvh;padding:11px 12px 0;border:1px solid #ffffff20;border-radius:17px;background:#130f10;color:white;font:500 14px/1.35 system-ui,sans-serif;text-align:left;box-shadow:0 22px 90px #0007;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#65595b #130f10;color-scheme:dark}
+.finder::backdrop{background:#040308a6;backdrop-filter:blur(5px)}
+.finder :is(button,a){position:static;display:flex;align-items:center;justify-content:flex-start;gap:10px;background:#241e1e;border:0;border-radius:10px;color:white;font:600 13px/1.35 system-ui,sans-serif;text-align:left;padding:10px 12px;height:auto;min-height:48px;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}
+.finder :is(button,a):is(:hover,:focus-visible,.picked),.finder .over{background:#392c2c;outline:1px solid #eb5d59;outline-offset:-1px}
+.finder svg{height:20px;width:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none}
+.finder .query{background:white;color:#b61e20;border-radius:13px;outline:3px solid #fff;outline-offset:3px;display:flex;align-items:center;gap:8px;padding:6px 9px 6px 15px;margin:0 0 23px;position:sticky;top:6px;z-index:2;box-shadow:0 0 0 12px #130f10}
+.finder .query input{flex:1;background:white;min-width:0;height:40px;border:none;outline:none;padding:0;color:#171415;font:400 16px system-ui;caret-color:#c61e20;color-scheme:light}
+.finder .query button{background:#f0eded;color:#160f10;font-size:12px;min-height:40px;justify-content:center;padding:8px 12px}
+.finder .query button svg{width:17px}
+.finder .rowF{width:100%;margin-bottom:10px}
+.finder .rowF span{flex:1}
+.finder small{display:block;color:#cabfc0;font-weight:400;font-size:12px;margin-top:3px}
+.finder i{display:grid;place-items:center;width:32px;height:32px;flex:none;color:#ff5652;background:#401f20;border-radius:8px}
+.finder .dropF i{width:44px;height:44px;border:1px dashed #dc413f;background:#381c1e}
+.finder .dropF b{background:#3c3435;padding:9px 12px;border-radius:9px;font-size:12px;max-width:35%}
+.finder h3{font:750 13px system-ui;color:white;margin:16px 0 9px}
+.finder .pills{display:flex;gap:8px;flex-wrap:wrap}
+.finder .pills a{padding:7px 12px;min-height:32px}
+.finder .groups,.finder .jumps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.finder .jumps{grid-template-columns:repeat(3,1fr)}
+.finder .groups svg{fill:#fffc;stroke-width:1.2}
+.finder .jumps button{padding:8px;gap:7px}
+.finder .keys{display:flex;align-items:center;gap:9px;padding:12px 14px;color:#c6bbbc;font-size:12px;background:#0d0a0b;margin:16px -12px 0}
+.finder kbd{padding:3px 6px;background:#221e1f;border-radius:4px;color:white}
+.finder .keys span{margin-left:auto}
+.finder .hits:not(:empty){margin:0 0 14px;display:grid;gap:5px}
+.finder .hits a{min-height:36px;padding:8px 12px}
+.finder .hits img{width:44px;height:44px;object-fit:cover;border-radius:6px}
+.finder .hits a b{margin-left:auto;white-space:nowrap}
+.finder .hits input{width:100%}
+.finder .hits progress{width:100%;accent-color:#ff554d}
+.landing .landingShelf{padding-top:26px}
+.landing .landingShelf>.section:first-of-type{margin-top:16px;padding-top:5px}
+.landing .landingShelf #recent{min-height:170px}
+.landing .main51{top:25%}
+.landing .steps51{bottom:7%}
+.landing .sky51{height:clamp(440px,32vw,540px)}
+.landing .sky51:before{animation:none}
+.landing [data-field-notes=home]{background:#f3f7ff;color:#15439b;border-radius:12px}
+@media(max-width:760px){
+.landing .sky51{height:505px}
+.landing .main51{top:28%}
+.landing .main51 h1{font-size:clamp(24px,6vw,32px)}
+.finder .groups{grid-template-columns:repeat(2,1fr)}
+.finder .keys{display:none}
+dialog.finder{padding-bottom:14px;max-height:94dvh;margin-top:2dvh}
+.finder .jumps button{flex-direction:column;text-align:center;font-size:11px}
+.finder .query{padding-left:8px;gap:5px}
+.finder .query button{padding:6px 9px}
+.finder .groups a,.finder .pills a{min-height:38px;padding:6px 9px}
+.finder .rowF{padding:8px;gap:7px}
+.finder .dropF b{padding:8px;font-size:11px}
+.finder .rowF span{font-size:12px}
+}

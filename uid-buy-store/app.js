@@ -5,7 +5,7 @@ let lang=localStorage.getItem('uid51')||'en'
 if(!Object.hasOwn(copy,lang))lang='en'
 const t=copy[lang],lc=lang==='zh-CN'?'zh':lang
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error(r.status);return r.json()}
-const api=(a,route='/api')=>get(route+'?'+new URLSearchParams({...a,lang,v:51}))
+const api=(a,route='/api')=>get(route+'?'+new URLSearchParams({...a,lang,v:51228}))
 const allCurrencies='USD CNY EUR GBP AUD BRL CAD CHF CZK DKK HKD HUF IDR ILS INR ISK JPY KRW MXN MYR NOK NZD PHP PLN RON SEK SGD THB TRY ZAR'.split(' ')
 let fx={rates:{USD:1}},currency=localStorage.getItem('u51fx')||'USD'
 function applyMoney(){
@@ -62,7 +62,7 @@ async function home(){
  }
  const loupe=icon('M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6')
  const magnify=icon('M3 4h18v16H3zM4 17l5-6 4 4 3-3 5 5M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0')
- const title=lang==='en'?'Shop China , Ship Anywhere':H[0]
+ const title=t.hero
  const search='<form class="search officialSearch" action="/spreadsheet"><input type="search" name="q" aria-label="'+esc(t.search)+'" placeholder="'+esc(H[1])+'"><a class=cam href="/image-search" title="'+esc(t.imgSearch)+'" aria-label="'+esc(t.imgSearch)+'">'+magnify+'</a><button class="btn primary">'+loupe+esc(t.search)+'</button></form>'
  const quick=[4,2,6,1].map((c,i)=>'<a href="/spreadsheet?c='+c+'">'+esc(H[i+2])+'</a>').join('')
  const steps=[4,5,7].map((k,i)=>'<a href="/guides/'+topics[k][0]+'"><em>'+(i+1)+'</em><b>'+esc(i===2&&lang==='en'?'INTL ship':H[i*2+6])+'</b><span>• '+esc(H[i*2+7])+'</span></a>').join('')
@@ -70,6 +70,11 @@ async function home(){
  const cards51=[[8,'/guides/buying-guide',ui[12]],[10,official+'help',t.faq],[11,official,H[23]]].map(([i,href,name])=>'<a '+(href.startsWith('https:')?external:'')+' href="'+href+'"><img loading=lazy src="/home/'+i+'.webp" alt="'+esc(name)+'">'+(lang==='en'?'':'<b>'+esc(name)+' ↗</b>')+'</a>').join('')
  const sound=icon('M3 9h5l11-5v16L8 15H3zM8 9v6l2 6H6l-2-6M22 9v6')
  main.innerHTML='<section class=sky51><div class="wrap skyInner"><div class=main51><h1>'+esc(title)+'</h1><div class=searchBorder>'+search+'</div><div class=quick51>'+(seasonal?'<a class=miniEvent href="'+official+'" '+external+'><img src="/home/2.webp" alt="UIDBuy · '+esc(H[23])+'"></a>':'')+quick+'</div></div><div class=steps51>'+steps+'</div></div></section><div class=notice51><div class=wrap>'+sound+'<b>'+esc(H[12])+'</b><a href="/guides/shipping-estimator">'+esc(topics[7][1])+' →</a></div></div><section class=support51><div class=wrap><div class=promos51>'+cards51+'</div><h2>'+esc(H[13])+'</h2><div class=services51>'+service+'</div></div></section><div class="wrap landingShelf"><div class=row><h2>'+esc(t.hero)+' <small id=total></small></h2>'+more('/spreadsheet',t.browse)+'</div>'+tabs()+'<section class=section><div class=row><h2>'+esc(t.latest)+'</h2>'+more('/spreadsheet')+'</div><div class=grid id=recent>'+loading+'</div></section>'+shelves.map(i=>'<section class=shelf><div><h2>'+esc(ct(i))+'</h2>'+more('/spreadsheet?c='+i)+'</div><div id=s'+i+' class=grid>'+loading+'</div></section>').join('')+guides()+faqHtml()+'</div>'
+ const shelf=$('.landingShelf')
+ $('.sky51').after(shelf)
+ const notes=document.querySelector('[data-field-notes=home]')
+ if(notes)shelf.querySelector('#recent').closest('section').after(notes)
+ shelf.querySelector('.row h2').firstChild.textContent=t.all+' · '
  const tool=document.createElement('aside')
  tool.className='dock51'
  tool.innerHTML=[['/guides/buying-guide',ui[12],icon('M5 4l14 8-14 8z')],['/spreadsheet',t.sheet,icon('M2 3h3l3 13h11l3-10H6M9 20h1M17 20h1')],['/image-search',t.imgSearch,cam],['/faq',t.faq,icon('M3 15v-3a9 9 0 1 1 18 0v5a4 4 0 0 1-4 4h-4M3 12h4v6H3zM17 12h4v6h-4z')],['/guides/shipping-estimator',H[24],icon('M2 10L22 2l-7 20-4-8zM11 14L22 2')]].map(([p,n,svg])=>'<a href="'+p+'" title="'+esc(n)+'" aria-label="'+esc(n)+'">'+svg+'</a>').join('')+'<button title="'+esc(H[22])+'" aria-label="'+esc(H[22])+'">'+icon('M4 4h16M5 14l7-7 7 7M12 7v14')+'</button>'
@@ -158,7 +163,7 @@ async function showProduct(){
 async function imagePage(){
  const w=visualLabels[lc]||visualLabels.en
  main.innerHTML='<section class=narrow><h1>'+esc(t.imgSearch)+'</h1><p id=coverage></p><div class=drop><img id=preview hidden alt=""><label class="btn primary" for=file>'+cam+esc(t.uploadImage)+'</label><input hidden id=file type=file accept="image/jpeg,image/webp,image/png,image/gif"><p>'+esc(w[3])+'</p><div id=status></div><progress hidden></progress></div><div class=grid></div></section>'
- const m=await get('/index.json'),bar=$('progress'),status=$('#status'),p=$('#preview')
+ const m=await get('/index.json?v=51228'),bar=$('progress'),status=$('#status'),p=$('#preview')
  $('#coverage').textContent=t.all+' · '+fmt(m.indexedProductCount)+'　'+t.gallery+' · '+fmt(m.galleryImageCount+m.styleImageCount)+'　'+ui[13]+' '+m.updatedAt
  let running=0
  async function compare(file){
@@ -196,7 +201,7 @@ async function article(){
  main.innerHTML='<article class=story><a class=inline href="/guides">← '+esc(ui[0])+'</a><h1>'+esc(g[1])+'</h1>'+body.map((x,k)=>headings[k]?'<h2>'+esc(x)+'</h2>':'<p>'+esc(x)+'</p>').join('')+'<h3>'+esc(ui[6])+'</h3><a href="https://uidbuy.com/page/beginnerGuide" target=_blank rel=noopener>UIDBuy · '+esc(ui[12])+' ↗</a>　<a href="https://www.uidbuy.com/help" target=_blank rel=noopener>UIDBuy · '+esc(t.faq)+' ↗</a><hr>'+more('/guides/'+topics[(i+1)%10][0],topics[(i+1)%10][1])+'</article>'
 }
 async function init(){
- ;({ui,topics,faq}=await api({},'/editorial'));header()
+ ;({ui,topics,faq}=await api({},'/editorial'));header();installFinder()
  if(!path.startsWith('/guides/'))main.innerHTML=loading
  if(path==='/')return home()
  if(path==='/spreadsheet')return sheet()
