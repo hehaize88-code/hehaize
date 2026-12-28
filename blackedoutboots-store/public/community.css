@@ -1,0 +1,30 @@
+#member{display:inline-flex;align-items:center;justify-content:center;height:42px;gap:6px;border:1px solid #dedede;padding:0 10px;font-size:13px;font-weight:600}
+#member.signed{color:white;background:#093b30}
+#member svg{width:18px;height:18px}
+.bjstat{display:block;font:400 13px/1.5 Inter,Arial,sans-serif;letter-spacing:0;text-transform:none;margin-top:6px;color:#56615d}
+a.bjstat{text-decoration:underline;text-underline-offset:3px}
+#reader{margin:auto;padding:28px;border:0;width:min(410px,94vw);color:#13231f;max-height:90dvh;overflow:auto}
+#reader::backdrop{background:#07191399}
+#reader h2,#discussion h2{font:800 clamp(21px,3vw,28px)/1.2 Poppins,Arial,sans-serif;letter-spacing:-.04em;margin:0 0 16px}
+#reader .exit{float:right;font:400 26px/1 Arial}
+#reader p,#discussion p,.bjnotice{font:400 14px/1.6 Inter,Arial,sans-serif;margin:10px 0;color:#495551}
+#reader label{display:block;font-weight:600;font-size:14px;margin:14px 0}
+#reader input,#discussion textarea{display:block;width:100%;border:1px solid #bcc6c2;background:white;color:#111;padding:12px;font:400 16px/1.45 Inter,Arial,sans-serif;margin-top:7px;resize:vertical}
+#reader input:focus,#discussion textarea:focus{outline:2px solid #0d5646}
+#reader button,#discussion button{font:600 14px Inter,Arial,sans-serif;padding:9px 0;text-decoration:underline;text-underline-offset:3px}
+#reader .action,#discussion .action{background:#093b30;color:white;padding:13px 19px;text-decoration:none;margin-right:14px}
+#reader button:disabled,#discussion button:disabled{opacity:.6}
+#reader [role=alert],#discussion [role=alert]{color:#ad1536;font-size:14px;margin-top:8px}
+#discussion{margin-top:36px;scroll-margin-top:105px;border-top:2px solid #101b19;padding-top:22px}
+#discussion .opinion{padding:16px 18px;background:#f4f7f5;border-left:3px solid #175544;margin:12px 0;font:400 16px/1.6 Inter,Arial,sans-serif}
+#discussion .opinion a{display:block;color:#285545;font-size:12px;font-weight:600;margin-top:6px;text-decoration:underline}
+#discussion .entry{border-top:1px solid #ddd;padding:18px 0;overflow-wrap:anywhere}
+#discussion .entry p{white-space:pre-wrap;color:#17231f;font-size:16px}
+#discussion .entry small{color:#68736f;margin-left:12px}
+#discussion .entry button{font-size:12px}
+#discussion h2:nth-of-type(2){margin-top:34px}
+#discussion form{margin-bottom:22px}
+@media(max-width:1260px){#member span{display:none}#member{padding:0;width:36px;flex:none}.bar{column-gap:12px}}
+@media(max-width:890px){#member{height:36px}}
+@media(max-width:425px){.bar .brand{font-size:16px;gap:4px}.bar .brand img{width:22px;height:22px}.bar .tools{gap:3px}.bar .tools a,.bar .lang{padding:0 4px}#member{width:31px}}
+@media(max-width:355px){.bar .brand img{display:none}.bar .brand{font-size:15px}}
