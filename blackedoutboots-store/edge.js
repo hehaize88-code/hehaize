@@ -22,7 +22,7 @@ const extra=['/community.js','/community.css'].includes(file);
 if(!extra&&!current&&!["/journal.js","/journal.svg","/journal.css","/editions/el.json","/editions/de.json","/editions/ro.json","/editions/hr.json","/editions/it.json","/editions/mt.json","/editions/hu.json","/editions/lv.json","/editions/et.json","/editions/bg.json","/editions/nl.json","/editions/sv.json","/editions/es.json","/editions/ga.json","/editions/pl.json","/editions/lt.json","/editions/fi.json","/editions/sk.json","/editions/fr.json","/editions/cs.json","/editions/pt.json","/editions/sl.json","/editions/da.json","/img/157-0.jpg","/img/49-0.jpg","/reviews.css","/favicon.png","/reviews.js","/fonts/poppins-400.woff2","/img/58-0.jpg","/img/10-0.jpg","/img/164-0.jpg","/img/47-0.jpg","/img/40-0.jpg","/img/0-0.jpg","/img/24-0.jpg","/img/161-0.jpg","/img/159-0.jpg","/forum.css","/adidas-f50-vs-nike-mercurial-vs-predator.html","/robots.txt","/nike-hypervenom-phantom-rgn-neymar.html","/fg-vs-ag-vs-sg-football-boots-3g.html","/index.html","/adidas-f50-elite-laceless-vs-laced.html","/crest.svg","/forum.js","/pitch.svg","/best-football-boots-wide-feet-sizing.html","/nike-mercurial-vapor-17-vs-superfly-11.html","/googledec2538cb510c9a8.html","/OFL.txt","/lamine-yamal-f50-ly304-vs-heartbreaker.html","/adidas-predator-27-vs-26-icons-reborn.html","/world-cup-2026-football-boots-colourways.html","/nike-phantom-6-vs-gx-2-elite.html","/sitemap.xml","/lang/el.json","/lang/de.json","/lang/ro.json","/lang/hr.json","/lang/it.json","/lang/mt.json","/lang/hu.json","/lang/lv.json","/lang/et.json","/lang/bg.json","/lang/nl.json","/lang/sv.json","/lang/es.json","/lang/ga.json","/lang/pl.json","/lang/lt.json","/lang/fi.json","/lang/sk.json","/lang/fr.json","/lang/cs.json","/lang/pt.json","/lang/sl.json","/lang/da.json","/fonts/inter-latin-600.woff2","/fonts/inter-latin-400.woff2","/fonts/inter-latin-700.woff2","/fonts/poppins-latin-800.woff2"].includes(file))return new Response('Not found',{status:404});
 const ext=file.split('.').pop();
 if(!/^\/(?:[a-zA-Z0-9_-]+\/)*[\w-]+\.[a-z0-9]+$/.test(file)||!Object.hasOwn(types,ext))return new Response('Not found',{status:404});
-const build=extra?'61755633e1dcdfc0fb8f64fbb17e1396560fd0e0':current?'9009fc683d9769252f072e65837c61a120d1e051':(ext==='html'||file.startsWith('/journal.')||file.startsWith('/editions/')||file==='/img/49-0.jpg'||file==='/img/157-0.jpg')?'b89babdabb0763f6783aebddd9f84d9d6893615f':(file.startsWith('/img/')||file.startsWith('/reviews.')||file==='/favicon.png'||file==='/sitemap.xml'||file==='/fonts/poppins-400.woff2')?'952e3a393d3a4a8a95dec7208a81374a2358e451':'8b87784f21526e4abcac7db07c6ae91a2fa90a61';
+const build=extra?'8d354799852df47ba8482163cbe66bd3e19d739c':current?'9009fc683d9769252f072e65837c61a120d1e051':(ext==='html'||file.startsWith('/journal.')||file.startsWith('/editions/')||file==='/img/49-0.jpg'||file==='/img/157-0.jpg')?'b89babdabb0763f6783aebddd9f84d9d6893615f':(file.startsWith('/img/')||file.startsWith('/reviews.')||file==='/favicon.png'||file==='/sitemap.xml'||file==='/fonts/poppins-400.woff2')?'952e3a393d3a4a8a95dec7208a81374a2358e451':'8b87784f21526e4abcac7db07c6ae91a2fa90a61';
 const cache=caches.default,key=new Request(url.origin+path+'?rev='+build);
 let res=await cache.match(key);
 if(!res){
@@ -47,7 +47,7 @@ if(ext==='html'||ext==='xml'){
    const href=el.getAttribute('href');
    const [target,fragment]=href.split('#');if(target==='/'||/^\/[\w-]+\.html$/.test(target))el.setAttribute('href',target+'?v=players5'+(fragment?'#'+fragment:''));
   }}).on('head',{element(el){
-   el.append('<link rel="stylesheet" href="/community.css?v=1"><script defer src="/community.js?v=1"></script>',{html:true});
+   el.append('<link rel="stylesheet" href="/community.css?v=2"><script defer src="/community.js?v=2"></script>',{html:true});
    el.prepend('<script>if(location.search==="?v=players5")history.replaceState(null,"",location.pathname+location.hash)</script>',{html:true});
   }}).transform(outgoing);
  }
@@ -81,6 +81,7 @@ async function community(req,db,url){
  'CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT UNIQUE COLLATE NOCASE,salt TEXT,pw TEXT)',
  'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER REFERENCES members(id) ON DELETE CASCADE,expires INTEGER)',
  'CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT,post INTEGER,uid INTEGER REFERENCES members(id) ON DELETE CASCADE,body TEXT,ts INTEGER)',
+ 'CREATE TABLE IF NOT EXISTS targets(mid INTEGER PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,ref INTEGER)',
  'CREATE INDEX IF NOT EXISTS thread ON messages(post,id)',
  'CREATE TABLE IF NOT EXISTS limits(k TEXT PRIMARY KEY,n INTEGER,until INTEGER)',
  'CREATE TABLE IF NOT EXISTS totals(post INTEGER PRIMARY KEY,views INTEGER)',
@@ -101,7 +102,7 @@ async function community(req,db,url){
  const slow=()=>fail('Slow down and try later.',429);
  if(get){
   const stats=(await q('SELECT post,views,0 AS comments FROM totals UNION ALL SELECT post,0,count(*) FROM messages GROUP BY post').all()).results;
-  const messages=valid?(await q('SELECT m.id,name,body,ts,uid=? AS mine FROM messages m JOIN members u ON u.id=m.uid WHERE post=? AND m.id<? ORDER BY m.id DESC LIMIT 51',user?.id||0,id,Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER).all()).results:[];
+  const messages=valid?(await q('SELECT m.id,u.name,m.body,m.ts,m.uid=? AS mine,t.ref,p.name AS parentName,substr(prev.body,1,90) AS excerpt FROM messages m JOIN members u ON u.id=m.uid LEFT JOIN targets t ON t.mid=m.id LEFT JOIN messages prev ON prev.id=t.ref AND prev.post=m.post LEFT JOIN members p ON p.id=prev.uid WHERE m.post=? AND m.id<? ORDER BY m.id DESC LIMIT 51',user?.id||0,id,Number(url.searchParams.get('before'))||Number.MAX_SAFE_INTEGER).all()).results:[];
   return reply({name:user?.name||'',stats,messages:messages.slice(0,50),more:messages.length>50});
  }
  if(action==='view'&&valid){
@@ -144,7 +145,12 @@ async function community(req,db,url){
   const msg=typeof body.text==='string'?body.text.trim():'';
   if(msg.length<3||msg.length>1000||/https?:|www\.|\w+@\w+\.|[\u0000-\u0008\u202a-\u202e]/i.test(msg))return fail('Use 3–1000 characters without links or email addresses.');
   if(!await limit('post'+user.id,30,1)||!await limit('post'+user.id,86400,20)||!await limit('posts'+ip,600,30))return slow();
-  await q('INSERT INTO messages(post,uid,body,ts) VALUES(?,?,?,?)',id,user.id,msg,now).run();
+  const ref=body.ref??0;
+  if(!Number.isSafeInteger(ref)||ref < -4)return fail('Invalid reply');
+  if(ref>0&&!await q('SELECT id FROM messages WHERE post=? AND id=?',id,ref).first())return fail('Comment removed.');
+  const insert=q('INSERT INTO messages(post,uid,body,ts) VALUES(?,?,?,?)',id,user.id,msg,now);
+  if(ref)await db.batch([insert,q('INSERT INTO targets(mid,ref) SELECT id,? FROM messages WHERE uid=? AND post=? ORDER BY id DESC LIMIT 1',ref,user.id,id)]);
+  else await insert.run();
  }else if(action==='delete'&&Number.isInteger(body.id)){
   await q('DELETE FROM messages WHERE uid=? AND post=? AND id=?',user.id,id,body.id).run();
  }else if(action==='report'&&Number.isInteger(body.id)){
