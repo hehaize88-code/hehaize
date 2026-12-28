@@ -81,7 +81,7 @@ async function main(req,env){
  const m=p.match(/^\/sitemap-([a-z]{2})\.xml$/)
  if(m&&langs.includes(m[1]))return xml(m[1])
  if(routes.assets.includes(p.slice(1))){
- const r=await asset(p.slice(1),env)
+ const r=await asset('public'+p,env)
  if(!r.ok)return err(503)
  const type={jpg:'image/jpeg',svg:'image/svg+xml',webp:'image/webp',ttf:'font/ttf',js:'application/javascript',css:'text/css'}[p.split('.').pop()]
  return new Response(r.body,{headers:{'Content-Type':type,'Cache-Control':'public,max-age=3600','X-Content-Type-Options':'nosniff'}})
