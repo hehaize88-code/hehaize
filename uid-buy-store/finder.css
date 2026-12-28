@@ -53,3 +53,9 @@ dialog.finder{padding-bottom:14px;max-height:94dvh;margin-top:2dvh}
 .finder .dropF b{padding:8px;font-size:11px}
 .finder .rowF span{font-size:12px}
 }
+dialog.finder button{width:auto;min-width:0;max-width:none}
+dialog.finder button.rowF{width:100%}
+dialog.finder .jumps button{width:100%;min-height:48px}
+dialog.finder .query button{flex:0 0 42px;width:42px;white-space:nowrap}
+dialog.finder .query{top:0}
+dialog.finder .hits img{max-height:44px}
