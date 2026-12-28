@@ -53,3 +53,10 @@ a.bjstat{text-decoration:underline;text-underline-offset:3px}
 #discussion .nested>.kiticon{left:12px}
 #discussion .reference{color:#19614e;font-size:12px;margin-top:4px}
 @media(max-width:520px){#discussion .chatline{padding-left:42px}#discussion .kiticon{width:32px;height:32px}#discussion .kiticon svg{width:29px;height:29px}#discussion .chatline.nested{margin-left:10px;padding-left:47px}#discussion .nested>.kiticon{left:6px}#discussion .entry .entry.nested{margin-left:-32px}}
+.bjinfo{display:inline-block;cursor:help;padding:2px 3px;font:600 15px/1 Arial,sans-serif}
+.bjinfo:hover,.bjinfo:focus-visible{color:#08664b;outline:1px solid currentColor}
+.viewinfo{margin:auto;padding:25px;width:min(400px,92vw);border:0;border-radius:10px;color:#16362e;font:400 15px/1.6 Inter,Arial,sans-serif}
+.viewinfo button{float:right;font-size:22px;padding:0 5px}
+.viewinfo p{margin:14px 0}
+.viewinfo::backdrop{background:#07191388}
+#discussion .chatguide{border-top:1px solid #d8e1dc;padding:15px 0 20px}

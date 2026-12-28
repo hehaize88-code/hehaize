@@ -35,19 +35,44 @@ async function run(b,out,fn){
 // Display-only initial values by permanent post id. Never written to D1 or analytics.
 const initial=[317,226,184,139,83,282,112,351,388,152,462,295,248,163,207,97,76,121,264,193]
 const included={en:'incl. # preset',de:'inkl. # vorgegeben',es:'incluye # iniciales',it:'incluse # iniziali',fr:'dont # prédéfinies',pl:'w tym # początkowych',pt:'inclui # iniciais',ro:'include # inițiale',sv:'inkl. # förinställda',nl:'incl. # vooraf ingesteld',da:'inkl. # forudindstillede',fi:'sis. # ennalta asetettua',el:'με # προκαθορισμένες',cs:'včetně # přednastavených',hu:'ebből # előre beállított',bg:'вкл. # зададени',sk:'vrátane # prednastavených',hr:'uklj. # početnih',sl:'vklj. # začetnih',lt:'įsk. # pradinių',lv:'t.sk. # sākotnējie',et:'sh # eelseadistatud',ga:'# réamhshocraithe san áireamh',mt:'inklużi # issettjati minn qabel'}
-function badge(parent,n){
+const examples=[[["LeftPeg", "Does the flap on the Kaká Predator actually give you more room over the laces?"], ["Nico_6", "The lacing underneath is what you can adjust. Where does it pinch?"], ["JulesInGoal", "And if it’s across the little toe, changing the tongue won’t widen the front."]], [["SamByTheLine", "Everyone talks about the weight of the Kerr Vapor. What’s the first thing you’d check in a fitting?"], ["futsalMae", "Heel movement. A shoe can feel great standing still and start rubbing once you turn."], ["Albie93", "Would going down half a size stop that?"], ["CutInside", "Only if you have length to spare. Try a stop first and see where your big toe ends up."]], [["northern10", "Is the yellow F50 worth trying without laces if your feet are narrow?"], ["PabloWing", "Possibly. I’d check the outside of the arch as well as the heel."], ["KeiraMoves", "That’s the bit you can’t loosen once your feet warm up."]], [["JinOnGrass", "For the Shadow Phantom, is the low cut just the high one without the sock?"], ["NoahT", "The heel can feel different even at the same length. Try both in your match socks."]], [["BootRoomBen", "Does the Kaká AG tongue tell you anything about stud pressure?"], ["TessOnTurf", "Look underneath instead. Check where the studs sit relative to the ball of your foot."]], [["LeoSwitch", "On the pink LY304, what’s the best test of the laceless fit?"], ["Rae_17", "A sideways push. If your foot slides over the edge, the collar looking snug isn’t much help."]], [["GreenLaces", "Is the soft feel of the GX 2 all down to Gripknit?"], ["MikaPlays", "There are two things going on. The upper affects touch. The middle of the plate bends too."], ["Rory5", "So would you keep the GX 2 if you like a rigid base?"], ["JadeFutsal", "I’d compare the plates before changing sizes. Extra toe space and flex are different issues."]], [["caio7", "Neymar’s orange Hypervenom looks stiff in old photos. Was it?"], ["OutsideOfTheFoot", "The plate resisted bending by hand. That doesn’t tell you how the upper feels against the ball."], ["IdrisFC", "Exactly. Look at the flat inside panel next to the raised texture where you’d hit through a shot."]], [["Marin_CB", "Can I use a review of Messi’s laced F50 to judge the blue laceless pair?"], ["SundayLuis", "For the feel of the material, maybe. For heel hold, I’d want the exact closure."]], [["FranOnTheRun", "Pink and silver looks good, but does the World Cup colour change the touch?"], ["TobyLW", "The colour alone won’t tell you. Compare the forefoot material and the sole code on both Vapor 16s."]], [["SevenSteps", "The Safari opening looks tiny. Is getting into the Vapor 13 the hardest part?"], ["DaniCuts", "Depends on foot shape. Getting past the collar and having enough room up front are separate tests."], ["Ashby11", "What about hard turns? That’s when a tight boot can still feel loose."], ["MiloWest", "Watch the upper on the outside foot. If the foot shifts before the plate moves, tight toes haven’t solved it."]], [["ParisOnside", "Is the Mbappé Vapor a good option if I want cushioning without a bulky upper?"], ["EzraRuns", "Check the heel lining separately from the forefoot. A padded heel can still come with a very close toe fit."]], [["HanaGoal", "On the Haaland Phantom, would you choose covered laces for shooting?"], ["OllieCF", "I’d pick the cut that keeps my heel seated. You still need a clean first touch before the shot."], ["LucaLeft", "Fair. A tidy lace cover is useful, but it can’t fix a sliding heel."]], [["MoAtNine", "If the Salah F50 creases near the ankle, is it too long?"], ["Devon_R", "Not necessarily. Check whether the heel lifts when you go onto your toes."], ["MartaPress", "And try turning. A fold in the upper and movement inside the boot are two different things."]], [["RioDrifts", "For a Vini-style stop and burst, would you prioritise grip on the ball or cushioning?"], ["AnyaWide", "Foot hold first. The thin forefoot helps with small touches, but what happens when you plant?"]], [["SeoulSide", "Would the thin Crazyfast upper feel different when you switch feet like Son?"], ["KaiTwoFoot", "The bigger variable might be your feet. Test the tighter foot on both the inside and outside of the ball."]], [["Canary8", "Does the tongue on the mint Pedri pair make the front feel wider?"], ["MaxPivot", "It can change pressure over the laces. The toe shape underneath stays the same."]], [["RedArrow", "Does the white collar on Rashford’s Superfly do all the work at the heel?"], ["FinnRB", "Look lower. The padding inside the boot is what sits against the heel."]], [["rosa304", "Would the laced Heartbreaker feel the same as Yamal’s laceless pink F50?"], ["CalTouch", "You can adjust the laced one across the middle. That’s useful if your heel is narrow."], ["ZedAtSix", "I’d compare the plates too. A similar colour scheme doesn’t guarantee the same stud layout."]], [["WetTuesday", "The grass is soaked. Is that enough reason to take the Messi SG pair?"], ["NinaPlays", "Is the soil soft too? Wet blades can hide a really hard surface."], ["ParkEndDan", "And check the pitch rules. The ground staff may restrict the studs even if it’s muddy."]]]
+function badge(parent,n,sample=false){
  const seed=[...n.toLowerCase()].reduce((s,c)=>(Math.imul(31,s)+c.codePointAt(0))>>>0,19)
- const mark=el(parent,'span',n.slice(0,2).toUpperCase(),'kiticon')
+ const color='hsl('+(seed%360)+' 55% 32%)'
+ const mark=el(parent,'span','','kiticon')
  mark.setAttribute('aria-hidden','true')
- mark.style.background='hsl('+(seed%360)+' 55% 32%)'
+ const pattern=['M13 7h5v26h-5zm10 0h5v26h-5z','M6 28L28 6l5 5-22 22z','M8 16h24v6H8z','M20 5h12v28H20z','M7 12l13 9 13-9v6l-13 9-13-9z','M10 7h20v7H10z'][seed%7%6]
+ mark.style.background='hsl('+(seed%360)+' 44% 92%)'
+ mark.innerHTML='<svg viewBox="0 0 40 40"><defs><clipPath id="shirt'+seed+'"><path d="M14 6Q20 13 26 6L33 9L38 17L31 21L29 18V34H11V18L9 21L2 17L7 9Z"/></clipPath></defs><g clip-path="url(#shirt'+seed+')"><rect width="40" height="40" fill="'+color+'"/><path d="'+pattern+'" fill="white" opacity=".65"/></g></svg>'
+ if(!sample){mark.textContent=n.slice(0,2).toUpperCase();mark.style.background=color}
 }
+
 function updateStats(){
  for(const [id,target] of stats){
  const rows=state.stats.filter(x=>x.post===id)
  const n=k=>rows.reduce((s,x)=>s+x[k],0)
  const base=initial[id]||0
  const detail=(included[document.documentElement.lang]||included.en).replace('#',base)
- target.textContent=L(5)+' '+(base+n('views')).toLocaleString()+' ('+detail+') · '+L(6)+(n('comments')?' '+n('comments'):'')
+ const actual=n('views'),total=base+actual
+ target.textContent=L(5)+' '+total.toLocaleString()+' '
+ const info=el(target,'span','ⓘ','bjinfo')
+ info.setAttribute('role','button')
+ info.tabIndex=0
+ info.title=info.ariaLabel=L(5)+' · '+detail
+ info.onclick=e=>{
+  e.preventDefault();e.stopPropagation()
+  const popup=el(document.body,'dialog','','viewinfo')
+  const close=btn(popup,'×',()=>popup.close())
+  close.ariaLabel='Close'
+  el(popup,'strong',L(5)+' '+total.toLocaleString()+' ('+detail+')')
+  el(popup,'p','This counter combines a starting value set by Boot Journal with recorded views. Only recorded views go into our traffic reports.')
+  el(popup,'div',base+' + '+actual+' = '+total)
+  popup.onclose=()=>popup.remove()
+  popup.showModal()
+ }
+ info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();info.click()}}
+ el(target,'span',' · '+L(6)+(n('comments')?' '+n('comments'):''))
+
 
  }
 }
@@ -104,6 +129,19 @@ function render(){
   if(!name){account();return}
   render();section.querySelector('textarea').focus()
  }
+ const guide=el(section,'details','','chatguide')
+ guide.open=true
+ el(guide,'summary','Boot Q&A')
+ el(guide,'p','A conversation written by Boot Journal using fictional characters.','intro')
+ const feed=el(guide,'div','','threads')
+ examples[post].forEach(([nick,line],i)=>{
+ const item=el(feed,'div','','chatline'+(i?' nested':''))
+ badge(item,nick,true)
+ el(item,'b',nick)
+
+ if(i)el(item,'div','↳ @'+examples[post][i-1][0],'reference')
+ el(item,'p',line)
+ })
  const notesBlock=el(section,'details','','readnotes')
  el(notesBlock,'summary','Review notes · '+notes[post].length)
  el(notesBlock,'p','Summaries of published reviews, including related editions.')
