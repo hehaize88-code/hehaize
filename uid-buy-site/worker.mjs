@@ -195,6 +195,12 @@ async function production(req){
  const item=await api(q)
  title=item.name+' | UIDBuy Spreadsheet';desc='Browse '+item.name+' photos and available styles. Check the item price and open the listing on UIDBuy.'
  body='<h1>'+productEscape(item.name)+'</h1><img style="max-width:420px;width:100%" src="'+productEscape(item.pics[0])+'" alt="'+productEscape(item.name)+'"><p>USD '+productEscape(item.price)+'</p>'
+ // Render the listing once, then reuse the same source data for the interactive gallery.
+ const initial=JSON.stringify({...item,original:item.name}).replace(/</g,'\\u003c')
+ s=s.replace('<h1>UIDBuy <span data-i=13></span></h1>','')
+    .replace('<div id=product hidden></div>',()=>'<div id=product>'+body+'</div>')
+    .replace("el.hidden=false;el.textContent=t[38]+'…'\n try{let x=await get({item:path});document.title=nameOf(x)",()=>"el.hidden=false\n try{let x="+initial+";document.title=nameOf(x)")
+ body=''
  ld=metadata('Product',{name:item.name,sku:item.id,image:item.pics,description:desc,offers:{'@type':'Offer',url:canonical,priceCurrency:'USD',price:item.price}})
  }catch{return new Response(ids[id]?'Temporarily unavailable':'Not found',{status:ids[id]?503:404})}
  }
