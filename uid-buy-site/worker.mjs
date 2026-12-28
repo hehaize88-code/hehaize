@@ -198,6 +198,9 @@ async function production(req){
  // Render the listing once, then reuse the same source data for the interactive gallery.
  const initial=JSON.stringify({...item,original:item.name}).replace(/</g,'\\u003c')
  s=s.replace('<h1>UIDBuy <span data-i=13></span></h1>','')
+    .replace('<html lang=en>','<html lang="en"><head>')
+    .replace('<header class=wrap','</head><body><header class=wrap')
+    .replace('</html>','</body></html>')
     .replace('<div id=product hidden></div>',()=>'<div id=product>'+body+'</div>')
     .replace("el.hidden=false;el.textContent=t[38]+'…'\n try{let x=await get({item:path});document.title=nameOf(x)",()=>"el.hidden=false\n try{let x="+initial+";document.title=nameOf(x)")
  body=''
