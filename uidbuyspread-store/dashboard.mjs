@@ -14,7 +14,7 @@ async function core(){if(!bundle)bundle=await new Response(new Response(decodeIn
 source=source.replace("const base='https://uidbuyspread.store'",`
 if(path==='/visual'){
  let parts=await Promise.all(Array.from({length:7},async(_,i)=>new Uint8Array(await (await asset('parts/visual-0'+i)).arrayBuffer())))
- return reply(new Blob([...parts,decodeIndex('${fs.readFileSync('extra49.bin').toString('base64')}')]),'application/octet-stream',86400)
+ return serveIndex([...parts,decodeIndex('${fs.readFileSync('extra49.bin').toString('base64')}')])
 }
 if(path==='/uid49-search.js'||path==='/uid49-v6.js'||path==='/app.js')return reply((await asset('client-release.js')).body,'text/javascript; charset=utf-8',300)
 if(/^\\/art\\/(10|[0-9])\\.webp$/.test(path)||path==='/favicon.png'||path==='/logo.webp')return reply((await asset(path.slice(1))).body,path.endsWith('.png')?'image/png':'image/webp',86400)

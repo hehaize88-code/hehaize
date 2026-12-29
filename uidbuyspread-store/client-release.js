@@ -2081,7 +2081,7 @@ function searchView(){
  let drop=$('drop')
  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');runFile(e.dataTransfer.files[0])}
 }
-let counter=0,buffer
+let counter=0,buffer,loadedAt=0
 async function runFile(file){
  if(!file)return
  if($('finder')?.open)$('finder').close()
@@ -2092,7 +2092,15 @@ async function runFile(file){
  try{
  let photo=new Image();photo.alt=t.imgSearch;photo.src=src;await photo.decode();if(stamp!==counter)return
  $('preview').replaceChildren(photo)
- if(!buffer){let r=await fetch('/visual?v=6861');if(!r.ok)throw Error();buffer=new Uint8Array(await r.arrayBuffer());if(buffer.length%32)throw Error()}
+ if(!buffer||Date.now()-loadedAt>300000){
+  try{
+   const r=await fetch('/visual?v=sync49')
+   if(!r.ok)throw Error()
+   const fresh=new Uint8Array(await r.arrayBuffer())
+   if(!fresh.length||fresh.length%32)throw Error()
+   buffer=fresh;loadedAt=r.headers.get('X-Synced-Covers')==='unavailable'?0:Date.now()
+  }catch(e){if(!buffer)throw e}
+ }
  if(stamp!==counter)return
  let ranked=rank(imageFeatures(photo),buffer,file.name)
  $('status').textContent=t.matches

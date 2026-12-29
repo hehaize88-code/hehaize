@@ -58,10 +58,31 @@ const reply=(body,type='text/html; charset=utf-8',age=30)=>new Response(body,{he
 function article(g){
  return '<article><h1>'+safe(g.title)+'</h1>'+g.body.map(s=>s.startsWith('## ')?'<h2>'+safe(s.slice(3))+'</h2>':'<p>'+safe(s)+'</p>').join('')+'</article>'
 }
-export default {async fetch(req){
+async function serveIndex(parts){
+ let state='unavailable'
+ try{
+  const delta=await cached('https://raw.githubusercontent.com/hehaize88-code/hehaize/main/uidbuyspread-store/auto49.bin',300,6500)
+  if(delta.ok){
+   const bytes=new Uint8Array(await delta.arrayBuffer())
+   if(bytes.length%32===0&&bytes.length<=32*65535){
+    for(let i=2;i<bytes.length;i+=32)if(bytes[i]<129||bytes[i]>=128+cats.length)throw Error('invalid category')
+    parts.push(bytes)
+    state=String(bytes.length/32)
+   }
+  }
+ }catch{}
+ const body=new Blob(parts)
+ return new Response(body,{headers:{'Content-Type':'application/octet-stream','Cache-Control':state==='unavailable'?'no-store':'public,max-age=300','X-Image-Features':String(body.size/32),'X-Synced-Covers':state}})
+}
+export default {async fetch(req,env){
 const u=new URL(req.url),q=u.searchParams,path=u.pathname
 const base='https://uidbuyspread.store'
 if(u.hostname==='www.uidbuyspread.store'||u.protocol==='http:')return Response.redirect(base+path+u.search,308)
+if(path==='/visual'&&env?.ASSETS){
+ const core=await env.ASSETS.fetch(req)
+ if(!core.ok)return core
+ return serveIndex([await core.arrayBuffer()])
+}
 if(path==='/robots.txt')return reply('User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n','text/plain; charset=utf-8',600)
 if(path==='/sitemap.xml'){
  let catalog=paths
