@@ -24,7 +24,7 @@ const worker=[
     ';{',define('QUICK_LABELS',read('discover-labels.txt').trim()),
     define('QUICK_STYLE',read('discover.css')),
     define('QUICK_CLIENT',read('discover-client.js')+'\nwireDiscovery();'),
-    read('discover.js'),'}'
+    read('discover.js'),'}',read('live-catalog.js')
   ].join('\n')
 ];
 fs.mkdirSync('dist/server',{recursive:true});

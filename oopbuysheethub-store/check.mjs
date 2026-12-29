@@ -6,11 +6,12 @@ const locs=s=>Array.from(s.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1])
 const maps=locs(await (await get('/sitemap.xml')).text())
 assert.equal(maps.length,24)
 const urls=new Set()
+const savedFetch=global.fetch;global.fetch=async()=>new Response('',{status:503})
 for(const map of maps){
  const r=await get(new URL(map).pathname)
  assert.match(r.headers.get('content-type'),/^application\/xml/)
  const links=locs(await r.text())
- assert.equal(links.length,6381)
+ assert.equal(links.length,6978)
  for(const url of links){assert(url.startsWith(base+'/')&&!urls.has(url)&&!url.endsWith('/en/'));urls.add(url)}
 }
 for(const url of ['http://www.oopbuysheethub.store/zh/?page=2','http://oopbuysheethub.store/zh/?page=2','https://www.oopbuysheethub.store/zh/?page=2']){
@@ -19,7 +20,7 @@ for(const url of ['http://www.oopbuysheethub.store/zh/?page=2','http://oopbuyshe
 assert.equal((await get('/bad/')).status,404)
 assert.equal((await get('/en/')).status,308)
 assert.equal((await get('/sitemap-xx.xml')).status,404)
-console.log(maps.length,urls.size,'URLs OK')
+global.fetch=savedFetch;console.log(maps.length,urls.size,'URLs OK')
 
 const previousFetch=globalThis.fetch;
 try {
