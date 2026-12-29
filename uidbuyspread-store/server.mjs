@@ -20,7 +20,8 @@ function parse(h,detail){
  const url=clean(m[1]);if(id&&url.includes(id)&&!url.includes('pandabuy.com'))agents.push([m[2],url])
  }
  const qc=[...new Set([...h.matchAll(/<img [^>]*(?:class="qc-photo"|alt="QC photo[^"]*")[^>]*>/gi)].map(m=>pic(m[0].match(/src="([^"]+)"/)?.[1])).filter(Boolean))]
- return {photos,id,agents,qc,title:clean(part.match(/<h1[^>]*>([^<]+)/)?.[1]),price:part.match(/itemprop="price" content="([\d.]+)"/)?.[1]}
+ const availability=part.match(/itemprop="availability"\s+href="https:\/\/schema\.org\/(InStock|OutOfStock)"/)?.[1]
+ return {photos,id,agents,qc,availability,title:clean(part.match(/<h1[^>]*>([^<]+)/)?.[1]),price:part.match(/itemprop="price" content="([\d.]+)"/)?.[1]}
  }
  const items=[]
  for(const m of h.matchAll(/href="(\/[\w-]+\/\d+\.html)" class="product-image"><img src="([^"]+)" alt="([^"]*)"[\s\S]*?class="product-price"[^>]*>([.\d]+)/g))items.push({path:m[1],photo:pic(m[2]),title:clean(m[3]),price:m[4]})
@@ -160,14 +161,23 @@ try{
  headline=label+' | ';description='Browse '+label+' on the UIDBuy spreadsheet. View listing photos, compare prices and check available options.'
  text='<h1>UIDBuy '+label+'</h1><p>'+description+'</p><a href="/spreadsheet">All products</a>'
  }
+ if((path==='/'||path==='/spreadsheet')&&!q.get('q')&&!q.get('page')&&!q.get('sort')){
+  try{
+   const listings=await cached(origin+'/'+(isCat?cats[section]:cats[0])+'/',300,1800)
+   if(listings.ok){
+    const entries=parse(await listings.text()).items.filter(x=>valid(x.path)).slice(0,path==='/'?10:60)
+    if(entries.length)text+='<section class="wrap block"><h2>Latest finds</h2><ul>'+entries.map(x=>'<li><a href="'+x.path+'">'+safe(x.title)+'</a> · USD '+safe(x.price)+'</li>').join('')+'</ul></section>'
+   }
+  }catch{}
+ }
  if(valid(path)){
  
  const d=await item(path)
  if(!d.title)throw Error()
  headline=d.title+' | '
  description='Compare '+d.title+' photos and Weidian options, then open the listing on UIDBuy.'
- text='<h1>'+safe(d.title)+'</h1><p>'+safe(description)+'</p><a href="/spreadsheet">Spreadsheet</a>'
- meta={'@type':'Product',name:d.title,description,url:base+path,image:d.photos.map(x=>base+x),...(d.id?{sku:d.id}:{}),...(d.price?{offers:{'@type':'Offer',price:d.price,priceCurrency:'USD',url:base+path}}:{})}
+ text='<h1>'+safe(d.title)+'</h1>'+(d.price?'<p>USD '+safe(d.price)+(d.availability==='InStock'?' · In stock':d.availability==='OutOfStock'?' · Out of stock':'')+'</p>':'')+'<p>'+safe(description)+'</p><a href="/spreadsheet">Spreadsheet</a>'
+ meta={'@type':'Product',name:d.title,description,url:base+path,image:d.photos.map(x=>base+x),...(d.id?{sku:d.id}:{}),...(d.price?{offers:{'@type':'Offer',price:d.price,priceCurrency:'USD',url:base+path,...(d.availability?{availability:'https://schema.org/'+d.availability}:{})}}:{})}
  }
  return reply((path==='/'?PAGE.replace('<title>UIDBuy Spreadsheet</title>','<title>UIDBuy Spreadsheet | Search Finds, Prices &amp; QC Photos</title>'):PAGE).replace('</head>','<link rel="canonical" href="'+canonical+'">'+(path==='/saved'?'<meta name="robots" content="noindex">':'')+'</head>').replace('</head>',path==='/'?'<link rel="preload" as="image" href="/art/6.webp"></head>':'</head>').replace('<!--BODY-->',()=>text).replace('<title>UIDBuy Spreadsheet','<title>'+safe(headline)+'UIDBuy Spreadsheet').replace(/<meta name="description"[^>]+>/,()=>'<meta name="description" content="'+safe(description)+'">'+(meta?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...meta}).replaceAll('<','\\u003c')+'</script>':'')))
 }catch(e){return Response.json({error:true},{status:e.message==='gone'?404:503})}
