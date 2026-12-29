@@ -13,7 +13,7 @@ function open(f){
  if(input.value)update()
 }
 for(const f of document.querySelectorAll('form.search')){
- f.q.addEventListener('click',()=>open(f))
+ f.addEventListener('click',e=>{if(!e.target.closest('.camera')){e.preventDefault();open(f)}})
  f.q.oninput=()=>{open(f);input.setSelectionRange(input.value.length,input.value.length)};f.q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();open(f)}};f.onsubmit=e=>{e.preventDefault();open(f)}
  f.querySelector('.camera').onclick=e=>{e.preventDefault();open(f);photoEl.click()}
 }
