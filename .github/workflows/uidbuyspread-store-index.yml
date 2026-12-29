@@ -1,0 +1,37 @@
+name: UIDBuySpread Store image sync
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/uidbuyspread-store-index.yml'
+      - 'uidbuyspread-store/sync-index.py'
+permissions:
+  contents: write
+concurrency:
+  group: uidbuyspread-store-image-sync
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: uidbuyspread-store
+      - name: Refresh public image fingerprints
+        working-directory: uidbuyspread-store
+        run: |
+          python3 -m pip install --quiet 'Pillow>=11.2,<14'
+          python3 sync-index.py
+          git add auto49.bin
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh uidbuyspread.store image fingerprints'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          test ! -e sync-incomplete
