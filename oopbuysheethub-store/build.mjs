@@ -20,7 +20,12 @@ const worker=[
   define('stories',articles),define('css',['style.css','detail-upgrade.css','theme.css'].map(read).join('\n')),
   define('logo',fs.readFileSync('src/brand/logo.png').toString('base64')),
   define('favicon',fs.readFileSync('src/brand/favicon.png').toString('base64')),
-  define('currencyClient',vm.runInNewContext(currency+'; "(" + moneyScript.toString() + ")()"')),define('seed',json('src/rates.json')),define('visualClient',read('visual-client.js')),define('visualLibrary',read('visual-library.mjs')),read('visual.js'),currency,read('data.js'),read('localization.js'),detail.replace('pdBind.toString()', 'detailClient'),define('editorialTranslations',Object.fromEntries(fs.readdirSync('src/editorial-locales').map(file=>[file.split('.')[0],json('src/editorial-locales/'+file)]))),read('editorial.js'),read('home.js'),define('catalogPaths',json('src/sitemap-paths.json')),read('sitemap.js'),read('worker.js')
+  define('currencyClient',vm.runInNewContext(currency+'; "(" + moneyScript.toString() + ")()"')),define('seed',json('src/rates.json')),define('visualClient',read('visual-client.js')),define('visualLibrary',read('visual-library.mjs')),read('visual.js'),currency,read('data.js'),read('localization.js'),detail.replace('pdBind.toString()', 'detailClient'),define('editorialTranslations',Object.fromEntries(fs.readdirSync('src/editorial-locales').map(file=>[file.split('.')[0],json('src/editorial-locales/'+file)]))),read('editorial.js'),read('home.js'),define('catalogPaths',json('src/sitemap-paths.json')),read('sitemap.js'),read('worker.js'),[
+    ';{',define('QUICK_LABELS',read('discover-labels.txt').trim()),
+    define('QUICK_STYLE',read('discover.css')),
+    define('QUICK_CLIENT',read('discover-client.js')+'\nwireDiscovery();'),
+    read('discover.js'),'}'
+  ].join('\n')
 ];
 fs.mkdirSync('dist/server',{recursive:true});
 fs.writeFileSync('dist/server/index.js',worker.join('\n'));
