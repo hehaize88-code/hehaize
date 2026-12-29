@@ -1,0 +1,37 @@
+html:has(#finder[open]){overflow:hidden}
+#finder{position:fixed;inset:0;margin:auto;width:min(676px,calc(100% - 20px));max-width:none;max-height:94dvh;overflow:auto;overscroll-behavior:contain;color:#faf8f8;background:#140f10;border:1px solid #403837;border-radius:17px;padding:10px 12px 0;box-shadow:0 22px 95px #0008;line-height:1.35;font:14px/1.35 Arial,sans-serif;scrollbar-width:thin;scrollbar-color:#655 #151010}
+#finder::backdrop{background:#090609b8;backdrop-filter:blur(5px)}
+#finder :is(button,a){display:flex;position:static;align-items:center;gap:10px;background:#231d1e;color:#fff;width:auto;height:auto;min-width:0;right:auto;top:auto;border-radius:11px;text-align:left;font-size:14px;font-weight:650;padding:12px;overflow-wrap:anywhere;transition:background .13s}
+#finder :is(button,a):is(:hover,:focus-visible,.sel){background:#412c2e;outline:1px solid #df494b;outline-offset:-1px}
+#finder svg,.qopen svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#finder .query{display:flex;align-items:center;gap:9px;color:#ba1e23;background:white;padding:6px 8px 6px 14px;outline:3px solid white;outline-offset:3px;border-radius:11px;position:sticky;top:0;z-index:2;box-shadow:0 -12px 0 8px #140f10,0 5px 0 1px #140f10;margin:1px 0 24px}
+#finder .query input{flex:1;color:#181014;font-size:16px;outline:none;width:0;height:40px}
+#finder .query button{padding:0;width:40px;height:40px;justify-content:center;background:#f1eeee;color:#130f10;font-size:12px;border-radius:9px}
+#finder .query button:first-child{color:#b71e21;background:none;width:22px}
+#finder .query button:hover{background:#eddada}
+#finder .wide{width:100%;margin:10px 0;min-height:52px;padding:9px 12px}
+#finder .wide:first-child{min-height:67px}
+#finder small{display:block;color:#c4bdbd;font-size:12.5px;font-weight:400;margin-top:4px}
+#finder em{margin-left:auto;flex:none;background:#403839;border-radius:10px;padding:9px 12px;font:600 12px Arial}
+#finder i{width:33px;height:33px;flex:none;display:grid;place-items:center;border-radius:8px;background:#351e20;color:#ff6567}
+#finder .wide:first-child i{width:42px;height:42px;background:linear-gradient(#341d1f,#341d1f) padding-box,conic-gradient(#341d1f 0 10%,#ef4747 10% 15%,#341d1f 15% 35%,#ef4747 35% 40%,#341d1f 40% 60%,#ef4747 60% 65%,#341d1f 65% 85%,#ef4747 85% 90%,#341d1f 90%) border-box;border:2px solid transparent}
+#finder h3{font:bold 13px Arial;margin:16px 0 10px;color:white}
+#finder .chips{display:flex;gap:7px;flex-wrap:wrap}
+#finder .chips button{padding:8px 12px;font-size:13.5px}
+#finder .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#finder .tiles>*{min-height:50px}
+#finder .quick{grid-template-columns:repeat(3,1fr)}
+#finder .quick>*{padding:7px 9px;font-size:13px}
+#finder .keys{display:flex;gap:8px;align-items:center;color:#bcb5b5;background:#0f0c0d;margin:16px -12px 0;padding:11px 14px;font-size:12px}
+#finder kbd{background:#241e20;padding:3px 6px;border-radius:4px;color:#eee}
+#finder .keys span:last-child{margin-left:auto}
+#finder .match{width:100%;padding:8px;margin:5px 0}
+#finder .match img{width:46px;height:46px;border-radius:7px;object-fit:cover}
+#finder .match strong{margin-left:auto;white-space:nowrap}
+#finder.drag{outline:3px dashed #ff5050}
+#finder p{color:#ddd;margin:12px 0}
+.qopen{color:inherit;display:grid;place-items:center;width:26px}
+.qcguide{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.qcguide a{background:#f4f6fc;border-radius:12px;padding:16px;font-weight:700;line-height:1.4}
+.qcguide small{display:block;color:#52627e;font-size:13px;font-weight:400;margin-top:6px}
+@media(max-width:590px){#finder{padding:9px 9px 0;width:calc(100% - 14px);max-height:94dvh}#finder .tiles:not(.quick){grid-template-columns:1fr 1fr}#finder .quick>*{flex-direction:column;gap:5px;text-align:center;font-size:12px;padding:7px 2px}#finder .tiles>*{min-height:39px;padding:7px}#finder .keys{display:none}#finder{padding-bottom:10px}#finder .query{margin-bottom:16px;padding:5px;gap:5px}#finder .query button{width:34px;height:36px}#finder .wide{padding:7px;gap:7px;font-size:13px}#finder em{font-size:11px;padding:8px}#finder .chips button{padding:7px 9px;font-size:12px}#finder h3{margin:12px 0 7px}#finder input::placeholder{font-size:13px}.qcguide{grid-template-columns:1fr}.qcguide a{padding:11px}.qopen{width:20px}}
