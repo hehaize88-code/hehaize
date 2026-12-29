@@ -20,3 +20,14 @@ assert.equal((await get('/bad/')).status,404)
 assert.equal((await get('/en/')).status,308)
 assert.equal((await get('/sitemap-xx.xml')).status,404)
 console.log(maps.length,urls.size,'URLs OK')
+
+const previousFetch=globalThis.fetch;
+try {
+ globalThis.fetch=async()=>new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'application/octet-stream'}});
+ const url='/_visual/assets/visual-index/0123456789abcdef/';
+ assert.equal((await get(url+'0.bin')).status,200);
+ assert.equal((await get(url+'titles.json')).status,200);
+ assert.equal((await get(url+'bad.html')).status,404);
+ assert.equal((await get('/en/assets/invalid/')).status,404);
+} finally {globalThis.fetch=previousFetch}
+console.log('Image index routes OK')

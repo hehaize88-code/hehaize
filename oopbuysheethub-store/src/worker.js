@@ -64,7 +64,7 @@ if(/^\/en\/?$/.test(u.pathname))return Response.redirect(canonicalRoot+'/'+u.sea
 if(u.pathname==='/')u.pathname='/en/';
 const [l,route,...rest]=u.pathname.split('/').filter(Boolean);
 if(Object.hasOwn(locales,l)&&!u.pathname.endsWith('/')&&!u.pathname.endsWith('.html'))return Response.redirect(canonicalRoot+u.pathname+'/'+u.search,308);
-if(rest.length&&!['product','articles'].includes(route))return new Response('Not found',{status:404});
+if(l!=='_visual'&&rest.length&&!['product','articles'].includes(route))return new Response('Not found',{status:404});
 if(['/favicon.ico','/favicon.png','/logo.png'].includes(u.pathname)){
  const isLogo=u.pathname==='/logo.png';
  try{
