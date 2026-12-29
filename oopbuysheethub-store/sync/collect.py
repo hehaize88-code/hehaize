@@ -10,7 +10,12 @@ def get(url):
    r=th.s.get(url,timeout=16);r.raise_for_status();return r.content
   except Exception as ex:
    if i==2:raise
-   time.sleep(i+1)
+   response=getattr(ex,'response',None)
+   if response is not None and response.status_code==429:
+    wait=response.headers.get('Retry-After','')
+    if wait.isdigit() and int(wait)>90:raise
+    time.sleep(max(10*(i+1),int(wait) if wait.isdigit() else 0))
+   else:time.sleep(i+1)
 def page(i):
  f=cache/f'page{i}'
  if not f.exists():f.write_bytes(get(root+'/AllProducts/'+('' if i==1 else '?page='+str(i))))

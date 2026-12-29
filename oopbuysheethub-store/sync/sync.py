@@ -41,6 +41,12 @@ def main():
   cover=urljoin(root,live[p][1])
   return not any(row[0]==cover for row in old[p])
  targets={p:v for p,v in live.items() if changed(p)}
+ # Revisit unchanged covers too, to pick up styles and gallery additions.
+ if not os.getenv('LOCAL_BUILD'):
+  order=sorted(set(live)&set(old))
+  if order:
+   start=(int(os.getenv('GITHUB_RUN_NUMBER','1'))-1)*48%len(order)
+   for p in (order+order)[start:start+48]:targets[p]=live[p]
  print('Changes or retries:',len(targets),flush=True)
  if not targets and set(old)==set(live) and all(titles[p]==v[0] for p,v in live.items()):return
  if not os.getenv('LOCAL_BUILD'):details(targets.items())
@@ -69,6 +75,8 @@ def main():
   if not rows or rows[0][0]!=next(iter(photos)):
    if p in old:continue
    raise RuntimeError('Missing cover '+p+'; preserving previous release')
+  # Avoid rewriting immutable shards when the same photos change order.
+  if p in old and {(u,k) for u,_,_,k in old[p] if k in ('source','style')}==set(photos.items()):continue
   updates[p]=rows
  current={p:updates.get(p,old.get(p)) for p in live}
  assert all(current.values())

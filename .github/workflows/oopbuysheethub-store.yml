@@ -12,7 +12,7 @@ permissions:
   contents: write
 concurrency:
   group: oopbuysheethub-store-catalog
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   update:
     runs-on: ubuntu-latest
