@@ -30,7 +30,7 @@ const notify=s=>{clearTimeout(timer);$('notice').hidden=false;$('notice').textCo
 const show=html=>{modal.innerHTML='<button aria-label="'+esc(z[15])+'" class="ico" data-act="close">'+icon('close')+'</button>'+html;modal.showModal()}
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 function topBar(){
- $('header').innerHTML='<div class="wrap line"><a href="/"><img src="/logo.webp" alt="UIDBuy"></a><nav>'+[['/',t.home],['/spreadsheet',t.sheet],['/categories',t.categories],['/image-search',t.imgSearch],['/guides',z[0]],['/faq',t.faq]].map(([p,v])=>action(p,v,route===p?'active':'')).join('')+'</nav><div class="tools">'+choices('lang',L.languages,code,icon('globe')+code.slice(0,2).toUpperCase())+choices('cur',Object.fromEntries(curList.map(c=>[c,c])),cur,cur)+'<a class="ico '+(route==='/saved'?'on':'')+'" href="/saved" aria-label="'+esc(z[51])+'">'+icon('heart')+'</a>'+action('https://www.uidbuy.com/register',t.register)+'</div></div>'
+ $('header').innerHTML='<div class="wrap line"><a href="/"><img src="/logo.webp" alt="UIDBuy"></a><nav>'+[['/',t.home],['/spreadsheet',t.sheet],['/categories',t.categories],['/image-search',t.imgSearch],['/guides',z[0]],['/faq',t.faq]].map(([p,v])=>action(p,v,route===p?'active':'')).join('')+'</nav><div class="tools"><button class="ftrigger" aria-label="'+esc(t.search)+'">'+icon("search")+'</button>'+choices('lang',L.languages,code,icon('globe')+code.slice(0,2).toUpperCase())+choices('cur',Object.fromEntries(curList.map(c=>[c,c])),cur,cur)+'<a class="ico '+(route==='/saved'?'on':'')+'" href="/saved" aria-label="'+esc(z[51])+'">'+icon('heart')+'</a>'+action('https://www.uidbuy.com/register',t.register)+'</div></div>'
  $('lang').onchange=e=>{localStorage.lang49=e.target.value;location.reload()}
  $('cur').onchange=e=>{let next=e.target.value;if(!fx.rates[next]){notify(t.fxError);topBar();return}cur=localStorage.currency49=next;topBar();all('[data-price]').forEach(n=>n.textContent=money(+n.dataset.price))}
  $('foot').innerHTML='<div class="wrap"><div class="line"><strong>UIDBuy Spreadsheet</strong><div class="row">'+action('/guides/weidian-links',z[39],'')+action('/guides/qc-photos',t.qc,'')+action('/guides/shipping-calculator',z[38],'')+action('/faq',t.faq,'')+'</div></div><p>'+esc(z[14])+'</p><div class="row" id="rates"></div></div>'
@@ -50,7 +50,7 @@ const fail=()=>bare(t.error)+'<div class="middle"><button class="pill" data-act=
 async function home(){
  const h=z[116].map(esc),official="https://www.uidbuy.com/"
  document.body.classList.add('landing')
- document.title=t.hero+' | '+h[0]
+ document.title=code==='en'?'UIDBuy Spreadsheet | Search Finds, Prices & QC Photos':t.hero+' | '+h[0]
  const banner=document.createElement('div')
  banner.className='campaign'
  banner.innerHTML='<a href="'+official+'" target="_blank" rel="noopener"><img src="/art/1.webp" alt="UIDBuy · '+h[23]+'"></a><button class="dismiss" aria-label="'+esc(z[15])+'">'+icon('close')+'</button>'
@@ -58,22 +58,25 @@ async function home(){
  const dock=()=>document.body.classList.toggle('docked',scrollY>banner.offsetHeight+40)
  banner.querySelector('button').onclick=()=>{banner.remove();document.body.style.setProperty('--ribbon','0px');dock()}
  addEventListener('scroll',dock,{passive:true})
- const find=search().replace(esc(t.placeholder),h[1]).replace('<button class="btn">','<button class="btn">'+icon('search'))
+ const find=search().replace(esc(t.placeholder),esc(finderCopy[code][0])).replace('<button class="btn">','<button class="btn">'+icon('search'))
  const quick='<div class="popular">'+action('/spreadsheet',t.sheet,'')+[4,2,6,1].map((c,i)=>'<a href="/spreadsheet?c='+c+'">'+icon(['jacket','hood','hat','shoe'][i])+h[i+2]+'</a>').join('')+'</div>'
  const steps='<div class="steps">'+['weidian-links','qc-photos','shipping-calculator'].map((k,i)=>'<a href="/guides/'+k+'"><i>'+(i+1)+'</i><b>'+h[6+2*i]+'</b><span>'+h[7+2*i]+'</span></a>').join('')+'</div>'
  const news='<div class="news"><a class="wrap" href="/guides/shipping-calculator"><svg viewBox="0 0 24 24"><path d="M3 9h4l13-6v18L7 15H3zM7 9v6l2 6h3l-2-5"/></svg><b>'+h[12]+'</b><span>'+esc(z[110])+'</span></a></div>'
  const promos='<div class="promos">'+['/faq','/guides/weidian-links',official].map((p,i)=>'<a href="'+p+'" '+(i===2?'target="_blank" rel="noopener"':'')+'><img src="/art/'+(i+2)+'.webp" alt="'+[esc(t.faq),h[14],h[23]][i]+'"></a>').join('')+'</div>'
  const services='<section class="service"><h2>'+h[13]+'</h2><div class="services">'+['/spreadsheet','/guides/warehouse-and-tracking','/guides/qc-photos','/guides/shipping-calculator'].map((p,i)=>'<a href="'+p+'"><img loading="lazy" src="/art/'+(i+7)+'.webp" alt=""><b>'+h[14+i]+'</b><p>'+h[18+i]+'</p></a>').join('')+'</div></section>'
- main.innerHTML='<section class="sky"><img class="space" src="/art/6.webp" alt="" fetchpriority="high"><div class="wrap"><h1>'+h[0]+'</h1>'+find+quick+steps+'</div></section>'+news+'<div class="wrap">'+promos+services+strip()+section(t.latest,'/spreadsheet',t.browse)+'<div id="latest">'+loading()+'</div><div class="block">'+section(z[5],'/guides',z[7])+guides(4)+'</div><div class="block">'+section(t.faq,'/faq',z[22])+faqs(5)+'</div></div>'
+ main.innerHTML='<section class="sky"><img class="space" src="/art/6.webp" alt="" fetchpriority="high"><div class="wrap"><h1>'+(code==='en'?'UIDBuy Spreadsheet':esc(t.hero))+'</h1>'+find+quick+steps+'</div></section>'+news+'<div class="wrap">'+strip()+section(t.latest,'/spreadsheet',t.browse)+'<div id="latest">'+loading()+'</div>'+promos+services+'<div class="block">'+section(z[5],'/guides',z[7])+guides(4)+'</div><div class="block">'+section(t.faq,'/faq',z[22])+faqs(5)+'</div></div>'
+ const notes=document.querySelector('[data-field-notes="home"]')
+ if(notes)main.querySelector('.news').after(notes)
  dock()
  main.querySelector('form').addEventListener('submit',e=>{
  const input=e.target.elements.q.value.trim(),id=input.match(/^(?:https?:\/\/(?:www\.)?weidian\.com\/item\.html\?[^#]*?itemID=|https?:\/\/(?:www\.)?uidbuy\.com\/product\/3\/)(\d{8,14})(?:[&#?].*)?$/i)?.[1]
  if(id){e.preventDefault();location.href=uid(id)}
  })
- try{let {items}=await api({c:0});$('latest').innerHTML=grid(items.slice(0,10))}catch{$('latest').innerHTML=fail()}
+ try{let {items,total}=await api({c:0});document.querySelector('.popular a').append(' · '+total.toLocaleString(code));$('latest').innerHTML=grid(items.slice(0,10))}catch{$('latest').innerHTML=fail()}
 }
 async function sheet(){
  if(!cats[cat])cat=0
+ if(cat&&!query)document.title=category(cat)+' | '+t.hero
  main.innerHTML='<div class="wrap page"><div class="line"><h1>'+esc(t.sheet)+'</h1>'+search()+'</div>'+strip()+'<div class="line title"><div class="row"><h2>'+esc(query||category(cat))+'</h2><span class="muted" id="total"></span></div>'+choices('order',{'':z[4],click:z[3],price:t.price},sort,icon('sort')+esc(sort==='price'?t.price:sort==='click'?z[3]:z[4]))+'</div><div id="list">'+loading()+'</div><div id="pg" class="row pag"></div></div>'
  $('order').onchange=e=>{q.set('sort',e.target.value);q.delete('page');location.href=url.href}
  document.querySelector('.strip .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
@@ -217,6 +220,7 @@ function searchView(){
 let counter=0,buffer
 async function runFile(file){
  if(!file)return
+ if($('finder')?.open)$('finder').close()
  if(!$('matches')){document.body.classList.remove('landing','docked');document.querySelector('.campaign')?.remove();history.pushState({},'', '/image-search');searchView();scrollTo(0,0)}
  let stamp=++counter
  $('status').textContent=t.searching;$('matches').innerHTML=''
@@ -224,7 +228,7 @@ async function runFile(file){
  try{
  let photo=new Image();photo.alt=t.imgSearch;photo.src=src;await photo.decode();if(stamp!==counter)return
  $('preview').replaceChildren(photo)
- if(!buffer){let r=await fetch('/visual?v=full3');if(!r.ok)throw Error();buffer=new Uint8Array(await r.arrayBuffer());if(buffer.length%32)throw Error()}
+ if(!buffer){let r=await fetch('/visual?v=6861');if(!r.ok)throw Error();buffer=new Uint8Array(await r.arrayBuffer());if(buffer.length%32)throw Error()}
  if(stamp!==counter)return
  let ranked=rank(imageFeatures(photo),buffer,file.name)
  $('status').textContent=t.matches
@@ -259,7 +263,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('error',e=>{
  const el=e.target
  if(el.tagName!=='IMG')return
- if(el.src.includes('/cdn?src=')&&!el.dataset.alt){el.dataset.alt=1;let v=new URL(el.src).searchParams.get('src');if(/^https:\/\/[\w.-]+\.geilicdn\.com\//.test(v)){el.src=v;return}}
+ if(el.src.includes('/cdn?src=')&&!el.dataset.alt){el.dataset.alt=1;let v=new URL(el.src).searchParams.get('src');if(/^https:\/\/(?:[\w.-]+\.geilicdn\.com|qcfinder\.eu|r2\.qcitems\.com)\//.test(v)){el.src=v;return}}
  if(el.closest('.opts')){let b=el.parentElement;b.className='noPic';b.textContent=b.title;return}
  let link=el.closest('a')
  if(link&&!el.dataset.other&&link.pathname.endsWith('.html')){el.dataset.other=1;api({item:link.pathname}).then(x=>{let p=x.photos.find(p=>new URL(p,location.href).href!==el.src);if(p)el.src=p}).catch(()=>{})}
@@ -268,7 +272,7 @@ async function start(){
  document.documentElement.lang=code;document.title=t.hero
  z=await get('/labels49?lang='+code)
  if(z[115]&&Object.keys(z[115]).length)phraseRE=new RegExp('(?<![a-zA-Z])(?:'+Object.keys(z[115]).sort((a,b)=>b.length-a.length).join('|')+')(?![a-zA-Z])','ig')
- topBar()
+ topBar();setupFinder()
  const pageNames={'/spreadsheet':t.sheet,'/faq':t.faq,'/saved':z[51],'/categories':t.categories,'/guides':z[0],'/image-search':t.imgSearch}
  if(pageNames[route])document.title=pageNames[route]+' | UIDBuy'
  get('/rates').then(r=>{fx=r;if(!r.rates[cur])cur='USD';topBar();all('[data-price]').forEach(n=>n.textContent=money(n.dataset.price))}).catch(()=>{cur='USD';topBar();notify(t.fxError)})

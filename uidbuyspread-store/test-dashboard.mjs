@@ -1,11 +1,12 @@
 import site from './dist/dashboard.mjs'
 import assert from 'node:assert/strict'
+globalThis.fetch=async()=>new Response('Not Found',{status:404})
 const base='https://uidbuyspread.store'
 const get=path=>site.fetch(new Request(base+path))
 let r=await get('/sitemap.xml')
 assert.match(r.headers.get('content-type'),/application\/xml/)
 const urls=[...(await r.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1])
-assert.equal(new Set(urls).size,6380)
+assert.equal(new Set(urls).size,6877)
 for(const url of urls)assert(url.startsWith(base+'/'))
 for(const page of urls.slice(0,16)){
  const res=await site.fetch(new Request(page)),html=await res.text()

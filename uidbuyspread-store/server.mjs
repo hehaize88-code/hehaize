@@ -5,6 +5,7 @@ const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 const valid=p=>/^\/[\w-]+\/\d+\.html$/.test(p)&&cats.includes(p.split('/')[1])
 function pic(s){
  const p=clean(s)
+ if(/^https:\/\/(?:qcfinder\.eu\/p\/|r2\.qcitems\.com\/finds\/\d+\/)[\w-]+\.(?:webp|jpg|png|jpeg)$/i.test(p))return '/cdn?src='+encodeURIComponent(p)
  if(/^\/(media\/products|uploads\/allimg)\/[\w./-]+(\?v=\d+)?$/.test(p))return p
  if(/^https:\/\/[\w.-]+\.geilicdn\.com\/[\w./?&=%+-]+$/.test(p))return '/cdn?src='+encodeURIComponent(p)
  return ''
@@ -29,6 +30,7 @@ const cached=(url,ttl=300,timeout=10000)=>fetch(url,{signal:AbortSignal.timeout(
 async function item(p){
  if(!valid(p))throw Error()
  let r=await cached(origin+p),h=await r.text()
+ if(r.status===404||r.status===410)throw new Error('gone')
  if(!r.ok||!h.includes('gallery-track'))throw Error()
  return parse(h,true)
 }
@@ -62,7 +64,16 @@ const base='https://uidbuyspread.store'
 if(u.hostname==='www.uidbuyspread.store'||u.protocol==='http:')return Response.redirect(base+path+u.search,308)
 if(path==='/robots.txt')return reply('User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n','text/plain; charset=utf-8',600)
 if(path==='/sitemap.xml'){
- const urls=['/','/spreadsheet','/categories','/image-search','/guides','/faq',...guides.map(g=>'/guides/'+g.slug),...paths]
+ let catalog=paths
+ try{
+ const response=await cached(origin+'/sitemap.xml',1800,3500)
+ if(response.ok){
+ const xml=await response.text()
+ const fresh=[...new Set([...xml.matchAll(/<loc>https:\/\/cnbuycha\.com(\/[\w-]+\/\d+\.html)<\/loc>/g)].map(m=>m[1]).filter(valid))]
+ if(xml.includes('</urlset>')&&fresh.length>=paths.length*.95&&fresh.length<49000)catalog=fresh
+ }
+ }catch{}
+ const urls=['/','/spreadsheet','/categories','/image-search','/guides','/faq',...guides.map(g=>'/guides/'+g.slug),...catalog]
  return reply('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(p=>'<url><loc>'+base+p+'</loc></url>').join('\n')+'</urlset>','application/xml; charset=utf-8',1800)
 }
 try{
@@ -97,7 +108,7 @@ try{
  return reply(r.body,r.headers.get('content-type'),86400)
  }
  
- if(path==='/app.js'||path==='/uid49-v6.js')return reply(client,'text/javascript; charset=utf-8',60)
+ if(path==='/app.js'||path==='/uid49-search.js')return reply(client,'text/javascript; charset=utf-8',60)
  if(path==='/texts'||path==='/labels49')return json(trans[q.get('lang')]||trans.en,300)
  if(path==='/article'){
  let g=guides.find(v=>v.slug===q.get('slug')),lang=q.get('lang')
@@ -117,9 +128,19 @@ try{
  let description=g?g.body[0].split('. ').slice(0,2).join('. '):path==='/guides'?'Read independent guides to UIDBuy image search, Weidian styles, size charts, warehouse checks and shipping.':path==='/faq'?'Answers to 25 questions about UIDBuy links, spreadsheet prices, product options and shipping.':'Browse UIDBuy product links, compare Weidian options and explore independent guides to warehouse checks and shipping.'
  let headline=g?g.title+' | ':({'/guides':'Shopping guides | ','/faq':'FAQ | ','/categories':'Categories | ','/image-search':'Image search | ','/saved':'Saved | '})[path]||''
  if(path==='/guides')text=guideList
- if(path==='/')text='<div class="wrap block"><h1>UIDBuy Spreadsheet</h1><a href="/spreadsheet">Browse the spreadsheet</a></div>'+guideList
+ if(path==='/'){
+ description='Search the UIDBuy spreadsheet by item, brand or photo. Browse new finds, compare prices, check QC photos and convert Weidian links.'
+ text='<div class="wrap block"><h1>UIDBuy Spreadsheet</h1><a href="/spreadsheet">Browse the spreadsheet</a> · <a href="/image-search">Image search</a><p>'+description+'</p><nav>'+['Shoes','Hoodies','T-shirts','Jackets','Pants & shorts','Headwear','Accessories'].map((label,i)=>'<a href="/spreadsheet?c='+(i+1)+'">'+label+'</a>').join(' · ')+'</nav></div>'+guideList
+ }
+ const section=Number(q.get('c')),isCat=path==='/spreadsheet'&&cats[section]&&section>0&&!q.get('q')
+ const canonical=base+path+(isCat?'?c='+section:'')
+ if(isCat){
+ const label=cats[section].replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase())
+ headline=label+' | ';description='Browse '+label+' on the UIDBuy spreadsheet. View listing photos, compare prices and check available options.'
+ text='<h1>UIDBuy '+label+'</h1><p>'+description+'</p><a href="/spreadsheet">All products</a>'
+ }
  if(valid(path)){
- if(!paths.includes(path))return new Response('Not found',{status:404})
+ 
  const d=await item(path)
  if(!d.title)throw Error()
  headline=d.title+' | '
@@ -127,8 +148,8 @@ try{
  text='<h1>'+safe(d.title)+'</h1><p>'+safe(description)+'</p><a href="/spreadsheet">Spreadsheet</a>'
  meta={'@type':'Product',name:d.title,description,url:base+path,image:d.photos.map(x=>base+x),...(d.id?{sku:d.id}:{}),...(d.price?{offers:{'@type':'Offer',price:d.price,priceCurrency:'USD',url:base+path}}:{})}
  }
- return reply(PAGE.replace('</head>','<link rel="canonical" href="'+base+path+'">'+(path==='/saved'?'<meta name="robots" content="noindex">':'')+'</head>').replace('</head>',path==='/'?'<link rel="preload" as="image" href="/art/6.webp"></head>':'</head>').replace('<!--BODY-->',()=>text).replace('<title>UIDBuy Spreadsheet','<title>'+safe(headline)+'UIDBuy Spreadsheet').replace(/<meta name="description"[^>]+>/,()=>'<meta name="description" content="'+safe(description)+'">'+(meta?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...meta}).replaceAll('<','\\u003c')+'</script>':'')))
-}catch{return Response.json({error:true},{status:503})}
+ return reply((path==='/'?PAGE.replace('<title>UIDBuy Spreadsheet</title>','<title>UIDBuy Spreadsheet | Search Finds, Prices &amp; QC Photos</title>'):PAGE).replace('</head>','<link rel="canonical" href="'+canonical+'">'+(path==='/saved'?'<meta name="robots" content="noindex">':'')+'</head>').replace('</head>',path==='/'?'<link rel="preload" as="image" href="/art/6.webp"></head>':'</head>').replace('<!--BODY-->',()=>text).replace('<title>UIDBuy Spreadsheet','<title>'+safe(headline)+'UIDBuy Spreadsheet').replace(/<meta name="description"[^>]+>/,()=>'<meta name="description" content="'+safe(description)+'">'+(meta?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...meta}).replaceAll('<','\\u003c')+'</script>':'')))
+}catch(e){return Response.json({error:true},{status:e.message==='gone'?404:503})}
 }}
 
 function decodeIndex(binaryData){
