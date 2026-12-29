@@ -52,7 +52,7 @@ function suggest(){
  timer=setTimeout(async()=>{
  controller=new AbortController()
  try{
- let r=await fetch('/api?q='+encodeURIComponent(id||q.slice(0,100)),{signal:controller.signal})
+ let r=await fetch('/api?v=49&q='+encodeURIComponent(id||q.slice(0,100)),{signal:controller.signal})
  if(!r.ok)throw Error()
  const {items}=await r.json()
  if(token!==serial)return
