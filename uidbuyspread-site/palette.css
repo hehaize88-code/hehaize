@@ -1,0 +1,38 @@
+html:has(#findbox[open]){overflow:hidden}
+#findbox{margin:auto;background:#140f10;color:#fff;border:1px solid #3a3132;border-radius:18px;box-shadow:0 26px 95px #0008;width:min(678px,96vw);max-width:none;max-height:92dvh;padding:0;text-align:left;overflow:auto;overscroll-behavior:contain;color-scheme:dark;font:500 14px/1.4 system-ui,sans-serif;scrollbar-width:thin}
+#findbox::backdrop{background:#090610aa;backdrop-filter:blur(5px)}
+#findbox :is(button,a){font:inherit;font-weight:650;cursor:pointer;border:none;color:inherit;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#251e1f;text-decoration:none;min-width:0;overflow-wrap:anywhere}
+#findbox :is(button,a):is(:hover,:focus-visible,.pick),#findbox .over{background:#39292a;box-shadow:inset 0 0 0 1px #fa534f}
+#findbox svg{flex:none}
+#findbox .fbtop{display:flex;align-items:center;gap:8px;padding:6px 8px;background:white;color:#bd191b;border-radius:13px;margin:10px 16px 17px 10px;outline:3px solid white;outline-offset:3px;position:sticky;top:10px;z-index:3;box-shadow:0 0 0 10px #120e0f}
+#findbox .fbtop button{background:#f1efee;color:#181414;justify-content:center;height:40px;min-width:40px;padding:8px;font-size:12px}
+#findbox .fbtop button:first-child{background:none;color:#c0191c;min-width:24px;padding:4px}
+#findbox input[type=search]{background:white;outline:none;border:0;min-width:0;flex:1;padding:0;font:400 16px/1.25 system-ui;color:#161010;color-scheme:light}
+#findbox .fbbody{padding:5px 16px 15px 12px}
+#findbox #drop{width:100%;height:auto;min-height:66px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;margin:0 0 10px;gap:12px;background:#231d1e;border:none;padding:10px 12px;border-radius:12px;text-align:left;cursor:pointer;color:white}
+#findbox #drop>svg{width:42px;height:42px;border:1px dashed #ef4545;border-radius:6px;padding:10px;color:#ff4949;background:#432224}
+#findbox #drop b{margin-left:auto;border-radius:10px;background:#41393a;padding:9px 12px;font-size:13px}
+#findbox #drop small{display:block;color:#c8bfc1;margin-top:3px;font-weight:400;font-size:13px}
+#findbox .fbpaste{width:100%;min-height:52px}
+#findbox :is(.fbpaste,.fbshort a,.fbshort button) svg{color:#ff5658;background:#3e2124;padding:6px;width:31px;height:31px;border-radius:8px}
+#findbox h3{font-size:14px;margin:15px 0 9px;color:white}
+#findbox .fbpop{display:flex;gap:7px;flex-wrap:wrap}
+#findbox .fbpop a{padding:7px 12px}
+#findbox .fbcats,#findbox .fbshort,#findbox #hits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#findbox .fbshort,#findbox #hits{grid-template-columns:repeat(3,minmax(0,1fr))}
+#findbox .fbshort>*{padding:8px;font-size:13px}
+#findbox .fbcats a{min-height:49px}
+#findbox .fbfoot{display:flex;gap:10px;background:#0d0a0b;padding:12px 14px;color:#c8bfc1;font-size:12px;align-items:center}
+#findbox .fbfoot span:last-child{margin-left:auto}
+#findbox kbd{font:inherit;background:#251f20;border:1px solid #373032;border-radius:5px;padding:2px 5px}
+#findbox #hits a{display:grid;padding:7px;font-size:12px;gap:3px}
+#findbox #hits img,#findbox #preview{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:7px}
+#findbox #preview{width:58px}
+#findbox #status{color:#eee;margin:6px 0}
+#findbox [hidden],#findbox :empty:is(#status,#hits,#fbresults){display:none!important}
+#findbox #fbresults>*{margin:6px 0}
+#findbox #fbresults img{width:44px;height:44px;border-radius:7px;object-fit:cover}
+#findbox #fbresults span{margin-left:auto;white-space:nowrap}
+#findbox #fbresults a{font-size:13px}
+.orbit .fbcount{font-size:15px;margin:-13px 0 22px;max-width:66%;line-height:1.45}
+@media(max-width:650px){#findbox{margin:2dvh auto;max-height:96dvh;font-size:13px}#findbox .fbcats{grid-template-columns:1fr 1fr}#findbox .fbshort{grid-template-columns:1fr}#findbox .fbfoot{display:none}#findbox .fbtop{gap:3px}#findbox .fbbody{padding:4px 10px 12px}#findbox .fbcats a{min-height:41px}#findbox #drop b{padding:7px;font-size:11px}#findbox .fbpop a{padding:7px 9px}#findbox .fbtop input::placeholder{font-size:13px}.orbit .fbcount{font-size:12px;max-width:100%;margin:-7px 0 13px}}

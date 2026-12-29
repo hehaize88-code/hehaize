@@ -13,7 +13,7 @@ function landing({l,t,link,cats,label,search,total,guide}){
  const glass=icon('M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6')
  const quick=['jackets','hoodies-sweaters','headwear','shoes'].map(key=>cats.find(([k])=>k===key)).filter(Boolean)
  return `<section class="orbit"><img class="stars" src="${brandArt}" alt="" referrerpolicy="no-referrer" fetchpriority="high"><div class="orb-inner">
- <h1>${tr[0]}</h1>
+ <h1>${esc(t.hero)}</h1><p class="fbcount">${total.toLocaleString(l)} · ${esc(t.all)} &nbsp; / &nbsp; ${esc(t.imgSearch)} &nbsp; / &nbsp; ${esc(t.qc)}</p>
  ${search.replace(/placeholder="[^"]*"/,'placeholder="'+tr[1]+'"').replace('class="btn">','class="btn">'+glass)}
  <div class="trends"><a href="${spreadsheet}">${esc(t.sheet)} ↗</a>${quick.map(([k,n])=>'<a href="'+link({cat:k})+'">'+label(n)+'</a>').join('')}</div>
  <a class="phoneBanner" href="${spreadsheet}"><img src="${brandArt}" alt="" referrerpolicy="no-referrer"><b>UIDBuy<br>${esc(t.sheet)}</b><span>${tr[11]} →</span></a>

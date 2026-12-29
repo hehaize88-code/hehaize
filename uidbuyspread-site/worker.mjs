@@ -60,7 +60,7 @@ function canonical(lang,args){return site+'/'+(lang==='en'&&!Object.keys(args).l
 export default {async fetch(request){
  const u=new URL(request.url),a=u.searchParams,l=Object.hasOwn(copy,a.get('lang'))?a.get('lang'):'en',t=copy[l]
  if(u.origin!==site)return Response.redirect(site+u.pathname+u.search,308)
- const cat=/^[a-z-]{2,32}$/.test(a.get('cat'))?a.get('cat'):'',q=(a.get('q')||'').trim().slice(0,90),p=Math.min(500,Math.max(1,parseInt(a.get('p'))||1)),id=/^[a-z-]+\/\d+$/.test(a.get('item'))?a.get('item'):''
+ const cat=/^[a-z-]{2,32}$/.test(a.get('cat')||'')?a.get('cat'):'',q=(a.get('q')||'').trim().slice(0,90),p=Math.min(500,Math.max(1,parseInt(a.get('p'))||1)),id=/^[a-z-]+\/\d+$/.test(a.get('item'))?a.get('item'):''
 
  const route=u.pathname,lang=l==='zh-CN'?'zh':l,guide=editorial[Object.keys(languages).indexOf(l)],view=a.get('view'),slug=a.get('article')
  if(route==='/logo.webp'||route==='/favicon.ico'||route==='/favicon.png')return new Response(binary(route==='/logo.webp'?logo:fav),{headers:{'content-type':route==='/logo.webp'?'image/webp':'image/png','Cache-Control':'public,max-age=86400'}})
@@ -74,8 +74,21 @@ export default {async fetch(request){
  if(route==='/robots.txt')return text('User-agent: *\nAllow: /\nSitemap: https://uidbuyspread.site/sitemap.xml\n')
  if(route==='/googledec2538cb510c9a8.html')return text('google-site-verification: googledec2538cb510c9a8.html')
  if(route==='/sitemap.xml'){
- const urls=[...Object.keys(languages).map(k=>canonical(k,{})),...['image','guides','faq'].map(view=>canonical('en',{view})),...slugs.map(article=>canonical('en',{article})),...Array.from({length:Math.ceil(itemKeys.length/60)},(_,i)=>canonical('en',{p:i+1})),...Array.from(new Set(itemKeys.map(k=>k.split('/')[0])),cat=>canonical('en',{cat})),...itemKeys.map(item=>canonical('en',{item}))]
+ let keys=itemKeys
+ try{
+ const raw=await read('/sitemap.xml')
+ const fresh=[...new Set(Array.from(raw.matchAll(/<loc>https:\/\/cnbuycha\.com\/([a-z-]+\/\d+)\.html<\/loc>/g),m=>m[1]))]
+ if(fresh.length>itemKeys.length*0.8&&raw.trim().endsWith('</urlset>'))keys=fresh
+ }catch{}
+ const urls=[...Object.keys(languages).map(k=>canonical(k,{})),...['image','guides','faq'].map(view=>canonical('en',{view})),...slugs.map(article=>canonical('en',{article})),...Array.from({length:Math.ceil(keys.length/60)},(_,i)=>canonical('en',{p:i+1})),...Array.from(new Set(keys.map(k=>k.split('/')[0])),cat=>canonical('en',{cat})),...keys.map(item=>canonical('en',{item}))]
  return text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(x=>'<url><loc>'+esc(x)+'</loc></url>').join('')+'</urlset>','application/xml',900)
+ }
+ if(route==='/suggest'){
+ if(q.length<2)return Response.json([])
+ try{
+ const found=list(await read('/AllProducts/?'+new URLSearchParams({q:localSourceQuery(q,lang)}))).items.slice(0,6)
+ return text(JSON.stringify(found.map(x=>({...x,img:new URL(x.img,origin).href,name:localProductName(x.name,lang,'/'+x.key+'.html')}))),'application/json',120)
+ }catch{return Response.json([],{status:502})}
  }
  if(route!=='/'&&route!=='/hit'&&route!=='/sample')return new Response('404',{status:404})
  const link=(params={})=>'?'+esc(new URLSearchParams({lang:l,...params})),base={cat,q,p},home=!a.has('p')&&!cat&&!q&&!id&&!view&&!slug
@@ -87,10 +100,10 @@ export default {async fetch(request){
  const nav=[[link(),t.home,home],[link({p:1}),t.sheet,!!id||a.has('p')||!!cat||!!q],[categories,t.categories],[link({view:'image'}),t.imgSearch,view==='image'],[link({view:'guides'}),guide,!!slug||view==='guides'],[link({view:'faq'}),t.faq,view==='faq']]
  const args=home?{}:view?{view}:slug?{article:slug}:id?{item:id}:cat?p===1?{cat}:{cat,p}:{p}
  const seo='<link rel="canonical" href="'+esc(canonical(l,args))+'">'+[...Object.keys(languages),'x-default'].map(k=>'<link rel="alternate" hreflang="'+k+'" href="'+esc(canonical(k==='x-default'?'en':k,args))+'">').join('')
- const shell=(body,title=t.hero,status=200,structured=null)=>text(`<!doctype html><html lang="${l}"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD">${q&&!id?' <meta name="robots" content="noindex,follow">':seo}<script async src="https://www.googletagmanager.com/gtag/js?id=G-QENGJHF8GE"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QENGJHF8GE')</script><title>${esc(title)}</title><link rel="icon" href="/favicon.png"><style>${css}</style><script defer src="/ui.js?v=50"></script>${structured?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...structured}).replaceAll('<','\\u003c')+'</script>':''}</head><body class="${home?'official':''}">${home?`<div class="ribbon"><a href="${link({p:1})}"><span>✦</span> ${esc(t.hero)} <strong>${esc(homeText[l][11])} →</strong></a><button aria-label="×" onclick="this.parentElement.remove()">×</button></div>`:''}
+ const shell=(body,title=t.hero,status=200,structured=null)=>text(`<!doctype html><html lang="${l}"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD">${q&&!id?' <meta name="robots" content="noindex,follow">':seo}<script async src="https://www.googletagmanager.com/gtag/js?id=G-QENGJHF8GE"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QENGJHF8GE')</script><title>${esc(title)}</title>${home?'<meta name="description" content="'+esc(l==='en'?'Search the UIDBuy spreadsheet by brand, category or photo. Compare item prices, check available QC photos and convert Weidian links to UIDBuy.':t.intro)+'"><script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'UIDBuy Spreadsheet',url:site+'/',potentialAction:{'@type':'SearchAction',target:site+'/?lang='+l+'&q={search_term_string}','query-input':'required name=search_term_string'}})+'</script>':''}<link rel="icon" href="/favicon.png"><style>${css}</style><script defer src="/ui.js?v=29"></script>${structured?'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...structured}).replaceAll('<','\\u003c')+'</script>':''}</head><body class="${home?'official':''}">${home?`<div class="ribbon"><a href="${link({p:1})}"><span>✦</span> ${esc(t.hero)} <strong>${esc(homeText[l][11])} →</strong></a><button aria-label="×" onclick="this.parentElement.remove()">×</button></div>`:''}
  <header><div class="wrap top"><a class="logo" href="${link()}"><img src="/logo.webp" alt="UIDBuy"></a><nav>${nav.map(([href,n,on])=>'<a '+(on?'class="on"':'')+' href="'+href+'">'+esc(n)+'</a>').join('')}</nav>
  <div class="tools"><label>${icon('M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18')}<select id="lang" aria-label="${t.language}">${Object.entries(languages).map(([k,v])=>'<option value="'+k+'" '+(k===l?'selected':'')+'>'+v+'</option>').join('')}</select></label><select id="currency" aria-label="${t.currency}">${cash.map(c=>'<option>'+c+'</option>').join('')}</select><a class="btn" target="_blank" rel="noopener" href="${agent}/register">${t.register} ↗</a></div></div></header>
- <main class="wrap">${body}<footer><a href="${link()}"><img src="/logo.webp" alt="UIDBuy" width="104"></a><a href="${link({view:'guides'})}">${guide}</a><a href="${link({view:'faq'})}">${t.faq}</a><a href="https://www.exchangerate-api.com/" rel="noopener" target="_blank">${t.currency} · ExchangeRate-API</a><a href="#">↑</a></footer></main></body></html>`,'text/html',60)
+ <main class="wrap">${body}<footer><a href="${link()}"><img src="/logo.webp" alt="UIDBuy" width="104"></a><a href="${link({view:'guides'})}">${guide}</a><a href="${link({view:'faq'})}">${t.faq}</a><a href="https://www.exchangerate-api.com/" rel="noopener" target="_blank">${t.currency} · ExchangeRate-API</a><a href="#">↑</a></footer></main>${(home||(!id&&!view&&!slug))?palette({l,t,link,label}):''}</body></html>`,'text/html',60)
  try{
  if(route==='/sample'){
  if(!id)return new Response('404',{status:404})
@@ -104,7 +117,7 @@ export default {async fetch(request){
  const faqBlock=n=>Array.from({length:n},(_,i)=>'<details><summary>'+esc(faq[2*i])+'</summary><p>'+esc(faq[2*i+1])+'</p></details>').join('')
  const articleCards=(rows)=>'<section class="stories">'+rows.map(([key,title,ps])=>`<a href="${link({article:key})}"><small>UIDBuy · ${guide} ${arrow}</small><h3>${esc(title)}</h3><p>${esc(ps[0][1])}</p></a>`).join('')+'</section>'
  const heading=(title,href,cta)=>`<div class="bar"><h2>${esc(title)}</h2><a class="more" href="${href}">${esc(cta)} ${arrow}</a></div>`
- if(view==='image')return shell(`<section class="finder"><h1>${t.imgSearch}</h1><label id="drop">${camera}<strong>${t.uploadImage}</strong><span>JPG · PNG · WebP · GIF · 20 MB</span><input type=file id="photo" accept="image/jpeg,image/png,image/webp,image/gif"></label><img hidden id="preview" alt=""><p role=status id="status" data-find="${esc(t.searching)}" data-matches="${esc(t.matches)}" data-fail="${esc(t.error)}" data-invalid="${esc(t.imageError)}"></p><progress hidden></progress></section><div class="grid" id="hits"></div><script type="module" src="/visual.js?v=4"></script>`,t.imgSearch+' · UIDBuy')
+ if(view==='image')return shell(`<section class="finder"><h1>${t.imgSearch}</h1><label id="drop">${camera}<strong>${t.uploadImage}</strong><span>JPG · PNG · WebP · GIF · 20 MB</span><input type=file id="photo" accept="image/jpeg,image/png,image/webp,image/gif"></label><img hidden id="preview" alt=""><p role=status id="status" data-find="${esc(t.searching)}" data-matches="${esc(t.matches)}" data-fail="${esc(t.error)}" data-invalid="${esc(t.imageError)}"></p><progress hidden></progress></section><div class="grid" id="hits"></div><script type="module" src="/visual.js?v=29"></script>`,t.imgSearch+' · UIDBuy')
  if(view==='faq')return shell(`<section class="read"><h1>UIDBuy ${t.faq}</h1>${faqBlock(24)}</section>`,'UIDBuy '+t.faq,200,{'@type':'FAQPage',mainEntity:faq.filter((_,i)=>i%2===0).map((name,i)=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:faq[2*i+1]}}))})
  if(view==='guides')return shell(`<h1 class="sectionTitle">UIDBuy ${guide}</h1>${articleCards(articles)}`,'UIDBuy '+guide)
  if(slug){
@@ -137,12 +150,13 @@ export default {async fetch(request){
 
  const params=new URLSearchParams();if(q)params.set('q',localSourceQuery(q,lang));if(p>1)params.set('page',p)
  const data=list(await read('/'+(cat||'AllProducts')+'/'+(params.size?'?'+params:''))),{items,cats,total}=data,pages=Math.ceil(total/60)
- const pager=`<form class="pager"><a href="${link({...base,p:p-1})}" ${p<=1?'hidden':''}>←</a><input type=hidden name=lang value="${l}"><input type=hidden name=cat value="${cat}"><input type=hidden name=q value="${esc(q)}">${t.page} <input type=number min=1 max="${pages}" name=p value="${p}" aria-label="${t.page}"> / ${pages}<button>↵</button><a href="${link({...base,p:p+1})}" ${p>=pages?'hidden':''}>→</a></form>`
+ const pager=`<form class="pager"><a href="${link({...(cat?{cat}:{}),...(q?{q}:{}),p:Math.max(1,p-1)})}" ${p<=1?'hidden':''}>←</a><input type=hidden name=lang value="${l}"><input type=hidden name=cat value="${cat}"><input type=hidden name=q value="${esc(q)}">${t.page} <input type=number min=1 max="${pages}" name=p value="${p}" aria-label="${t.page}"> / ${pages}<button>↵</button><a href="${link({...(cat?{cat}:{}),...(q?{q}:{}),p:Math.min(pages,p+1)})}" ${p>=pages?'hidden':''}>→</a></form>`
 
+ if(!q&&p>pages&&p>1)return new Response('404',{status:404})
  const shown=home?items.slice(0,12):items
  await prepareProductNames([...shown.map(x=>x.name),...cats.map(x=>x[1])],lang)
- const card=(x,i)=>`<a class="card" href="${link({...base,item:x.key})}"><img src="${esc(new URL(x.img,origin).href)}" alt="${label(x.name,'/'+x.key+'.html')}" loading="${i<6?'eager':'lazy'}"><strong>${label(x.name,'/'+x.key+'.html')}</strong><span>${money(x.price)} ${arrow}</span></a>`
- const hero=home?landing({l,t,link,cats,label,search,total,guide}):'<div class="bar"><h2>'+t.sheet+'</h2>'+search+'</div>'
+ const card=(x,i)=>`<a class="card" href="${link({item:x.key})}"><img src="${esc(new URL(x.img,origin).href)}" alt="${label(x.name,'/'+x.key+'.html')}" loading="${i<6?'eager':'lazy'}"><strong>${label(x.name,'/'+x.key+'.html')}</strong><span>${money(x.price)} ${arrow}</span></a>`
+ const hero=home?landing({l,t,link,cats,label,search,total,guide}):'<div class="bar"><h1 style="font-size:23px;margin:0">'+(esc(q)||esc(cat?titleOf(cats.find(x=>x[0]===cat)?.[1]||cat,''):t.hero))+'</h1>'+search+'</div>'
  const filters=`<div id="categories" class="cats"><a class="${!cat?'active':''}" href="${link({p:1})}">${t.all}</a>${cats.map(([k,n],i)=>'<a class="'+(k===cat?'active':'')+'" href="'+link({cat:k})+'">'+icon(paths[i]||paths[9])+label(n)+'</a>').join('')}</div>`
  const bottom=home?`<center><a class="btn" href="${link({p:1})}">${t.browse} ${arrow}</a></center>${heading('UIDBuy '+guide,link({view:'guides'}),guide)}${articleCards(articles.slice().reverse().slice(0,3))}${heading(t.faq,link({view:'faq'}),t.faq+' (24)')}${faqBlock(4)}`:items.length?pager:'<p>'+t.empty+'</p><a class="btn" href="'+link({p:1})+'">'+t.all+'</a>'
  return shell(hero+filters+`<div class="bar"><h2>${home?t.latest:esc(q)||label(cats.find(x=>x[0]===cat)?.[1]||t.all)} <small>${total.toLocaleString(l)}</small></h2>${home?'<a class="more" href="'+link({p:1})+'">'+t.browse+arrow+'</a>':pages?pager:''}</div><div class="grid">${shown.map(card).join('')}</div>`+bottom,home?t.hero+' | '+t.imgSearch+' · '+guide:'UIDBuy '+t.sheet+' · '+(cat?titleOf(cats.find(x=>x[0]===cat)?.[1]||cat,'')+' · ':'')+t.page+' '+p)

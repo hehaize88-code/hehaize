@@ -88,7 +88,7 @@ function rank(data,q){
 }
 const $=id=>document.getElementById(id),drop=$('drop'),photo=$('photo'),box=$('hits'),msg=$('status'),preview=$('preview'),prog=document.querySelector('progress')
 let dataset,turn=0
-async function run(file){
+export async function run(file){
  const n=++turn;box.replaceChildren();prog.hidden=true
  if(!acceptsImage(file)){msg.textContent=msg.dataset.invalid;return}
  if(preview.src)URL.revokeObjectURL(preview.src)
@@ -129,6 +129,8 @@ async function run(file){
  }catch(e){dataset=null;if(n===turn)msg.textContent=msg.dataset.fail}
  finally{if(n===turn)prog.hidden=true}
 }
+window.stopPhoto=()=>{turn++;if(preview.src)URL.revokeObjectURL(preview.src)}
+if(!photo.closest('dialog')){
 photo.onchange=()=>{run(photo.files[0]);photo.value=''}
 drop.ondragover=e=>e.preventDefault()
 drop.ondrop=e=>{e.preventDefault();run(e.dataTransfer.files[0])}
@@ -146,3 +148,5 @@ if(sample.get('src')){
  }).catch(()=>{if(turn===current)msg.textContent=msg.dataset.fail})
 }
 
+
+}
