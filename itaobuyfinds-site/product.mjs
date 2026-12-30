@@ -19,7 +19,7 @@ function pdOriginal(value,id){
 }
 function pdHostImage(value,source){
   const u=pdURL(value,source?'https://cnbuycha.com/':'https://weidian.com/');
-  if(source&&/^https:\/\/qcfinder\.eu\/p\/[0-9]{5,18}\.webp$/.test(u?.href))return u.href;
+  if(source&&/^https:\/\/(?:(?:qcfinder\.eu\/(?:p\/\d{5,18}|qc\/\d{5,18}_\d+|v\/[a-f0-9]{32,64})|r2\.qcitems\.com\/finds\/\d+\/[\w-]+)\.webp|si\.geilicdn\.com\/[\w.-]+\.(?:jpe?g|png|gif|webp)(?:\?[\w=&.-]+)?)$/i.test(u?.href))return u.href;
   return u&&(source?/^(?:www\.)?cnbuycha\.com$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
 }
 function pdSkuURL(original,id,sku,label){
@@ -43,13 +43,15 @@ function pdSourceAssets(d){
     const sku=a['data-sku-id']||p.sku||'',label=a['data-style-name']||a['data-option-name']||p.label||a.alt||'';
     if(type==='img'){
       const image=pdHostImage(a['data-original']||a['data-src']||a.src,true);
-      if(image&&kind==='style'){
+      if(image?.startsWith('https://qcfinder.eu/qc/'))qc.add(image);
+      else if(image&&kind==='style'){
         const link=url&&(/#sku_[^#]+_\d+$/.test(url.hash)||/^\d+$/.test(url.searchParams.get('skuId')||url.searchParams.get('sku_id')||''))?url.href:pdSkuURL(pdOriginal(d.buy,d.id),d.id,sku,label);
         if(!styles.some(v=>v.image===image&&v.link===link))styles.push({image,name:label,link});
       }else if(image&&kind)({qc,detail:details,gallery})[kind].add(image);
     }
     if(!/^(?:img|br|input|meta|link|hr|source|wbr|area|base|embed|param|track)$/i.test(type)&&!tag.endsWith('/>'))stack.push({type,kind,url,sku,label});
   }
+  for(const image of gallery)if(image.startsWith('https://qcfinder.eu/qc/'))qc.add(image);
   for(const image of qc){details.delete(image);gallery.delete(image)}
   if(!gallery.size)for(const image of details)gallery.add(image);
   return {gallery:[...gallery],details:[...details],qc:[...qc],styles};

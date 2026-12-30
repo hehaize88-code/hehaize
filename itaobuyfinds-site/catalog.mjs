@@ -25,7 +25,7 @@ function link(value) {
 
 function media(tag) {
   const url = link(attribute(tag, 'src'));
-  return url?.origin === origin || /^https:\/\/qcfinder\.eu\/p\/[0-9]{5,18}\.webp$/.test(url?.href) ? url.href : '';
+  return url?.origin === origin || /^https:\/\/(?:(?:qcfinder\.eu\/(?:p\/\d{5,18}|qc\/\d{5,18}_\d+|v\/[a-f0-9]{32,64})|r2\.qcitems\.com\/finds\/\d+\/[\w-]+)\.webp|si\.geilicdn\.com\/[\w.-]+\.(?:jpe?g|png|gif|webp)(?:\?[\w=&.-]+)?)$/i.test(url?.href) ? url.href : '';
 }
 
 async function read(path) {
