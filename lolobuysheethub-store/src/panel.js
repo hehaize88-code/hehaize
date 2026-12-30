@@ -85,7 +85,7 @@ function finderClient([search,paste,compare,convert,back]){
  });
  function link(label,url){
    const a=document.createElement('a');a.textContent=label;a.href=url;
-   if(url.startsWith('https:')){a.rel='noopener noreferrer nofollow';a.target='_blank';a.textContent+=' ↗'}
+   if(a.origin!==location.origin){a.rel='noopener noreferrer nofollow';a.target='_blank';a.textContent+=' ↗'}
    choices.append(a);
  }
  function update(){

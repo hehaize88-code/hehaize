@@ -2,9 +2,14 @@ const publicOrigin='https://lolobuysheethub.store';
 const measurement='G-9WTJWSW36P';
 const languages=Object.keys(locales).filter(k=>messages[k]);
 const sitePaths=['','spreadsheet/','categories/','faq/','articles/','guide/','image-search/',...articleSlugs.map(s=>'articles/'+s+'/')];
-function sitemap(){
+async function sitemap(){
  const urls=new Set(languages.flatMap(l=>sitePaths.map(p=>'/'+l+'/'+p)));
+ try{
+   const titles=await refreshTitles(new URL(publicOrigin));
+   for(const path of Object.keys(titles))urls.add('/en/product'+path);
+ }catch{
  for(const [category,ids] of Object.entries(routes))for(const id of ids)urls.add('/en/product/'+category+'/'+id+'.html');
+ }
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...urls].map(p=>'<url><loc>'+publicOrigin+p+'</loc></url>').join('\n')+'\n</urlset>';
  return new Response(xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=1800'}})
 }
