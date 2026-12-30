@@ -28,7 +28,7 @@ function launchVisualSearch() {
         for(let attempt=0;attempt<3;attempt++){
           if(signal.aborted)throw signal.reason;
           try{
-            const r=await fetch('/_visual'+path,{signal});
+            const r=await fetch('/_visual'+path,{signal,cache:attempt||path.endsWith('index.json')?'reload':'default'});
             if(r.ok || (r.status!==429 && r.status<500))return r;
             last=Error('Index '+r.status);
           }catch(error){last=error}
@@ -36,14 +36,25 @@ function launchVisualSearch() {
         }
         throw last;
       };
+      const run=async()=>{
       const r=await get('/catalog-image-index.json');if(!r.ok)throw Error('Index');
       const manifest=await r.json();
       if(manifest.source!=='https://cnbuycha.com'||manifest.version!==3||!manifest.shards?.length||manifest.descriptorAlgorithm!=='compact-rgb-dhash')throw Error('Manifest');
-      const result=await compactSearch(manifest,q,get,(done,total)=>{
+      return compactSearch(manifest,q,get,(done,total)=>{
         if(signal.aborted)return;
         progress.max=total;progress.value=done;
         status.textContent=words[6]+' '+done.toLocaleString(lang)+' / '+total.toLocaleString(lang);
       },24);
+      };
+      let result;
+      try{result=await run()}catch{
+        if(signal.aborted)return;
+        progress.removeAttribute('value');
+        status.textContent=words[6];
+        await new Promise(resolve=>setTimeout(resolve,900));
+        if(signal.aborted)return;
+        result=await run();
+      }
       if(signal.aborted)return;
       status.textContent=(result.weak?words[9]+' ':'')+words[5]+' · '+result.imageCount.toLocaleString(lang);
       const recognized=result.items.map(({p})=>p);
