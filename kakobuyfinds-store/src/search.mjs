@@ -92,7 +92,7 @@ function imageClient(features,cfg){
   const token=++version,arr=[...hits.values()].sort((a,b)=>a.score-b.score).slice(0,8)
   if(!arr.length){out.textContent=cfg.empty;return}
   const q=new URLSearchParams({lang:cfg.l});arr.forEach(x=>q.append('p',x.path))
-  const info=await data('cards?'+q);const cards=arr.map(x=>info.find(c=>c.path===x.path)||{path:x.path,name:x.path.split('/')[1],image:x.src})
+  const info=await data('cards?'+q).catch(()=>[]);const cards=arr.map(x=>info.find(c=>c.path===x.path)||{path:x.path,name:x.path.split('/')[1],image:x.src})
   if(id!==epoch||token!==version)return
   out.replaceChildren()
   for(let c of cards){
@@ -115,7 +115,7 @@ function imageClient(features,cfg){
    const q=features(input)
    if(id!==epoch)return
    query=[compress(q.hash,q.color),compress(q.areaHash,q.areaColor)]
-   const m=await data('quick')
+   const m=await data('quick?v=3');if(!m.shards?.length)throw Error("manifest")
    if(id!==epoch)return
    let cursor=0,checked=0,failed=0
    const products=new Set()
@@ -161,7 +161,7 @@ function imageClient(features,cfg){
    progress.textContent=(failed||checked!==m.indexedImageCount||products.size!==m.indexedProductCount)?cfg.errors+' · '+failed+' / '+m.shards.length:''
    scan.hidden=false
    await show(id)
-  }catch{if(id===epoch)msg.textContent=cfg.failed}
+  }catch(e){if(id===epoch){msg.textContent=cfg.failed;progress.textContent=cfg.errors+' · '+(e.message==='manifest'?'index':e.name);scan.hidden=false}}
  }
  let lastUrl
  document.addEventListener('paste',e=>{const f=e.clipboardData?.files[0];if(f?.type.startsWith('image/')){if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(f);run(lastUrl,f.name)}})
