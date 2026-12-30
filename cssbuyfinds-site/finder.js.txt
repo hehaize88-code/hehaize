@@ -71,7 +71,7 @@ function({v,w,search,manual,buy,open}){
   clear();tools.hidden=true;pics.hidden=false;$('.finder-body').scrollTop=0
   $('#finder-status').textContent=v[6]
   try{
-   task??=import('/_visual/search.mjs?v=42').then(m=>m.launchVisualSearch(d,'finder-',v))
+   task??=import('/_visual/search.mjs?v=43').then(m=>m.launchVisualSearch(d,'finder-',v))
    const find=await task;$('#finder-retry').onclick=()=>picture(f)
    await find(f)
   }catch{task=null;$('#finder-status').textContent=v[8];$('#finder-retry').hidden=false;$('#finder-retry').onclick=()=>picture(f)}

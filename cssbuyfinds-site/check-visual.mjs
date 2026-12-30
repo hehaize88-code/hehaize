@@ -48,3 +48,8 @@ for(const [label,{path,hash,color}] of samples){
  console.log(label,path,r.items[0].p.path,r.imageCount)
 }
 console.log(manifest.updatedAt,manifest.indexedProductCount,'pending',manifest.pendingImageCount)
+const recent=Object.keys(await (await cached(manifest.titles.url)).json())[0]
+const from=await compactSearch(manifest,{path:recent},cached,()=>{},24)
+assert.equal(from.items[0].p.path,recent)
+assert.equal(from.items[0].score,0)
+console.log('Detail page search',recent,from.items[0].p.image)

@@ -100,7 +100,7 @@ export default {async fetch(request,env){const url=new URL(request.url);if(url.p
  const d=await detail(item),pics=await readProductAssets(d,false)
  const image=pics.gallery[0]
  if(!image||!listedPhoto(new URL(image)))throw Error()
- const r=await fetch(image,{redirect:'error',headers:{'Accept':'image/webp,image/jpeg,image/png,image/*','Referer':'https://cnbuycha.com/'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':0}}})
+ const r=await fetch(image,{redirect:'manual',headers:{'Accept':'image/webp,image/jpeg,image/png,image/*','Referer':'https://cnbuycha.com/'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':0}}})
  const mime=r.headers.get('content-type')||''
  if(!r.ok||mime.includes('text/'))return Response.json({status:r.status,mime})
  return new Response(r.body,{headers:{'content-type':mime.startsWith('image/')?mime:'image/webp','cache-control':'public,max-age=3600'}})

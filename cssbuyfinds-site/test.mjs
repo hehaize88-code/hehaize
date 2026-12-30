@@ -66,7 +66,7 @@ assert(homepage.indexOf('data-field-notes="home"')>homepage.indexOf('class="port
 assert(homepage.includes('CSSBuy Finds | Spreadsheet, QC Photos &amp; Image Search'))
 const l=JSON.parse(homepage.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
 assert.equal(l['@graph'][1].itemListElement.length,11)
-assert((await page('_visual/search.mjs?v=42')).includes('export function launchVisualSearch'))
+assert((await page('_visual/search.mjs?v=43')).includes('export function launchVisualSearch'))
 global.fetch=async u=>new Response('<h1>Hoodie</h1><div class="product-id">ID: 7947318262</div><div class="gallery-track"><img itemprop="image" src="https://qcfinder.eu/p/7550168642.webp"><img itemprop="image" src="https://qcfinder.eu/qc/7550168642_1.webp"><img itemprop="image" src="https://other.invalid/p/7550168642.webp"></div>')
 const hoodie=await mobile('product/hoodies-sweaters/7086.html')
 assert(hoodie.includes('https://qcfinder.eu/p/7550168642.webp'))
