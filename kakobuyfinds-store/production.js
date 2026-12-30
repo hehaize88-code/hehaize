@@ -10,8 +10,10 @@ function xml(paths,index=false){
  return new Response('<?xml version="1.0" encoding="UTF-8"?><'+wrap+' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+body+'</'+wrap+'>',{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=900'}})
 }
 const block=8
-async function sitemap(path){
- if(path==='/sitemap-pages.xml')return xml(['/',...Object.keys(locales).flatMap(l=>['','spreadsheet/','image-search/','categories/','articles/','faq/',...guides.map(g=>'articles/'+g.slug+'/'),...cats.slice(1).map(c=>'spreadsheet/?category='+c)].filter(s=>l!=='en'||s).map(s=>'/'+l+'/'+s))])
+async function sitemap(path,notes=[]){
+ const pages=()=>['/',...Object.keys(locales).flatMap(l=>['','spreadsheet/','image-search/','categories/','articles/','faq/',...guides.map(g=>'articles/'+g.slug+'/'),...cats.slice(1).map(c=>'spreadsheet/?category='+c)].filter(s=>l!=='en'||s).map(s=>'/'+l+'/'+s))]
+ if(path==='/sitemap-pages.xml')return xml(pages())
+ if(path==='/sitemap-all.xml')return xml([...pages(),...notes,...(await catalogPaths()).map(p=>'/en/product'+p)])
  const m=path.match(/^\/sitemap-products-([1-9]\d*)\.xml$/)
  if(!m&&path!=='/sitemap.xml')return new Response('Not found',{status:404})
  const paths=await catalogPaths(),size=block*60,parts=Math.ceil(paths.length/size)
@@ -20,13 +22,13 @@ async function sitemap(path){
  const start=(+m[1]-1)*size
  return xml(paths.slice(start,start+size).map(p=>'/en/product'+p))
 }
-export default {async fetch(req){
+export default {async fetch(req,env,ctx,notes=[]){
  const u=new URL(req.url),p=u.pathname
  if(u.hostname==='www.'+host||u.protocol==='http:')return Response.redirect(root+p+u.search,308)
  if(p==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html',{headers:{'content-type':'text/html'}})
- if(p==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /visual/\nDisallow: /api/\nSitemap: '+root+'/sitemap.xml\n')
+ if(p==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /visual/\nDisallow: /api/\nSitemap: '+root+'/sitemap.xml\nSitemap: '+root+'/sitemap-all.xml\n')
  if(p.startsWith('/assets/visual-index/'))return shard(p)
- if(p.startsWith('/sitemap'))try{return await sitemap(p)}catch{return new Response('Retry later',{status:503,headers:{'Retry-After':'120'}})}
+ if(p.startsWith('/sitemap'))try{return await sitemap(p,notes)}catch{return new Response('Retry later',{status:503,headers:{'Retry-After':'120'}})}
  if(p==='/en/'||p==='/en')return Response.redirect(root+'/'+u.search,308)
  const r=await app.fetch(req)
  if(!r.headers.get('content-type')?.includes('text/html')||!r.ok)return r

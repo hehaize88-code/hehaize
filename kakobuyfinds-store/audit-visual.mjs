@@ -23,3 +23,5 @@ assert.equal(new Set(urls).size,urls.length)
 const products=urls.filter(x=>x.startsWith('/en/product/')).map(x=>x.slice(11))
 assert.deepEqual(new Set(products),paths)
 console.log(maps.length,urls.length,products.length,m.indexedImageCount)
+
+assert.deepEqual(new Set(links(await get('/sitemap-all.xml'))),new Set(urls))

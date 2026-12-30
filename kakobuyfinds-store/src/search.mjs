@@ -119,6 +119,7 @@ function imageClient(features,cfg){
    if(id!==epoch)return
    let cursor=0,checked=0,failed=0
    const products=new Set()
+   const originalFile=(name||'').replace(/ \(\d+\)(?=\.[^.]+$)/,'').toLowerCase()
    async function readPart(meta){
     for(let attempt=0;attempt<3;attempt++)try{
      const r=await fetch(meta.url+(attempt?'?retry='+attempt:''))
@@ -146,6 +147,7 @@ function imageClient(features,cfg){
         for(let i=0;i<48;i++)sq+=(rgb.charCodeAt(i)-col[i])**2
         for(let i=0;i<16;i++)bits+=pop[parseInt(signature[i+Number(wide)],16)^hash[i]]
         let score=70*Math.sqrt(sq/48)/31+30*bits/64
+        if(originalFile.length>12&&score<20&&src.split('?')[0].toLowerCase().endsWith('/'+originalFile))score*=.2
         if(score<best){best=score;url=src}
         checked++
        }

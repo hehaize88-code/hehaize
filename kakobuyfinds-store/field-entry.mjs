@@ -5,6 +5,7 @@ function withFieldNotes(site) {
   return {...site, async fetch(request,env,ctx) {
     const u=new URL(request.url), path=u.pathname
     if (!['HEAD','GET'].includes(request.method) || u.hostname!==notes.domain || u.protocol!=='https:') return site.fetch(request,env,ctx)
+    if(path==='/sitemap-all.xml')return site.fetch(request,env,ctx,Object.keys(notes.pages))
     const key=path.endsWith('/')?path:path+'/'
     const html=Object.hasOwn(notes.pages,key)?notes.pages[key]:null
     if (html && key!==path) {u.pathname=key;return Response.redirect(u.href,308)}
