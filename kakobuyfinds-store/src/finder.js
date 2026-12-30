@@ -47,7 +47,7 @@ export function panel(l,t,z,base,camera){
 function client(c){
  const el=id=>document.getElementById('k'+id),d=el('f'),q=el('input'),results=el('results'),file=el('file'),drop=el('drop')
  let timer,abort,selected=-1,mode=''
- const items=()=>{const hits=[...results.querySelectorAll('a')];return hits.length?hits.sort((a,b)=>Number(!!b.querySelector('img'))-Number(!!a.querySelector('img'))):[...d.querySelectorAll('#kdefault a,#kdefault button,#kdrop,#kpaste')].filter(e=>e.offsetWidth)}
+ const items=()=>{const hits=[...results.querySelectorAll('a')];return hits.length?hits.sort((a,b)=>Number(b.pathname.includes('/product/'))-Number(a.pathname.includes('/product/'))):[...d.querySelectorAll('#kdefault a,#kdefault button,#kdrop,#kpaste')].filter(e=>e.offsetWidth)}
  const mark=()=>{selected=-1;d.querySelectorAll('.picked').forEach(a=>a.classList.remove('picked'))}
  const button=(s,href,external=false)=>{
  const a=document.createElement('a');a.textContent=s;a.href=href
