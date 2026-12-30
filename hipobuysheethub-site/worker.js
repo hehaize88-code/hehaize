@@ -41,7 +41,7 @@ function wire44([w,v,hint,go,empty,retry,copied]){
  function open(){if(!d.open){d.showModal();d.scrollTop=0}q.focus();q.select()}
  document.querySelectorAll('[data-find],form.search').forEach(el=>{
  el.addEventListener('click',ev=>{ev.preventDefault();open();if(ev.target.closest('a'))pick.click()})
- if(el.matches('form')){el.onsubmit=ev=>{ev.preventDefault();open()};el.querySelector('input').onfocus=()=>{if(!d.open)open()}}
+ if(el.matches('form')){el.onsubmit=ev=>{ev.preventDefault();open()};el.querySelector('input').onkeydown=ev=>{if(ev.key==='Enter'||ev.key==='ArrowDown'){ev.preventDefault();open()}else if(ev.key.length===1&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();open();q.value=ev.key;change()}}}
  })
  d.onclick=ev=>{if(ev.target===d||ev.target.closest('[data-close]'))d.close();else if(ev.target.closest('[data-pick]'))pick.click()}
  document.addEventListener('keydown',ev=>{
@@ -86,7 +86,7 @@ function wire44([w,v,hint,go,empty,retry,copied]){
  }
  q.oninput=change
  get('.fpaste').onclick=async()=>{q.focus();q.select();try{const s=await navigator.clipboard.readText();if(!s)throw Error();q.value=s.trim().slice(0,320);change()}catch{out.textContent='Ctrl / ⌘ + V · '+w[0]}}
- d.querySelectorAll('[data-tool]').forEach(el=>el.onclick=()=>{mode=el.dataset.tool;q.focus();q.select();if(item(q.value.trim()))form.requestSubmit();else change()})
+ d.querySelectorAll('[data-tool]').forEach(el=>el.onclick=()=>{mode=el.dataset.tool;menu.hidden=false;vis.hidden=true;q.focus();q.select();if(item(q.value.trim()))form.requestSubmit();else change()})
  form.onsubmit=async ev=>{
  ev.preventDefault()
  const s=q.value.trim(),id=item(s)
@@ -1869,6 +1869,7 @@ html:has(#finder[open]){overflow:hidden}
 #finder #visual-preview{width:88px;height:88px;object-fit:contain}
 #finder [hidden]{display:none!important}
 @media(max-width:650px){#finder{font-size:13px;max-height:94dvh}#finder .fkeys{display:none}#finder .fcats{grid-template-columns:repeat(2,1fr)}#finder .fshort>*{flex-direction:column;text-align:center;font-size:11px}#finder .fdrop{gap:6px;padding:9px}#finder strong{font-size:11px;padding:8px}#finder .fline input{font-size:16px}#finder .fline button{height:33px;width:33px}#finder .fline button:first-child{width:20px}#finder .fvisual .grid{grid-template-columns:repeat(2,1fr)}.bar .findopen{width:30px;height:30px}.bar .brand img{max-width:24vw}.quick .quickcats a{font-size:12px;padding:4px 8px}}
+#finder .fline button{padding:0;white-space:nowrap;flex:none}#finder .fline button:first-child{margin-left:2px}#finder .fline input::placeholder{color:#655e5e}#finder .fline:focus-within{box-shadow:0 0 0 3px #140f10,0 0 0 6px white}
 </style></head><body>
 <header><div class=bar><a class=brand href="${l==='en'?'/':b}"><img src=/logo.png alt=HipoBuy></a><nav>${Object.entries(nav).map(([v,n])=>`<a class="${v===r?'current':''}" href="${!v&&l==='en'?'/':b+v}">${e(n)}</a>`).join('')}</nav>
 <button type=button data-find class=findopen aria-haspopup=dialog aria-label="${e(t[9])}">${ico44('search')}</button><details class=lang><summary>◎ ${l.toUpperCase()} ﹀</summary><div>${Object.entries(locales).map(([k,v])=>`<a lang="${k}" class="${k===l?'current':''}" href="${k==='en'&&!r?'/':'/'+k+'/'}${e([r,...tail].join('/')+u.search)}">${v}</a>`).join('')}</div></details><select id=currency aria-label="ISO 4217">${currencies.map(c=>'<option>'+c+'</option>').join('')}</select><a class=action target=_blank rel=noopener href="https://hipobuy.com/register">${e(t[4])} ↗</a></div></header>
