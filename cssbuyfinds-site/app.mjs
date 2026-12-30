@@ -1,5 +1,6 @@
+import {finder} from './finder.mjs';
 import {siteRoute,seoMetadata} from './seo.mjs';
-import {catalog,detail} from './catalog.mjs';
+import {catalog,detail,listedPhoto} from './catalog.mjs';
 import {dict,langs} from './locales.mjs';
 import {translateNames,sourceCatalogQuery} from './translation.mjs';
 import {brandLogo,brandIcon,currencyPicker,fxPrice,fxRoute,fxScripts,fxCredit} from './brandfx.mjs';
@@ -44,11 +45,15 @@ async function renderSite(url,request,env) {
  const routeForLang=code=>url.pathname.replace(/^\/[a-z]{2}(?=\/|$)/,'/'+code)+(url.pathname==='/'?code+'/':'')+url.search;
  const languages=Object.entries(langs).map(([code,label])=>'<option value="'+escape(routeForLang(code))+'" '+(code===lang?'selected':'')+'>'+escape(label)+'</option>').join('');
  const edLabels=editorialNav(lang);
- const head='<header>'+brandLogo(lang)+'<nav class="mainnav"><a href="'+sheet+'">'+escape(t.browse)+'</a><a href="'+visual+'">'+escape(imageLabel)+'</a><a href="'+root+'faq/">'+edLabels[0]+'</a><a href="'+root+'articles/">'+edLabels[1]+'</a></nav><div class="controls"><a class="my" href="'+root+'saved/">♡</a><select aria-label="'+escape(t.language)+'" onchange="location.href=this.value">'+languages+'</select>'+currencyPicker(lang)+'<a class="join" href="https://www.cssbuy.com/register" target="_blank" rel="noopener">'+escape(t.register)+'</a></div></header>';
- const form=(hero=false)=>'<form class="querybox" action="'+sheet+'">'+sizeField+(cat?'<input type="hidden" name="cat" value="'+cat+'">':'')+'<input type="search" name="q" aria-label="'+escape(t.search)+'" placeholder="'+escape(t.search)+'" value="'+escape(q)+'"><a class="camera" href="'+visual+'" aria-label="'+escape(imageLabel)+'" title="'+escape(imageLabel)+'">'+camera+'</a>'+(hero?'':'<select name="sort" aria-label="'+escape(t.sort)+'" onchange="this.form.submit()">'+['latest','popular','price'].map(v=>'<option value="'+v+'" '+(v===sort?'selected':'')+'>'+escape(t[v==='price'?'low':v])+'</option>').join('')+'</select>')+'<button>'+escape(t.search)+'</button></form>';
+ const find=finder(lang,t,camera);
+ const head='<header>'+brandLogo(lang)+'<nav class="mainnav">'+find.trigger+'<a href="'+sheet+'">'+escape(t.browse)+'</a><a href="'+visual+'">'+escape(imageLabel)+'</a><a href="'+root+'faq/">'+edLabels[0]+'</a><a href="'+root+'articles/">'+edLabels[1]+'</a></nav><div class="controls"><a class="my" href="'+root+'saved/">♡</a><select aria-label="'+escape(t.language)+'" onchange="location.href=this.value">'+languages+'</select>'+currencyPicker(lang)+'<a class="join" href="https://www.cssbuy.com/register" target="_blank" rel="noopener">'+escape(t.register)+'</a></div></header>';
+ const form=(hero=false)=>'<form class="querybox" action="'+sheet+'">'+sizeField+(cat?'<input type="hidden" name="cat" value="'+cat+'">':'')+'<input type="search" name="q" aria-label="'+escape(t.search)+'" placeholder="'+escape(find.placeholder)+'" value="'+escape(q)+'"><a class="camera" href="'+visual+'" aria-label="'+escape(imageLabel)+'" title="'+escape(imageLabel)+'">'+camera+'</a>'+(hero?'':'<select name="sort" aria-label="'+escape(t.sort)+'" onchange="this.form.submit()">'+['latest','popular','price'].map(v=>'<option value="'+v+'" '+(v===sort?'selected':'')+'>'+escape(t[v==='price'?'low':v])+'</option>').join('')+'</select>')+'<button>'+escape(t.search)+'</button></form>';
  const browseTo=(changes={})=>escape(pageLink(sheet,displayParams,{item:'',match:'',...changes}));
  const chips='<nav class="chips" aria-label="'+escape(t.category)+'">'+['',...displayCategories].map(c=>'<a class="'+(c===cat?'on':'')+'" href="'+browseTo({cat:c,page:''})+'">'+escape(c?t[c]:t.all)+'</a>').join('')+'</nav>';
- let title=t.headline,body='',status=200;
+ const heading=lang==='en'?'CSSBuy Finds':t.headline
+ let title=isHome?heading+' | '+(lang==='en'?'Spreadsheet, QC Photos & Image Search':t.browse+' · '+imageLabel):t.headline+' | '+t.browse,body='',status=200,meta='';
+ const intro=lang==='en'?'Search by brand or photo, compare prices and check available QC photos before opening a listing.':t.intro;
+ if(isHome||isSheet)meta='<meta name="description" content="'+escape((isHome?heading:t.headline)+' · '+intro+' '+t.shoes+', '+t['t-shirts']+', '+t.jackets+'.')+'">';
  try {
   if(parts[1]==='saved'){title='♡ '+t.items;body='<h1>'+title+'</h1><div class="grid" id="saved"></div><p><a href="'+sheet+'">'+t.browse+'</a></p>'}
   else if(['faq','articles'].includes(parts[1])){({title,body}=await editorialPage(lang,parts[1],parts[2]));}
@@ -67,21 +72,25 @@ async function renderSite(url,request,env) {
    const items=isHome?data.items.slice(0,11):data.items.slice(offset%60,offset%60+size);
    const names=await words(items.map(p=>p.title),items.map(p=>p.path));
    const cards=items.map((p,i)=>'<a class="card" href="'+escape(root+'product'+p.path)+'"><div class="frame"><img src="'+escape(p.image)+'" alt="'+escape(names[i])+'" '+(i<4?'':'loading="lazy"')+'></div><div class="name">'+escape(names[i])+'</div><div class="price">'+fxPrice(p.price,lang)+'</div></a>');
+   if(isHome){
+    const list=items.map((p,i)=>({'@type':'ListItem',position:i+1,name:names[i],url:'https://cssbuyfinds.site'+root+'product'+p.path}))
+    meta+='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'CSSBuy Finds',url:'https://cssbuyfinds.site/',inLanguage:lang},{'@type':'ItemList',name:t.latest,itemListElement:list}]}).replaceAll('<','\\u003c')+'</script>'
+   }
    const total=data.total.toLocaleString(lang),range=items.length?(offset+1).toLocaleString(lang)+'–'+(offset+items.length).toLocaleString(lang):'0';
    const rangeText=range+' / '+total;
    const hidden=[['cat',cat],['q',q],['sort',sort]].filter(([,v])=>v).map(([k,v])=>'<input type="hidden" name="'+k+'" value="'+escape(v)+'">').join('');
    const paging='<form class="paging" action="'+sheet+'">'+sizeField+hidden+(page>1?'<a href="'+browseTo({page:page-1})+'">'+t.prev+'</a>':'')+'<label>'+t.page+' <input type="number" name="page" min="1" max="'+pages+'" value="'+page+'"> / '+pages+'</label> <button>'+t.go+'</button>'+(page<pages?'<a href="'+browseTo({page:page+1})+'">'+t.next+'</a>':'')+'</form>';
    if(isHome){
     const poster=items.slice(0,3).map((p,i)=>'<a href="'+escape(root+'product'+p.path)+'"><img src="'+escape(p.image)+'" alt="'+escape(names[i])+'"></a>').join('');
-    const resources=[[sheet,t.browse],[visual,imageLabel],[root+'articles/cssbuy-warehouse-qc-photos/',t.qc],[root+'articles/cssbuy-shipping-calculator/',edLabels[1]+' · ✈']];
+    const resources=[[sheet,lang==='en'?'CSSBuy Spreadsheet':t.browse],[visual,imageLabel],[root+'articles/cssbuy-warehouse-qc-photos/',t.qc],[root+'articles/cssbuy-shipping-calculator/',lang==='en'?'Shipping guide':edLabels[1]+' · ✈']];
     const tiles=resources.map(([href,label],i)=>'<a href="'+href+'"><b>'+['▦',camera,'✓','✈'][i]+'</b>'+escape(label)+' <span aria-hidden="true">↗</span></a>').join('');
-    body='<div class="portal-top"><div class="portal-inner"><a class="portal-notice" href="'+sheet+'"><b>'+escape(t.items)+'</b> '+total+' · '+escape(t.browse)+'</a><section class="portal-hero"><div><h1>'+escape(t.headline)+'</h1><p>'+escape(t.intro)+'</p>'+form(true)+'<div class="portal-links"><a href="#categories">'+escape(t.category)+'</a><a href="https://www.cssbuy.com/estimates" target="_blank" rel="noopener">CSSBuy ✈ ↗</a></div></div><div class="portal-poster">'+poster+'</div></section><nav class="portal-tiles">'+tiles+'</nav></div></div><div class="portal-lower"><section id="categories"><div class="bar"><h2>'+escape(t.latest)+'</h2><a href="'+sheet+'">'+escape(t.browse)+'</a></div>'+chips+'<div class="grid">'+cards.slice(3).join('')+'</div></section>'+await homeEditorial(lang)+'</div>';
+    body='<div class="portal-top"><div class="portal-inner"><a class="portal-notice" href="'+sheet+'"><b>'+escape(t.items)+'</b> '+total+' · '+escape(t.browse)+'</a><section class="portal-hero"><div><h1>'+escape(heading)+'</h1><p>'+escape(intro)+'</p>'+form(true)+'<div class="portal-links"><a href="#categories">'+escape(t.category)+'</a><a href="'+sheet+'?sort=popular">'+escape(t.popular)+'</a><a href="https://www.cssbuy.com/estimates" target="_blank" rel="noopener">CSSBuy ✈ ↗</a></div></div><div class="portal-poster">'+poster+'</div></section><nav class="portal-tiles">'+tiles+'</nav></div></div><div class="portal-lower"><section id="categories"><div class="bar"><h2>'+escape(t.latest)+'</h2><a href="'+sheet+'">'+escape(t.browse)+'</a></div>'+chips+'<div class="grid">'+cards.slice(3).join('')+'</div></section>'+await homeEditorial(lang)+'</div>';
    }
    else body='<section class="sheet"><div class="bar"><h1>'+escape(t.headline)+'</h1><strong>'+escape(t.items)+' · '+rangeText+'</strong></div>'+form()+chips+paging+(cards.length?'<div class="grid">'+cards.join('')+'</div>':'<p>'+escape(t.empty)+'</p>')+paging+'</section>';
   }
  }catch(error){status=error.status===404?404:503;title=status===404?t.empty:t.unavailable;body='<section class="notice"><h1>'+escape(title)+'</h1><a href="'+escape(url.pathname+url.search)+'">'+t.retry+'</a> · <a href="'+sheet+'">'+t.back+'</a></section>'}
  const seo=seoMetadata(url,lang,title,status,env);
- const html='<!doctype html><html lang="'+lang+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo.head+'<title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+editorialCss+revision+mobileCss+'</style></head><body class="'+(isHome?'portal':'')+'">'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+fxCredit+'</footer>'+fxScripts()+'<script>('+favorites.toString()+')();'+translateVisible.toString()+'</script>'+'</body></html>';
+ const html='<!doctype html><html lang="'+lang+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo.head+meta+'<title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+editorialCss+revision+mobileCss+find.styles+'</style></head><body class="'+(isHome?'portal':'')+'">'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+fxCredit+'</footer>'+find.panel+fxScripts()+'<script>('+favorites.toString()+')();'+translateVisible.toString()+'</script>'+'</body></html>';
  return new Response(html,{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':status===200?'public,max-age=30':'no-store','X-Robots-Tag':seo.robots,'Vary':'User-Agent'}});
 }
 export default {async fetch(request,env){const url=new URL(request.url);if(url.pathname==='/photo-for-search'){
@@ -90,8 +99,8 @@ export default {async fetch(request,env){const url=new URL(request.url);if(url.p
  try{
  const d=await detail(item),pics=await readProductAssets(d,false)
  const image=pics.gallery[0]
- if(!image||new URL(image).origin!=='https://cnbuycha.com')throw Error()
- const r=await fetch(image,{headers:{'Accept':'image/webp,image/jpeg,image/png,image/*','Referer':'https://cnbuycha.com/'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':0}}})
+ if(!image||!listedPhoto(new URL(image)))throw Error()
+ const r=await fetch(image,{redirect:'error',headers:{'Accept':'image/webp,image/jpeg,image/png,image/*','Referer':'https://cnbuycha.com/'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':0}}})
  const mime=r.headers.get('content-type')||''
  if(!r.ok||mime.includes('text/'))return Response.json({status:r.status,mime})
  return new Response(r.body,{headers:{'content-type':mime.startsWith('image/')?mime:'image/webp','cache-control':'public,max-age=3600'}})

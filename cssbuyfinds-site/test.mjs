@@ -54,3 +54,22 @@ for(const p of ['','saved/','faq/','image-search/','product/shoes/3475.html','sp
  const html=await mobile(p)
  for(const [,s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(s)
 }
+for(const lang of Object.keys(langs)){
+ const html=await page(lang+'/saved/')
+ const finder=html.split('<dialog id="finder"')[1]?.split('</dialog>')[0]
+ assert(finder&&!finder.includes('undefined'),lang)
+ assert.equal((finder.match(/class="finder-cats"[^>]*>(.*?)<\/div>/)?.[1].match(/<a href=/g)||[]).length,8)
+ for(const [,s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(s)
+}
+const homepage=await mobile('')
+assert(homepage.indexOf('data-field-notes="home"')>homepage.indexOf('class="portal-hero"'))
+assert(homepage.includes('CSSBuy Finds | Spreadsheet, QC Photos &amp; Image Search'))
+const l=JSON.parse(homepage.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1])
+assert.equal(l['@graph'][1].itemListElement.length,11)
+assert((await page('_visual/search.mjs?v=41')).includes('export function launchVisualSearch'))
+global.fetch=async u=>new Response('<h1>Hoodie</h1><div class="product-id">ID: 7947318262</div><div class="gallery-track"><img itemprop="image" src="https://qcfinder.eu/p/7550168642.webp"><img itemprop="image" src="https://qcfinder.eu/qc/7550168642_1.webp"><img itemprop="image" src="https://other.invalid/p/7550168642.webp"></div>')
+const hoodie=await mobile('product/hoodies-sweaters/7086.html')
+assert(hoodie.includes('https://qcfinder.eu/p/7550168642.webp'))
+assert(hoodie.includes('QC photos <small>1</small>'))
+assert(!hoodie.includes('other.invalid'))
+console.log('Finder, catalog images, QC and editorial tests passed')

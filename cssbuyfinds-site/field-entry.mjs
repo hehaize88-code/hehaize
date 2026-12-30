@@ -38,7 +38,8 @@ function withFieldNotes(site) {
       const banner='<div data-field-notes="home" style="'+area+';padding:10px 16px;display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap"><a style="font-size:15px;font-weight:700;text-decoration:underline;color:inherit" href="'+target+'#latest-articles">'+label+' →</a><a lang="en" style="font-size:14px;line-height:1.5;color:inherit;overflow-wrap:anywhere" href="'+first+'">'+title+'</a></div>'
       const block=index?notes.links.replace(/^<section[^>]*>/,'<section id="latest-articles" data-field-notes="en" lang="en" style="'+area+';padding:18px 16px">').replace(' field notes</h2>',' · 10 new English articles</h2>'):banner
       const main=/<main\b[^>]*>/i, header=/<\/header\s*>/i
-      if(main.test(text)&&(!header.test(text)||text.search(main)>text.search(header)))text=text.replace(main,m=>block+m)
+      if(home&&text.includes('<section class="ed ed-home"'))text=text.replace('<section class="ed ed-home"',m=>block+m)
+      else if(main.test(text)&&(!header.test(text)||text.search(main)>text.search(header)))text=text.replace(main,m=>block+m)
       else if(header.test(text))text=text.replace(header,m=>m+block)
       else text=text.replace(/<body\b[^>]*>/i,m=>m+block)
       // Restore the server-rendered block if the app replaces it during hydration.

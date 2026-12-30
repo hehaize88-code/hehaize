@@ -23,9 +23,12 @@ function link(value) {
   } catch { return null; }
 }
 
+export function listedPhoto(url){
+  return url && (url.origin===origin || (url.origin==='https://qcfinder.eu' && /^\/(?:p|qc)\/\d+(?:_\d+)?\.webp$/.test(url.pathname)))
+}
 function media(tag) {
-  const url = link(attribute(tag, 'src'));
-  return url?.origin === origin ? url.href : '';
+  const url = link(attribute(tag,'data-original')||attribute(tag,'data-src')||attribute(tag,'src'));
+  return listedPhoto(url) ? url.href : '';
 }
 
 async function read(path) {

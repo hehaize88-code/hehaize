@@ -1,13 +1,13 @@
-function launchVisualSearch() {
-  const el=id=>document.getElementById('visual-'+id);
-  const words=JSON.parse(el('labels').textContent);
+export function launchVisualSearch(root=document,prefix="visual-",labels=null) {
+  const el=id=>root.querySelector("#"+prefix+id);
+  const words=labels||JSON.parse(el('labels').textContent);
   const lang=document.documentElement.lang;
   let active,selected;
   const status=el('status'),progress=el('progress'),results=el('results'),preview=el('preview'),retry=el('retry');
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')||u.hostname==='qcfinder.eu'&&/^\/(p|qc)\/\d+(_\d+)?\.webp$/.test(u.pathname)))return u.href;
     }catch{}
     return '';
   }
@@ -63,6 +63,7 @@ function launchVisualSearch() {
     }catch(error){if(!signal.aborted){status.textContent=words[decoded?8:10];retry.hidden=!decoded;}}
     finally{URL.revokeObjectURL(objectUrl);if(!signal.aborted)progress.hidden=true}
   }
+  if(labels)return search;
   const input=el('file');
   function searchSelection(){
     const file=input.files[0];
@@ -87,6 +88,6 @@ function launchVisualSearch() {
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
   drop.ondragleave=()=>drop.classList.remove('over');
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');search(e.dataTransfer.files[0])};
-  document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
+  document.addEventListener('paste',e=>{if(document.querySelector("#finder[open]"))return;const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
 }
-launchVisualSearch();
+if(document.getElementById("visual-file"))launchVisualSearch();

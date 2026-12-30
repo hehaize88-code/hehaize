@@ -1,3 +1,4 @@
+import {listedPhoto} from './catalog.mjs';
 import {dict} from './locales.mjs';
 
 const pdText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -18,6 +19,7 @@ function pdOriginal(value,id){
 }
 function pdHostImage(value,source){
   const u=pdURL(value,source?'https://cnbuycha.com/':'https://weidian.com/');
+  if(source&&listedPhoto(u))return u.href;
   return u&&(source?/^(?:www\.)?cnbuycha\.com$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
 }
 function pdSkuURL(original,id,sku,label){
@@ -36,7 +38,7 @@ function pdSourceAssets(d){
     if(/\b(?:qc(?:[-_ ]?(?:photos?|images?|gallery))?|quality[-_ ]?control)\b|质检图/i.test(marker))kind='qc';
     else if(/\b(?:styles?|variants?|sku[-_](?:list|items?|gallery)|style[-_](?:items?|gallery))\b/i.test(marker)||a['data-sku-id']||a['data-style-url'])kind='style';
     else if(/\b(?:product-description|product-content|detail-images|product-details-content)\b/i.test(marker))kind='detail';
-    else if(/\bproduct-gallery\b/i.test(marker))kind='gallery';
+    else if(/\b(?:product-gallery|gallery-track|gallery-slide)\b/i.test(marker))kind='gallery';
     const url=pdOriginal(a['data-style-url']||a['data-weidian-url']||a.href,d.id)||p.url;
     const sku=a['data-sku-id']||p.sku||'',label=a['data-style-name']||a['data-option-name']||p.label||a.alt||'';
     if(type==='img'){
@@ -48,6 +50,7 @@ function pdSourceAssets(d){
     }
     if(!/^(?:img|br|input|meta|link|hr|source|wbr|area|base|embed|param|track)$/i.test(type)&&!tag.endsWith('/>'))stack.push({type,kind,url,sku,label});
   }
+  for(const image of [...gallery,...details])if(image.startsWith('https://qcfinder.eu/qc/'))qc.add(image)
   for(const image of qc){details.delete(image);gallery.delete(image)}
   if(!gallery.size)for(const image of details)gallery.add(image);
   return {gallery:[...gallery],details:[...details],qc:[...qc],styles};
