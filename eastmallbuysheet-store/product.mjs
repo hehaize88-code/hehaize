@@ -16,11 +16,11 @@ function pdOriginal(value,id){
   const u=pdURL(value);
   return u&&/^(?:www\.)?weidian\.com$/.test(u.hostname)&&u.pathname==='/item.html'&&u.searchParams.get('itemID')===String(id)?u:null;
 }
-import missingPhotos from './unavailable.json' with {type:'json'}
+import missingPhotos from './dist/unavailable.json' with {type:'json'}
 const unavailable=new Set(missingPhotos)
 function pdHostImage(value,source){
   const u=pdURL(value,source?'https://cnbuycha.com/':'https://weidian.com/');
-  if(u?.hostname==='qc-checker.com'&&unavailable.has(u.pathname.split('/').pop()))return ''
+  if(u&&unavailable.has(u.href))return ''
   return u&&(source?/^(?:(?:www\.)?cnbuycha\.com|qcfinder\.eu|r2\.qcitems\.com|si\.geilicdn\.com|qc-checker\.com)$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
 }
 function pdSkuURL(original,id,sku,label){
