@@ -164,6 +164,12 @@ function imageClient(features,cfg){
  document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer?.files[0];if(f?.type.startsWith('image/')){if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(f);run(lastUrl,f.name)}})
  file.onchange=()=>{let f=file.files[0];if(!f)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(f);run(lastUrl,f.name)}
  document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>run(proxy(b.dataset.sample),''))
+ if(location.hash==='#photo')try{
+ const raw=sessionStorage.getItem('kf.photo')
+ sessionStorage.removeItem('kf.photo')
+ if(raw){const [src,name]=JSON.parse(raw);queueMicrotask(()=>run(src,name))}
+ history.replaceState(null,'',location.pathname+location.search)
+ }catch{msg.textContent=cfg.failed}
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
  async function compare(path,src,id){
   if(epoch!==id)return

@@ -1,7 +1,7 @@
 import {cats,esc,source,parseCards,ORIGIN} from '../dictionary.js'
 import {translate} from './language.js'
 const en=[
-'Find products in the 2026 Kakobuy spreadsheet, compare styles and check available QC photos.',
+'Search Kakobuy finds by name or photo, compare prices and check available QC photos.',
 'Quick Guide: How to Buy on Kakobuy',
 'Follow these nine steps from your first search to delivery.',
 'Browse the spreadsheet by category or search for an item by name.',
@@ -15,7 +15,7 @@ const en=[
 'Follow the tracking number in your account until the parcel arrives.',
 'Ready to start? Pick a category below.',
 'Explore our products',
-'Kakobuy Guide 2026',
+'Kakobuy Guide',
 'What does Kakobuy do?',
 'Kakobuy is a shopping agent. You choose a product from a seller, then use Kakobuy to arrange the purchase and overseas delivery. This spreadsheet helps you compare listings. You confirm the order and pay on Kakobuy.',
 'How to compare similar listings',
@@ -26,11 +26,11 @@ const en=[
 'The price beside an item covers only the listing. Compare shipping quotes using the same destination, weight and package dimensions. A bulky shoe box can change the quote even when the shoes weigh very little. Check the packed measurements and final charges before choosing a route.'
 ]
 const zh=[
-'浏览 2026 年 Kakobuy 商品表，比较款式、价格和可用的质检实拍。',
+'按商品名或图片找同款，对比价格，查看可用的质检实拍。',
 '快速指南：如何在 Kakobuy 下单',
 '从第一次搜商品到签收包裹，跟着这九步操作。',
 '打开电子表格，按分类浏览或输入商品名称。','有截图？用以图搜商品查找相似款。','进入商品详情，对比商品图、款式和价格。','核对尺码表，保存所选款式的卖家链接。','下单前，先估算寄往目的地的运费。','前往 Kakobuy，确认款式、尺码和数量，支付商品费用。','商品到仓后，查看自己订单的质检实拍。','选择运输线路并支付国际运费。','在账户中查看物流单号，跟踪包裹直至签收。',
-'准备好了吗？从下方选择一个分类。','探索全部商品','Kakobuy 选购指南 2026',
+'准备好了吗？从下方选择一个分类。','探索全部商品','Kakobuy 选购指南',
 'Kakobuy 能帮你做什么？','Kakobuy 提供代购服务。你可以在这里比较不同卖家的商品，再前往 Kakobuy 确认订单、支付费用并安排国际配送。',
 '相同封面，怎样区分商品？','先核对商品编号，再对比尺码和款式图。比如挑选夹克时，可以放大查看袖口、口袋和内衬。保存卖家链接时也保留一张选款截图，结账时就能再次核对。',
 '质检实拍重点看哪里？','先核对标签和尺码，再对照选款截图检查正面、背面和侧面。同一链接下其他颜色的实拍只能作为参考。若关键细节拍得不清楚，可在提交国际配送前申请补拍。',
@@ -44,7 +44,7 @@ export async function landing(l,list,t,url,search,base,n){
  try{return parseCards(await source('/'+c+'/?page=1')).find(match)}catch{return null}
  }))])
  const w=copy.map(esc),names=t[13].split('|'),routes=['spreadsheet/','image-search/','categories/','articles/sizing/','articles/shipping/','articles/buying/','articles/qc/','articles/shipping/','articles/tracking/']
- return '<style>'+styles+'</style><section class=kintro><h1><span>Kakobuy</span> '+esc(t[1])+'</h1><p>'+w[0]+'</p><h2>✨ '+w[1]+'</h2><strong>'+w[2]+'</strong><ol>'+w.slice(3,12).map((s,i)=>'<li>'+('<a href="'+base+routes[i]+'">'+s+'</a>')+'</li>').join('')+'</ol><a href="#explore">🎯 '+w[12]+'</a></section><section id=explore><h2>'+w[13]+'</h2><div class=tiles>'+[1,3,2,4,5,11,6,7,8,9,10,0].map(i=>'<a href="'+url(cats[i])+'"><b>'+esc(names[i])+'</b>'+(images[i]?'<img alt="" referrerpolicy=no-referrer src="'+esc(images[i].image)+'">':'<span>↗</span>')+'</a>').join('')+'</div></section><section class=kguide><h2>'+w[14]+'</h2>'+search+[15,17,19,21].map(i=>'<h3>'+w[i]+'</h3><p>'+w[i+1]+'</p>').join('')+'<a class=more href="'+base+'articles/buying/">'+n[1]+' →</a></section>'
+ return '<style>'+styles+'</style><section class=kintro><h1><span>Kakobuy</span> '+esc(t[1])+'</h1><p>'+w[0]+'</p>'+search+'<h2>✨ '+w[1]+'</h2><strong>'+w[2]+'</strong><ol>'+w.slice(3,12).map((s,i)=>'<li>'+('<a href="'+base+routes[i]+'">'+s+'</a>')+'</li>').join('')+'</ol><a href="#explore">🎯 '+w[12]+'</a></section><section id=explore><h2>'+w[13]+'</h2><div class=tiles>'+[1,3,2,4,5,11,6,7,8,9,10,0].map(i=>'<a href="'+url(cats[i])+'"><b>'+esc(names[i])+'</b>'+(images[i]?'<img alt="" referrerpolicy=no-referrer src="'+esc(images[i].image)+'">':'<span>↗</span>')+'</a>').join('')+'</div></section><section class=kguide><h2>'+w[14]+'</h2>'+[15,17,19,21].map(i=>'<h3>'+w[i]+'</h3><p>'+w[i+1]+'</p>').join('')+'<a class=more href="'+base+'articles/buying/">'+n[1]+' →</a></section>'
 }
 const styles=`
 main{width:100%;padding-top:0;color:#201b1d}.bar,.kend{width:min(94%,1190px);margin:auto}nav .on{border-bottom:2px solid #da1732}
