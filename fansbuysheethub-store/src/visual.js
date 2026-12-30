@@ -10,7 +10,7 @@ function imageSearchLabel(lang) {
 
 function imageSearchPage(lang) {
   const words=visualLabels[lang] || visualLabels.en;
-  return '<section class="vis"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=3"></script></section>';
+  return '<section class="vis"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=4"></script></section>';
 }
 
 
@@ -22,15 +22,9 @@ async function visualResponse(request) {
     const lang=u.searchParams.get('lang')||'en';
     const paths=u.searchParams.getAll('path').slice(0,24);
     if(!paths.length || !Object.hasOwn(visualLabels,lang) || paths.some(p=>!/^\/[a-z0-9-]+\/\d+\.html$/.test(p)))return new Response('',{status:400});
-    if(!visualNamesCache || Date.now()-visualNamesCache.time>300000){
-      const load=async path=>{const response=await visualResponse(new Request(new URL(visualPrefix+path,u)));if(!response.ok)throw Error('Catalogue unavailable');return response.json()};
-      try{
-        const manifest=await load('/catalog-image-index.json');
-        if(!/^\/assets\/visual-index\/[a-f0-9]{16}\/titles\.json$/.test(manifest.titles.url))throw Error('Invalid catalogue');
-        const titles=await load(manifest.titles.url);visualNamesCache={time:Date.now(),titles};
-      }catch{if(!visualNamesCache)return new Response('',{status:503})}
-    }
-    const titles=paths.map(p=>Object.hasOwn(visualNamesCache.titles,p)?visualNamesCache.titles[p]:'');
+    let names;
+    try{names=await catalogNames()}catch{return new Response('',{status:503})}
+    const titles=paths.map(p=>Object.hasOwn(names,p)?names[p]:'');
     return Response.json((await prepareProductNames(titles,lang),titles.map((n,i)=>title(n,lang,paths[i]))),{headers:{'Cache-Control':'public,max-age=3600'}});
   }
   const manifest=pathname==='/catalog-image-index.json';
@@ -44,4 +38,49 @@ async function visualResponse(request) {
     }catch{}
   }
   return new Response('',{status:503,headers:{'Retry-After':'2'}});
+}
+// A single validated release drives the photo matches, names and product sitemap.
+// Recheck failures on each new manifest without writing a separate product store.
+let lastManifest, manifestRequest, namesRequest;
+async function catalogAsset(path,sha){
+ const response=await visualResponse(new Request(publicOrigin+visualPrefix+path))
+ if(!response.ok)throw Error('No catalog asset')
+ const bytes=await response.arrayBuffer()
+ if(sha){
+  const hash=await crypto.subtle.digest('SHA-256',bytes)
+  if(Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('')!==sha)throw Error('Invalid title asset')
+ }
+ return JSON.parse(new TextDecoder().decode(bytes))
+}
+async function currentManifest(){
+ if(lastManifest?.expires>Date.now())return lastManifest.value
+ if(!manifestRequest)manifestRequest=(async()=>{
+  const m=await catalogAsset('/catalog-image-index.json')
+  if(m.source!==origin||m.version!==3||m.descriptorAlgorithm!=='compact-rgb-dhash'||
+   !/^\/assets\/visual-index\/[a-f0-9]{16}\/titles\.json$/.test(m.titles.url)||
+   !/^[a-f0-9]{64}$/.test(m.titles.sha256)||m.catalogCount!==m.indexedProductCount||
+   m.catalogCount<paths.length*.9||m.shards.reduce((n,s)=>n+s.count,0)!==m.indexedImageCount)
+    throw Error('Invalid catalog manifest')
+  lastManifest={value:m,expires:Date.now()+120000}
+  return m
+ })().finally(()=>{manifestRequest=null})
+ return manifestRequest
+}
+async function catalogNames(){
+ try{
+  const m=await currentManifest()
+  if(visualNamesCache?.sha===m.titles.sha256)return visualNamesCache.titles
+  if(!namesRequest)namesRequest=(async()=>{
+   const titles=await catalogAsset(m.titles.url,m.titles.sha256)
+   const keys=Object.keys(titles)
+   if(keys.length!==m.catalogCount||keys.some(k=>!productPath.test(k)||typeof titles[k]!=='string'))throw Error('Incomplete titles')
+   visualNamesCache={titles,sha:m.titles.sha256}
+   return titles
+  })().finally(()=>{namesRequest=null})
+  return await namesRequest
+ }catch(err){if(visualNamesCache)return visualNamesCache.titles;throw err}
+}
+async function unavailablePhotos(path){
+ try{return new Set((await currentManifest()).missingByPath?.[path]||[])}
+ catch{return new Set(lastManifest?.value?.missingByPath?.[path]||[])}
 }

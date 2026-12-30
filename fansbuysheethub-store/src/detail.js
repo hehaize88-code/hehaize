@@ -628,7 +628,7 @@ function pdBind(){
    }
    img.hidden=true
    const b=img.closest('button')
-   b.classList.replace('pd-style-tile','pd-option')
+   b.dataset.picture='';b.classList.replace('pd-style-tile','pd-option')
    b.append(document.createTextNode(img.alt))
  }
  async function lane(){while(queue.length)await loadThumb(queue.shift())}
@@ -748,6 +748,14 @@ async function upgradedProduct(h,p,l){
  const t=productLabels[l],msg=messages[l],assets=pdMedia(h,p),agents=pdAgents(h,p.id);
  const original=pdOriginal(p.original,p.id);
  const seller=original?await pdFetchSeller(original,p.id):{groups:[],skus:[]};
+ const unavailable=p.unavailable||new Set();
+ const ok=url=>url&&!unavailable.has(url);
+ assets.gallery=assets.gallery.filter(ok);
+ assets.qc=assets.qc.filter(ok);
+ assets.details=assets.details.filter(ok);
+ assets.styles=assets.styles.filter(v=>ok(v.image));
+ for(const group of seller.groups)for(const v of group.values)if(!ok(v.image))v.image='';
+ for(const sku of seller.skus)if(!ok(sku.image))sku.image='';
  const terms=[...assets.styles.map(x=>x.name),...seller.groups.flatMap(group=>[group.name,...group.values.map(v=>v.name)])];
  if(typeof prepareProductNames==='function'&&terms.length)await prepareProductNames(terms,l);
  const local=raw=>typeof localProductOption==='function'?localProductOption(raw,l):raw;
@@ -755,7 +763,7 @@ async function upgradedProduct(h,p,l){
  const productName=title(p.name,l,p.path);
  const allPhotos=new Set([...assets.gallery,...assets.details,...assets.qc,...assets.styles.map(v=>v.image),...seller.skus.map(s=>s.image),...groups.flatMap(g=>g.values.map(v=>v.image))]);
  const matched=p.match&&allPhotos.has(p.match)?p.match:'';
- const first=matched||assets.gallery[0]||assets.details[0];
+ const first=matched||assets.gallery[0]||assets.details[0]||assets.qc[0];
  const img=(src,label,lazy=true)=>'<img src="'+e(src)+'" alt="'+e(label)+'"'+(lazy?' loading="lazy"':'')+' decoding="async">';
  const photoGrid=(label,urls,empty)=>'<section class="pd-media"><h2>'+e(label)+' <small>'+urls.length+'</small></h2>'+(urls.length?'<div class="pd-photos">'+urls.map((src,i)=>'<a href="'+e(src)+'" target="_blank" rel="noopener noreferrer">'+img(src,label+' '+(i+1))+'</a>').join('')+'</div>':'<p>'+e(empty)+'</p>')+'</section>';
  const options=groups.map(group=>{
