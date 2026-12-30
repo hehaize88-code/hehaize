@@ -534,6 +534,7 @@ function pdMedia(html,p){
   if(kind==='img'&&type){
    const raw=a['data-src']||a['data-original']||a.src;
    const src=raw&&media(raw);
+   if(p.unavailable?.has(src))continue;
    if(src && type==='style'){
     const name=optionLabel || a.alt || '';
     const link=optionLink || (/^\d+$/.test(skuId) && p.original ? p.original+'#sku_'+p.id+'_'+encodeURIComponent(name).replace(/_/g,'%5F')+'_'+skuId : '');

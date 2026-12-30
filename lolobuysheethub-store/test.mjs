@@ -46,3 +46,15 @@ try {
  const synced=await (await get('/sitemap.xml')).text()
  assert(synced.includes('/en/product/shoes/999999999.html'))
 }finally{globalThis.fetch=originalFetch}
+// CDN links supplied by the catalogue must survive both list rendering and visual search.
+const cdns=['qcfinder.eu','qc-checker.com','r2.qcitems.com','si.geilicdn.com','cnbuycha.com']
+try{
+ globalThis.fetch=async()=>new Response(cdns.map((host,i)=>'<article class="product-card"><a href="/shoes/'+(i+1)+'.html"><img src="https://'+host+'/p/1.webp"><h3>Shoes</h3><span class="product-price">12</span></a></article>').join(''))
+ const home=await (await get('/en/')).text()
+ const code=await (await get('/_visual/search.mjs')).text()
+ for(const host of cdns){
+   assert(home.includes('src="https://'+host+'/p/1.webp"'),host)
+   assert(code.includes(host.replace(/^si\./,'')),host)
+ }
+ assert(!home.includes('src=""'))
+}finally{globalThis.fetch=originalFetch}

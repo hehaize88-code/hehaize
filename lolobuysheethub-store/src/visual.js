@@ -51,3 +51,17 @@ async function refreshTitles(u){
     }
     return visualNamesCache.titles;
 }
+
+let missingCache;
+async function unavailablePhotos(path){
+ if(!missingCache || Date.now()-missingCache.time>300000){
+  try{
+    const response=await visualResponse(new Request(publicOrigin+visualPrefix+'/catalog-image-index.json'));
+    if(!response.ok)throw Error('No manifest');
+    const m=await response.json();
+    if(m.source===origin&&m.version===3&&m.missingByPath)
+      missingCache={time:Date.now(),paths:m.missingByPath};
+  }catch{}
+ }
+ return new Set(missingCache?.paths[path]||[]);
+}

@@ -7,7 +7,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (['cnbuycha.com','www.cnbuycha.com','qcfinder.eu','r2.qcitems.com','qc-checker.com'].includes(u.hostname)||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';
   }
