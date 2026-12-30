@@ -1,3 +1,5 @@
+import {finderPage} from './finder.mjs'
+import {visualLabels} from './visual.mjs'
 import {localPhoto,servePhoto,cover,recoverPhotos} from './photos.mjs'
 import {siteRoute,seoMetadata} from './seo.mjs';
 import {catalog,detail} from './catalog.mjs';
@@ -83,7 +85,8 @@ async function renderSite(url,request,env) {
   }
  }catch(error){status=error.status===404?404:503;title=status===404?t.empty:t.unavailable;body='<section class="notice"><h1>'+escape(title)+'</h1><a href="'+escape(url.pathname+url.search)+'">'+t.retry+'</a> · <a href="'+sheet+'">'+t.back+'</a></section>'}
  const seo=seoMetadata(url,lang,title,status,env);
- const html='<!doctype html><html lang="'+lang+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo.head+'<script>('+recoverPhotos.toString()+')()</script><title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+editorialCss+revision+mobileCss+'</style></head><body class="'+(isHome?'portal':'')+'">'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+(lang==='zh'?'独立商品目录，非 iTaoBuy 官方网站。':lang==='en'?'Independent directory, unaffiliated with iTaoBuy.':'')+' '+fxCredit+' · <time></time></footer>'+fxScripts()+'<script>('+favorites.toString()+')();'+translateVisible.toString()+'</script>'+'</body></html>';
+ let html='<!doctype html><html lang="'+lang+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo.head+'<script>('+recoverPhotos.toString()+')()</script><title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+editorialCss+revision+mobileCss+'</style></head><body class="'+(isHome?'portal':'')+'">'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+(lang==='zh'?'独立商品目录，非 iTaoBuy 官方网站。':lang==='en'?'Independent directory, unaffiliated with iTaoBuy.':'')+' '+fxCredit+' · <time></time></footer>'+fxScripts()+'<script>('+favorites.toString()+')();'+translateVisible.toString()+'</script>'+'</body></html>';
+ if(status===200)html=finderPage(html,lang,t,visualLabels[lang],isHome,isVisual,isSheet);
  return new Response(html,{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':status===200?'public,max-age=30':'no-store','X-Robots-Tag':seo.robots,'Vary':'User-Agent'}});
 }
 export default {async fetch(request,env){const url=new URL(request.url);if(url.origin!=='https://itaobuyfinds.site')return siteRoute(url,env);if(url.pathname.startsWith('/_photo/'))return servePhoto(url);if(url.pathname==='/_cover')return cover(url);if(url.pathname==='/photo-for-search'){
