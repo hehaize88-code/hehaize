@@ -1,3 +1,4 @@
+import {allowedPhoto} from './catalog.js'
 import {translate} from "./language.js";
 import {recentlyMissingPhoto} from './missing-photos.mjs';
 import { labels, category, translateTitles } from './locale.mjs';
@@ -79,7 +80,7 @@ export function extraProductImages(html,source) {
     if(kind==='img'&&group) {
       try{
         const u=new URL(attr['data-src']||attr.src,'https://cnbuycha.com');
-        if(u.protocol==='https:' && (u.hostname==='si.geilicdn.com'||u.origin==='https://cnbuycha.com')&&!results[group].includes(u.href))results[group].push(u.href);
+        if(allowedPhoto(u.href)&&!results[group].includes(u.href))results[group].push(u.href);
       }catch{}
     }
     if(!/^(?:img|br|input|meta|link|hr|source|wbr|area|base|embed|param|track)$/.test(kind)&&!tag.endsWith('/>'))stack.push({kind,group});

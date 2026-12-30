@@ -1,3 +1,5 @@
+import {allowedPhoto} from './catalog.js'
+import covers from './covers.json' with {type:'json'}
 import {cats,esc,source,parseCards,ORIGIN} from '../dictionary.js'
 import {translate} from './language.js'
 const en=[
@@ -37,14 +39,18 @@ const zh=[
 '怎样估算到手费用？','商品旁的标价只代表商品价格。比较运费时，要使用相同的目的地、重量和包装尺寸。即使鞋子很轻，体积较大的鞋盒也可能影响报价。选择线路前，请核对包装后的尺寸和最终费用。']
 export async function landing(l,list,t,url,search,base,n){
  const [copy,images]=await Promise.all([l==='zh'?zh:translate(l,en),Promise.all(cats.map(async c=>{
- const match=x=>x.image?.startsWith(ORIGIN+'/')&&(c===cats[0]||x.path.startsWith('/'+c+'/'))
+ const match=x=>allowedPhoto(x.image)&&(c===cats[0]||x.path.startsWith('/'+c+'/'))
  const local=list.filter(match)
  if(c===cats[0])return local.find(x=>!cats.slice(1).some(s=>list.find(y=>y.path.startsWith('/'+s+'/'))===x))||local[0]
  if(local.length)return local[0]
  try{return parseCards(await source('/'+c+'/?page=1')).find(match)}catch{return null}
  }))])
+ const tile=i=>{
+ const opts=[...new Set([images[i]?.image,...covers[cats[i]]].filter(allowedPhoto))]
+ return '<img alt="" referrerpolicy="no-referrer" data-next="'+esc(opts.slice(1).join('|'))+'" onerror="const a=this.dataset.next.split(&quot;|&quot;);if(a[0]){this.src=a.shift();this.dataset.next=a.join(&quot;|&quot;)}else{this.onerror=null;this.src=&quot;/visual/photo?src=&quot;+encodeURIComponent(this.src)}" src="'+esc(opts[0])+'">'
+ }
  const w=copy.map(esc),names=t[13].split('|'),routes=['spreadsheet/','image-search/','categories/','articles/sizing/','articles/shipping/','articles/buying/','articles/qc/','articles/shipping/','articles/tracking/']
- return '<style>'+styles+'</style><section class=kintro><h1><span>Kakobuy</span> '+esc(t[1])+'</h1><p>'+w[0]+'</p>'+search+'<h2>✨ '+w[1]+'</h2><strong>'+w[2]+'</strong><ol>'+w.slice(3,12).map((s,i)=>'<li>'+('<a href="'+base+routes[i]+'">'+s+'</a>')+'</li>').join('')+'</ol><a href="#explore">🎯 '+w[12]+'</a></section><section id=explore><h2>'+w[13]+'</h2><div class=tiles>'+[1,3,2,4,5,11,6,7,8,9,10,0].map(i=>'<a href="'+url(cats[i])+'"><b>'+esc(names[i])+'</b>'+(images[i]?'<img alt="" referrerpolicy=no-referrer src="'+esc(images[i].image)+'">':'<span>↗</span>')+'</a>').join('')+'</div></section><section class=kguide><h2>'+w[14]+'</h2>'+[15,17,19,21].map(i=>'<h3>'+w[i]+'</h3><p>'+w[i+1]+'</p>').join('')+'<a class=more href="'+base+'articles/buying/">'+n[1]+' →</a></section>'
+ return '<style>'+styles+'</style><section class=kintro><h1><span>Kakobuy</span> '+esc(t[1])+'</h1><p>'+w[0]+'</p>'+search+'<h2>✨ '+w[1]+'</h2><strong>'+w[2]+'</strong><ol>'+w.slice(3,12).map((s,i)=>'<li>'+('<a href="'+base+routes[i]+'">'+s+'</a>')+'</li>').join('')+'</ol><a href="#explore">🎯 '+w[12]+'</a></section><section id=explore><h2>'+w[13]+'</h2><div class=tiles>'+[1,3,2,4,5,11,6,7,8,9,10,0].map(i=>'<a href="'+url(cats[i])+'"><b>'+esc(names[i])+'</b>'+tile(i)+'</a>').join('')+'</div></section><section class=kguide><h2>'+w[14]+'</h2>'+[15,17,19,21].map(i=>'<h3>'+w[i]+'</h3><p>'+w[i+1]+'</p>').join('')+'<a class=more href="'+base+'articles/buying/">'+n[1]+' →</a></section>'
 }
 const styles=`
 main{width:100%;padding-top:0;color:#201b1d}.bar,.kend{width:min(94%,1190px);margin:auto}nav .on{border-bottom:2px solid #da1732}

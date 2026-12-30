@@ -43,15 +43,14 @@ function imageFeatures(image) {
   const areaHash=Array.from({length:16},(_,i)=>parseInt(areaBits.slice(i*4,i*4+4),2));
   return {areaHash,areaColor:area(4,4).flat().map(v=>v>>3),color,hash:Array.from({length:16},(_,i)=>parseInt(bits.slice(i*4,i*4+4),2))};
 }
-import {paths,fingerprints} from './quick.js'
+import {manifest,allowedPhoto as good} from './catalog.js'
 import {source,parseCards,parseDetail,cats,ORIGIN,esc} from '../dictionary.js'
 import {sourceSeller,extraProductImages} from './product.mjs'
 import {translate} from './language.js'
 const valid=p=>/^\/[a-z-]+\/\d{1,9}\.html$/.test(p)&&cats.includes(p.split('/')[1])
-const good=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&((u.origin===ORIGIN&&/^\/(media\/products|uploads\/allimg)\//.test(u.pathname))||/^(si|img|images|pic)\.geilicdn\.com$/.test(u.hostname))}catch{return false}}
 export async function serveSearch(u,l){
  const a=u.searchParams,p=a.get('path'),n=Number(a.get('page')),json=(data,ttl=300)=>Response.json(data,{headers:{'Cache-Control':'public,max-age='+ttl}})
- if(u.pathname==='/visual/quick')return json({paths,fingerprints},3600)
+ if(u.pathname==='/visual/quick')return json(await manifest(),120)
  if(u.pathname==='/visual/photo'&&good(a.get('src'))){
   const src=new URL(a.get('src'))
   const r=await fetch(src,{redirect:'manual',cf:{cacheEverything:true,cacheTtl:3600},signal:AbortSignal.timeout(9000)})
@@ -69,7 +68,7 @@ export async function serveSearch(u,l){
  }
  if(u.pathname==='/visual/cards'){
   const rows=await Promise.all(a.getAll('p').filter(valid).slice(0,8).map(async path=>{try{
-  const x=parseDetail(await source(path));if(x.name&&x.images.length)return {path,name:x.name,image:x.images[0],price:x.price}
+  const x=parseDetail(await source(path));if(x.name)return {path,name:x.name,image:x.images.find(good),price:x.price}
   }catch{}}))
   const data=rows.filter(Boolean),names=await translate(l,data.map(x=>x.name),'name')
   return json(data.map((x,i)=>({...x,name:names[i]})))
@@ -78,7 +77,7 @@ export async function serveSearch(u,l){
 }
 function imageClient(features,cfg){
  const el=id=>document.getElementById(id),file=el('inputPhoto'),out=el('matches'),msg=el('notice'),scan=el('scan'),progress=el('progress')
- let epoch=0,paused=false,query,hits,quickData,scanned,errors,complete,total,version,sourceName
+ let epoch=0,paused=false,query,hits,scanned,errors,complete,total,version,sourceName
  const data=async path=>{let r=await fetch('/visual/'+path);if(!r.ok)throw Error();return r.json()}
  const img=async src=>{let i=new Image();i.src=src;await i.decode();return i}
  const compress=(hash,col)=>{
@@ -93,13 +92,13 @@ function imageClient(features,cfg){
   const token=++version,arr=[...hits.values()].sort((a,b)=>a.score-b.score).slice(0,8)
   if(!arr.length){out.textContent=cfg.empty;return}
   const q=new URLSearchParams({lang:cfg.l});arr.forEach(x=>q.append('p',x.path))
-  const cards=await data('cards?'+q)
+  const info=await data('cards?'+q);const cards=arr.map(x=>info.find(c=>c.path===x.path)||{path:x.path,name:x.path.split('/')[1],image:x.src})
   if(id!==epoch||token!==version)return
   out.replaceChildren()
   for(let c of cards){
    const a=document.createElement('a'),photo=new Image(),h=document.createElement('h3'),price=document.createElement('b'),match=hits.get(c.path)
    a.href='/'+cfg.l+'/product'+c.path+(match.src?'?match='+encodeURIComponent(match.src):'')
-   photo.src=match.src||c.image;photo.alt=c.name;photo.onerror=()=>{photo.onerror=null;photo.src=c.image}
+   photo.referrerPolicy='no-referrer';photo.src=match.src||c.image;photo.alt=c.name;photo.onerror=()=>{photo.onerror=null;photo.src=proxy(match.src||c.image)}
    h.textContent=c.name;if(c.price){price.dataset.usd=c.price;price.textContent='$'+c.price}
    a.append(photo,h,price);out.append(a)
   }
@@ -116,46 +115,52 @@ function imageClient(features,cfg){
    const q=features(input)
    if(id!==epoch)return
    query=[compress(q.hash,q.color),compress(q.areaHash,q.areaColor)]
-   quickData??=await data('quick')
+   const m=await data('quick')
    if(id!==epoch)return
-   const b=Uint8Array.from(atob(quickData.fingerprints),c=>c.charCodeAt(0))
-   for(let i=0;i<b.length;i+=14){let v=b[i]+256*b[i+1];record(quickData.paths[v&32767],dist(query[v>>15],b,i+2))}
-   msg.textContent=cfg.matches+' · '+quickData.paths.length+' '+cfg.products+' / '+b.length/14+' '+cfg.images
-   scan.hidden=false
-   const seen=seenImages(),fileKey=name.replace(/ \(\d+\)(?=\.[^.]+$)/,'')
-   const recent=Object.values(seen).reverse().slice(0,name?16:0)
-   const known=seen[fileKey]
-   if(known)recent.unshift(known)
-   const batch=cfg.samples.slice().concat(recent.map(([path,image])=>({path,image})))
-   if(known){
-    await compare(known[0],known[1],id)
-    if(hits.get(known[0])?.score<=3){await show(id);return}
+   let cursor=0,checked=0,failed=0
+   const products=new Set()
+   async function readPart(meta){
+    for(let attempt=0;attempt<3;attempt++)try{
+     const r=await fetch(meta.url+(attempt?'?retry='+attempt:''))
+     if(!r.ok)throw Error()
+     const bytes=new Uint8Array(await r.arrayBuffer())
+     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+     const zipped=bytes[0]===31&&bytes[1]===139
+     if(hash!==(zipped?meta.sha256:meta.jsonSha256))throw Error()
+     return await new Response(zipped?new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes).json()
+    }catch{if(attempt===2)throw Error('index');await wait(300)}
    }
-   
-   const sample=async()=>{while(batch.length&&epoch===id){let x=batch.shift();await compare(x.path,x.image,id);if(hits.get(x.path)?.score===0)batch.length=0}}
-   await Promise.all([sample(),sample(),sample(),sample()])
-   await show(id)
-   if(id===epoch&&/^(?:[0-9a-f]{8}-[a-f0-9-]{24,}|[0-9]+-[a-z0-9-]{9,})\.(jpe?g|webp|png|gif)$/i.test(fileKey)&&![...hits.values()].some(x=>x.score===0)){
-    let current=1,pages=1,found=false,checked=0
-    async function lookup(){
-     while(id===epoch&&!found&&!scan.dataset.running&&current<=pages){
-      const page=current++
-      try{
-       const d=await data('list?page='+page)
-       if(!d.total||epoch!==id)return
-       pages=Math.ceil(d.total/60);checked+=d.list.length
-       const item=d.list.find(x=>x.image.split('?')[0].split('/').pop()===fileKey)
-       if(item){
-        await compare(item.path,item.image,id)
-        if(hits.get(item.path)?.score<=4){found=true;await show(id)}
+   async function lane(){
+    while(cursor<m.shards.length&&id===epoch){
+     const meta=m.shards[cursor++]
+     try{
+      const rows=await readPart(meta)
+      if(id!==epoch)return
+      for(const [path,photos] of rows){
+       products.add(path)
+       let best=27,url
+       for(const [src,signature,colors] of photos){
+        const wide=signature.length===17,hash=wide?q.areaHash:q.hash,col=wide?q.areaColor:q.color
+        const rgb=atob(colors)
+        let sq=0,bits=0
+        for(let i=0;i<48;i++)sq+=(rgb.charCodeAt(i)-col[i])**2
+        for(let i=0;i<16;i++)bits+=pop[parseInt(signature[i+Number(wide)],16)^hash[i]]
+        let score=70*Math.sqrt(sq/48)/31+30*bits/64
+        if(score<best){best=score;url=src}
+        checked++
        }
-       if(!scan.dataset.running&&epoch===id)progress.textContent=cfg.products+' · '+checked+' / '+d.total
-       await wait(350)
-      }catch{return}
-     }
+       if(url)record(path,best,url)
+      }
+      progress.textContent=products.size+' / '+m.indexedProductCount+' · '+checked+' '+cfg.images
+     }catch{failed++}
     }
-    await lookup()
    }
+   await Promise.all(Array.from({length:5},lane))
+   if(id!==epoch)return
+   msg.textContent=cfg.matches+' · '+products.size+' '+cfg.products+' / '+checked+' '+cfg.images
+   progress.textContent=(failed||checked!==m.indexedImageCount||products.size!==m.indexedProductCount)?cfg.errors+' · '+failed+' / '+m.shards.length:''
+   scan.hidden=false
+   await show(id)
   }catch{if(id===epoch)msg.textContent=cfg.failed}
  }
  let lastUrl
