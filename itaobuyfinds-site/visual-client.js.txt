@@ -7,6 +7,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
+      if(/^https:\/\/qcfinder\.eu\/p\/[0-9]{5,18}\.webp$/.test(u.href))return u.href;
       if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';

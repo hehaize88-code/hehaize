@@ -95,7 +95,7 @@ export default {async fetch(request,env){const url=new URL(request.url);if(url.o
  try{
  const d=await detail(item),chosen=url.searchParams.get('pic'),pics=await readProductAssets(d,!!chosen&&!d.images.includes(chosen))
  const valid=[...pics.gallery,...pics.details,...pics.qc,...pics.groups.flatMap(g=>g.values.map(v=>v.image)),...pics.skus.map(s=>s.image),...pics.styles.map(s=>s.image)]; const image=chosen?valid.find(x=>x===chosen):pics.gallery[0]
- if(!image||(new URL(image).origin!=='https://cnbuycha.com'&&!new URL(image).hostname.endsWith('.geilicdn.com')))throw Error()
+ if(!image||(!/^https:\/\/qcfinder\.eu\/p\/[0-9]{5,18}\.webp$/.test(image)&&new URL(image).origin!=='https://cnbuycha.com'&&!new URL(image).hostname.endsWith('.geilicdn.com')))throw Error()
  const r=await fetch(image,{headers:{'Accept':'image/webp,image/jpeg,image/png,image/*','Referer':new URL(image).origin==='https://cnbuycha.com'?'https://cnbuycha.com/':'https://weidian.com/'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':0}}})
  const mime=r.headers.get('content-type')||''
  if(!r.ok||mime.includes('text/'))return Response.json({status:r.status,mime})

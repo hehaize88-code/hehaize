@@ -19,6 +19,7 @@ function pdOriginal(value,id){
 }
 function pdHostImage(value,source){
   const u=pdURL(value,source?'https://cnbuycha.com/':'https://weidian.com/');
+  if(source&&/^https:\/\/qcfinder\.eu\/p\/[0-9]{5,18}\.webp$/.test(u?.href))return u.href;
   return u&&(source?/^(?:www\.)?cnbuycha\.com$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
 }
 function pdSkuURL(original,id,sku,label){
