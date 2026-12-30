@@ -109,3 +109,8 @@ body:has(#finder[open]){overflow:hidden}
  #finder .fp{padding:12px 9px}
  #finder #panel-results{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+#finder form button{padding:0;white-space:nowrap;flex:none}
+#finder #quit{width:44px}
+#finder form button:focus-visible{color:white}
+#finder .fShort>*{min-width:0}
+@media(max-width:420px){#finder form{gap:3px}#finder form button:first-child{width:23px}#finder form button{width:33px}#finder #quit{width:35px}#finder .fShort{gap:5px}}
