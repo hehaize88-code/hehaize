@@ -118,7 +118,27 @@ function pdClient(){
   const root=document.querySelector('[data-product-view]'),model=JSON.parse(root.querySelector('.pd-model').textContent);
   const main=root.querySelector('.pd-main'),copy=root.querySelector('[data-copy-item]'),status=root.querySelector('.pd-status'),fields=[...root.querySelectorAll('[data-option-field]')],selected=new Map();
   let target=copy?.dataset.copyItem;
-  const pickPhoto=image=>{
+  const missing=new Set();
+  const photoMessage=({en:'Style photo unavailable',zh:'该款式暂无图片',de:'Kein Variantenbild',fr:'Photo indisponible',it:'Foto non disponibile',es:'Foto no disponible',pl:'Brak zdjęcia',pt:'Foto indisponível',ro:'Fotografie indisponibilă',sv:'Bild saknas',nl:'Geen foto',da:'Intet billede',fi:'Kuva puuttuu',el:'Δεν υπάρχει εικόνα',cs:'Fotka není k dispozici',hu:'Nincs kép',bg:'Няма снимка',sk:'Fotka nie je dostupná',hr:'Nema slike',ja:'画像なし',ko:'이미지 없음',vi:'Không có ảnh',th:'ไม่มีรูปภาพ',id:'Foto tidak tersedia'})[document.documentElement.lang]||'—';
+  function missingTile(img){
+    const b=img.closest('.pd-style-tile');
+    if(!b||!b.contains(img))return;
+    const src=b.dataset.picture||b.dataset.photo;
+    if(!src)return;
+    missing.add(src);
+    b.classList.replace('pd-style-tile','pd-option');
+    b.textContent=b.title;
+    b.setAttribute('aria-label',b.title+' · '+photoMessage);
+    b.dataset.noPhoto='1';
+    b.style.cssText='min-width:52px;min-height:48px;border-style:dashed';
+    if(b.getAttribute('aria-pressed')==='true')showMissing();
+  }
+  function showMissing(){
+    if(main&&model.gallery[0]&&!missing.has(model.gallery[0]))pickPhoto(model.gallery[0]);
+    status.textContent=photoMessage;
+  }
+  root.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)missingTile(e.target)},true);
+  const pickPhoto=image=>{if(missing.has(image)){showMissing();return}
     if(!image||!main)return;
     const lookup=root.querySelector('.lookup');if(lookup){const u=new URL(lookup.href);u.searchParams.set('pic',image);lookup.href=u.href}const display=image.replace(/^https:\/\/cnbuycha\.com\/media\//,'/_photo/media/');main.href=display;main.querySelector('img').src=display;
     const pos=model.gallery.indexOf(image),count=main.querySelector('output');
@@ -147,6 +167,7 @@ function pdClient(){
     }
     status.textContent=chosen.length&&!exact?model.hint:'';
     if(exact?.image)pickPhoto(exact.image);
+    if(fields.some(f=>f.querySelector('[data-no-photo][aria-pressed="true"]')))showMissing();
     const u=new URL(location.href);
     if(chosen.length)u.searchParams.set('options',chosen.join(','));else u.searchParams.delete('options');
     history.replaceState(null,'',u);
@@ -166,6 +187,7 @@ function pdClient(){
     const chosen=restored||(matched.length===1?matched[0]:null)||(choices.length===1?choices[0]:null);
     if(chosen)selected.set(field,chosen.dataset.option);
   }
+  for(const img of root.querySelectorAll('.pd-style-tile img'))if(img.complete&&!img.naturalWidth)missingTile(img);
   if(fields.length)refresh();
   root.addEventListener('click',async ev=>{
     const b=ev.target.closest('button');

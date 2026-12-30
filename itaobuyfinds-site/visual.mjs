@@ -38,7 +38,23 @@ export async function visualResponse(request) {
   }
   const manifest=pathname==='/catalog-image-index.json';
   if(!manifest && !/^\/assets\/visual-index\/[a-f0-9]{16}\/(?:titles\.json|\d{1,4}\.bin)$/.test(pathname))return new Response('',{status:404});
-  for(const base of (manifest?[visualRepo,'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/ootdbuyfinds-site/published']:[pathname.includes('/7996f0e6fed508e9/')?'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net':visualRepo,visualMirror])){
+  const backup='https://raw.githubusercontent.com/hehaize88-code/hehaize/main/ootdbuyfinds-site/published';
+  const bases=pathname.includes('/7996f0e6fed508e9/')?['https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net',visualRepo,backup,visualMirror]:[visualRepo,backup,visualMirror];
+  if(manifest){
+    const load=async base=>{
+      const res=await fetch(base+pathname,{signal:AbortSignal.timeout(6000),cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':90,'400-599':0}}});
+      if(!res.ok)throw Error('Index');
+      const m=await res.json(),date=Date.parse(m.updatedAt);
+      if(!Number.isFinite(date)||m.source!=='https://cnbuycha.com'||m.version!==3||m.descriptorAlgorithm!=='compact-rgb-dhash'||m.indexedProductCount!==m.catalogCount||!(m.catalogCount>0)||!m.shards?.length||m.shards.reduce((s,x)=>s+x.count,0)!==m.indexedImageCount)throw Error('Partial index');
+      if(![m.titles,...m.shards].every(x=>/^\/assets\/visual-index\/[a-f0-9]{16}\/(?:titles\.json|\d{1,4}\.bin)$/.test(x.url)&&/^[a-f0-9]{64}$/.test(x.sha256)))throw Error('Invalid asset');
+      return {date,m};
+    };
+    const candidates=(await Promise.all([visualRepo,backup].map(base=>load(base).catch(()=>null)))).filter(Boolean).sort((a,b)=>b.date-a.date||a.m.pendingImageCount-b.m.pendingImageCount);
+    if(!candidates.length)return new Response('',{status:503,headers:{'Retry-After':'2'}});
+    const {unavailable,alternatives,...data}=candidates[0].m;
+    return Response.json(data,{headers:{'Cache-Control':'public,max-age=90,stale-if-error=3600'}});
+  }
+  for(const base of bases){
     try{
       const response=await fetch(base+pathname,{headers:{Accept:'*/*'},signal:AbortSignal.timeout(8500),cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':manifest?90:604800,'400-599':0}}});
       if(!response.ok || (response.headers.get('Content-Type')||'').includes('text/html'))continue;
