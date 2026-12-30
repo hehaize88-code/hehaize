@@ -24,7 +24,9 @@ function link(value) {
 }
 
 export function listedPhoto(url){
-  return url && (url.origin===origin || (url.origin==='https://qcfinder.eu' && /^\/(?:p|qc)\/\d+(?:_\d+)?\.webp$/.test(url.pathname)))
+  if(!url||url.username||url.password||url.protocol!=='https:'||url.port)return false
+  if(url.origin===origin)return true
+  return /^https:\/\/(?:qcfinder\.eu\/(?:p\/\d+|qc\/\d+_\d+|v\/[a-f0-9]{32,64})\.webp|r2\.qcitems\.com\/finds\/\d+\/[\w-]+\.webp|si\.geilicdn\.com\/[\w.-]+\.(?:jpe?g|png|gif|webp)(?:\?[\w=&.-]+)?)$/i.test(url.href)
 }
 function media(tag) {
   const url = link(attribute(tag,'data-original')||attribute(tag,'data-src')||attribute(tag,'src'));

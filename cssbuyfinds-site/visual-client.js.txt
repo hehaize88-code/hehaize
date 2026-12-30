@@ -2,11 +2,13 @@ export function launchVisualSearch(root=document,prefix="visual-",labels=null) {
   const el=id=>root.querySelector("#"+prefix+id);
   const words=labels||JSON.parse(el('labels').textContent);
   const lang=document.documentElement.lang;
+  const source=labels?null:new URLSearchParams(location.search).get('from');
   let active,selected;
   const status=el('status'),progress=el('progress'),results=el('results'),preview=el('preview'),retry=el('retry');
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
+      if(/^https:\/\/(?:(?:qcfinder\.eu\/(?:p\/\d{5,18}|qc\/\d{5,18}_\d+|v\/[a-f0-9]{32,64})|r2\.qcitems\.com\/finds\/\d+\/[\w-]+)\.webp|si\.geilicdn\.com\/[\w.-]+\.(?:jpe?g|png|gif|webp)(?:\?[\w=&.-]+)?)$/i.test(u.href))return u.href;
       if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')||u.hostname==='qcfinder.eu'&&/^\/(p|qc)\/\d+(_\d+)?\.webp$/.test(u.pathname)))return u.href;
     }catch{}
     return '';
@@ -47,6 +49,10 @@ export function launchVisualSearch(root=document,prefix="visual-",labels=null) {
       if(signal.aborted)return;
       status.textContent=(result.weak?words[9]+' ':'')+words[5]+' · '+result.imageCount.toLocaleString(lang);
       const recognized=result.items.map(({p})=>p);
+      if(source){
+        const i=recognized.findIndex(p=>p.path===source)
+        if(i>0)recognized.unshift(...recognized.splice(i,1))
+      }
       let titles=recognized.map(p=>p.title);
       if(lang!=='en'&&titles.length){
         const params=new URLSearchParams({lang});recognized.forEach(p=>params.append('path',p.path));
@@ -56,7 +62,7 @@ export function launchVisualSearch(root=document,prefix="visual-",labels=null) {
       recognized.forEach((p,index)=>{
         const url=imageURL(p.image);if(!url || !/^\/[a-z0-9-]+\/\d+\.html$/i.test(p.path))return;
         const a=document.createElement('a'),holder=document.createElement('div'),img=new Image(),name=document.createElement('div');
-        a.className='card';a.href='/'+lang+'/spreadsheet/?'+new URLSearchParams({item:p.path,match:url});
+        a.className='card';a.href='/'+lang+'/product'+p.path+'?'+new URLSearchParams({match:url});
         holder.className='frame';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
         name.className='name';name.textContent=titles[index];a.append(holder,name);results.append(a);
       });
@@ -73,7 +79,7 @@ export function launchVisualSearch(root=document,prefix="visual-",labels=null) {
   }
   input.addEventListener('change',searchSelection);
   searchSelection();
-  const source=new URLSearchParams(location.search).get('from')
+  
   if(source&&!input.files.length){
     status.textContent=words[6]
     fetch('/photo-for-search?from='+encodeURIComponent(source)).then(async r=>{
