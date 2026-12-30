@@ -1,5 +1,8 @@
 import app from './worker.js'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const paths=JSON.parse(fs.readFileSync(new URL('./published/catalog-paths.json',import.meta.url)))
+globalThis.fetch=async u=>String(u).endsWith('/catalog-paths.json') ? Response.json(paths) : new Response('',{status:404})
 const base='https://ootdbuyfinds.site'
 const run=path=>app.fetch(new Request(path.startsWith('http')?path:base+path))
 const map=await run('/sitemap.xml'),xml=await map.text()
@@ -7,7 +10,7 @@ assert.match(map.headers.get('Content-Type'),/application\/xml/)
 const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1])
 assert.equal(urls.length,new Set(urls).size)
 assert(urls.every(a=>a.startsWith(base+'/')&&!a.includes('#')))
-assert.equal(urls.filter(x=>x.includes('/product/')).length,7061)
+assert.equal(urls.filter(x=>x.includes('/product/')).length,paths.length)
 for(let url of urls.filter(x=>!x.includes('/product/'))){
  let r=await run(url),h=await r.text()
  assert.equal(r.status,200,url)
@@ -26,7 +29,7 @@ assert(client.includes('setupFinder()'))
 assert(client.includes("navigator.clipboard.readText"))
 assert(client.includes("d.ondrop"))
 assert(client.includes("d.onpaste"))
-assert(urls.includes(base+'/product/hoodies-sweaters/7086/'))
+for(const p of paths)assert(urls.includes(base+'/product'+p.replace(/\.html$/,'/')))
 assert.equal((await (await run('/sitemap-field-notes.xml')).text()).match(/<loc>/g).length,10)
 const home=await (await run('/')).text()
 assert(home.includes('OOTDBuy Spreadsheet'))

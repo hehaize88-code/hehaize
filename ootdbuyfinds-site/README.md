@@ -1,9 +1,11 @@
 # OOTDBuy Finds
 
-Production site at https://ootdbuyfinds.site/ using the Cloudflare Worker named ootdbuyfinds-site. The custom domains are the apex and www. The Worker redirects HTTP and www to HTTPS on the apex with status 308.
+Production runs on the ootdbuyfinds-site Cloudflare Worker. Use Node 22 or later to run npm test. Publish worker.js as the ES module entry point. Both www and HTTP redirect to https://ootdbuyfinds.site/ using 308.
 
-From this folder use Node 22 or later and run `npm test`. To publish using a Cloudflare login for the domain, run `npm run deploy`. The ES module worker.js contains the complete client, server and editorial copy.
+## Catalog and image search
 
-The XML URL set at /sitemap.xml contains 7,061 unique product paths plus categories, localized entry points, guides and navigation pages. The route list is derived from all 118 source pages. After a catalog change refresh the embedded routes and routes.json in tandem and audit the shared search index before publishing. Product prices and galleries come from cnbuycha.com. Missing style attributes and images use the linked public Weidian listing. Only explicit inspection photos are shown as QC. No product database is needed.
+The scheduled .github/workflows/ootdbuyfinds-site.yml action checks the complete cnbuycha.com catalog every hour at minute 41 UTC. It prioritizes new items, changed covers and unresolved photos. It revisits 48 older items on a rotating schedule. Only the linked public Weidian options supplement the source gallery. Neither a product database nor a user photo upload is needed.
 
-Image search uses local browser matching against the owner repository's shared image fingerprints. The source and style entries are eligible, with seller galleries excluded. The selected query image stays on the device. Language and currency settings and favorite links persist in the browser.
+The workflow commits the verified published directory together. catalog-paths.json drives sitemap.xml and new item routes. The bundled routes are a fallback for outages. Existing immutable shards are read from the original shared repository paths. New fingerprints and title files live in this site's published directory. The client checks integrity and matches only source and style records. Server caches may delay updates. The separate sitemap-field-notes.xml is unchanged.
+
+Review pendingImageCount, retryPaths and unavailable in the published manifest after each run. SKU text links remain usable when original images return 404. sku-retry-20261230.csv records the initial broken references only. The live queue is published/unavailable.json. Restored images or changed URLs are picked up during a subsequent successful run.
