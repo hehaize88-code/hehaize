@@ -1,0 +1,53 @@
+name: OOTDBuy Finds catalog and image sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ootdbuyfinds-site.yml'
+      - 'ootdbuyfinds-site/sync/*.py'
+permissions:
+  contents: write
+concurrency:
+  group: ootdbuyfinds-site-catalog
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: ootdbuyfinds-site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            ootdbuyfinds-site
+            cssbuychina-net/assets/visual-index/7996f0e6fed508e9
+            oopbuysheethub-store/published
+      - name: Check the source catalog and retry unavailable pictures
+        env:
+          THREADS: '6'
+        run: |
+          python3 -m pip install --quiet requests beautifulsoup4 pillow
+          python3 -u sync/sync.py
+          python3 - <<'PY'
+          import json
+          m=json.load(open('published/catalog-image-index.json'))
+          if m['retryPaths']:
+              print("::warning::Pending products",m['retryPaths'],"unavailable images",m['pendingImageCount'])
+          PY
+      - name: Publish verified catalog changes
+        run: |
+          git add -- published/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh OOTDBuy images and sitemap paths"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
