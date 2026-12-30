@@ -23,3 +23,13 @@ for(const u of ['http://lolobuysheethub.store','https://www.lolobuysheethub.stor
  assert.equal(res.status,308);assert.equal(res.headers.get('Location'),base+'/en/?q=test')
 }
 console.log('Sitemap URLs:',urls.length)
+for(const url of urls.filter(u=>u.endsWith('/image-search/'))){
+ const html=await (await app.fetch(new Request(url))).text()
+ assert.equal(html.split('id="visual-file"').length,2,url)
+ assert.equal(html.split('id="finder"').length,2,url)
+ assert(!html.includes('>undefined<'),url)
+ const script=html.match(/<script>(\(function finderClient[\s\S]*?)<\/script>/)
+ assert(script,url)
+ new Function(script[1])
+}
+console.log('Localized search panels OK')
