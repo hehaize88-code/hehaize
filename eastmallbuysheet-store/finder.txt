@@ -1,0 +1,131 @@
+(()=>{
+ const modal=document.getElementById('em'),get=s=>modal.querySelector(s),form=get('form'),input=get('[name=q]'),pick=get('[type=file]'),output=get('.em-result'),images=get('.em-images'),scroll=get('.em-scroll'),zone=get('.em-zone')
+ const hint=input.placeholder,lang=document.documentElement.lang
+ const nearby=Array.from(document.querySelectorAll('main .card a')).map(a=>[a.querySelector('h3')?.textContent,a.getAttribute('href')]).filter(([name,url])=>name&&url?.startsWith('/'+lang+'/product/'))
+ let mode='',cursor=-1,engine
+ const options=()=>Array.from(scroll.querySelectorAll('a,button')).filter(e=>e.offsetWidth)
+ function reset(){cursor=-1;modal.querySelectorAll('.em-on').forEach(n=>n.classList.remove('em-on'))}
+ function open(value=''){
+  if(modal.open)return
+  modal.showModal();input.value=value;mode='';input.placeholder=hint;render();scroll.scrollTop=0;input.focus();input.select()
+ }
+ document.querySelectorAll('.em-toggle,.catalog-search').forEach(el=>{
+  const field=el.querySelector('input')
+  const show=()=>open(field?.value||'')
+  if(field){
+   field.setAttribute('aria-haspopup','dialog')
+   field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();show()}})
+   el.addEventListener('submit',e=>{e.preventDefault();show()})
+  }
+  el.addEventListener('click',e=>{
+   if(e.target.closest('.camera')){e.preventDefault();show();pick.click();return}
+   e.preventDefault();show()
+  })
+ })
+ get('[data-exit]').onclick=()=>modal.close()
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})
+ function add(label,url,external=false){
+  const a=document.createElement('a');a.textContent=label;a.href=url
+  if(external){a.target='_blank';a.rel='noopener noreferrer nofollow'}
+  output.append(a);return a
+ }
+ function idOf(s){
+  if(/^\d{9,11}$/.test(s))return s
+  try{
+   const u=new URL(s)
+   if(!/^https?:$/.test(u.protocol))return
+   if(/(^|\.)weidian\.com$/.test(u.hostname))return u.searchParams.get('itemID')||u.searchParams.get('itemId')
+   if(/(^|\.)eastmallbuy\.com$/.test(u.hostname)){
+    const q=new URLSearchParams(u.hash.split('?')[1]||u.search)
+    return q.get('tp')==='micro'?q.get('tid'):null
+   }
+   if(/(^|\.)(litbuy|oopbuy)\.com$/.test(u.hostname))return u.pathname.match(/^\/product\/weidian\/(\d+)/)?.[1]
+  }catch{}
+ }
+ function render(){
+  reset();output.replaceChildren();images.hidden=true
+  const s=input.value.trim(),id=idOf(s),valid=/^\d{6,16}$/.test(id||'')
+  if(mode){
+   const close=document.createElement('button');close.type='button';close.textContent=get('[data-mode='+mode+']').textContent+' ×'
+   close.onclick=()=>{mode='';input.placeholder=hint;render();input.focus()};output.append(close)
+   if(!valid)output.append(' Weidian URL / ID')
+  }
+  if(valid){
+   add('EastMallBuy ↗','https://www.eastmallbuy.com/web/#/item/index?tp=micro&tid='+id+'&searchlang=en&inviter=hehaize88',true)
+   add('Weidian ↗','https://weidian.com/item.html?itemID='+id,true)
+   if(mode!=='convert'){
+    add('Oopbuy ↗','https://oopbuy.com/product/weidian/'+id,true)
+    add('Litbuy ↗','https://litbuy.com/product/weidian/'+id,true)
+    add('Hoobuy ↗','https://hoobuy.com/product/2/'+id,true)
+   }
+  }
+  const tracking=/^(?=.*\d)[a-z\d]{8,34}$/i.test(s)
+  if(tracking&&!mode)add(modal.dataset.track+' · 17TRACK ↗','https://t.17track.net/en#nums='+encodeURIComponent(s),true)
+  if(!s||valid||tracking)return
+  if(/^[a-z]+:|^www\./i.test(s)){
+   if(!mode)output.textContent='Weidian URL / ID · EastMallBuy · Oopbuy · Litbuy'
+   return
+  }
+  if(!mode){
+   add(modal.dataset.search+' · '+s.slice(0,90),form.action+'?q='+encodeURIComponent(s.slice(0,150)))
+   for(const [title,url] of nearby.filter(([name])=>name.toLowerCase().includes(s.toLowerCase())).slice(0,3))add(title,url)
+  }
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(cursor>=0){options()[cursor]?.click();return}
+  if(!input.value.trim()&&!mode){location.assign(form.action);return}
+  const a=output.querySelector('a')
+  if(a&&!a.target)location.assign(a.href)
+  else a?.focus()
+ }
+ input.oninput=()=>{scroll.scrollTop=0;render()}
+ get('.em-paste').onclick=async()=>{
+  mode='';input.focus();input.select();input.placeholder='Weidian URL / ID · 17TRACK'
+  try{
+   const s=(await navigator.clipboard.readText()).trim()
+   if(modal.open&&s){input.value=s.slice(0,800);render();input.select()}
+  }catch{output.textContent='Ctrl + V / ⌘ + V'}
+ }
+ modal.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  mode=mode===b.dataset.mode?'':b.dataset.mode;input.placeholder=mode?'Weidian URL / ID':hint;input.focus();input.select();scroll.scrollTop=0;render()
+ })
+ modal.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>pick.click())
+ async function photo(file){
+  if(!file)return
+  mode='';input.value='';render();scroll.scrollTop=0
+  try{
+   const template=get('template')
+   if(template&&!images.children.length)images.append(template.content.cloneNode(true))
+   const target=document.getElementById('visual-file')
+   if(template){
+    images.hidden=false
+    engine??=import('/_visual/search.mjs?v=40').catch(err=>{engine=null;throw err})
+    await engine
+   }else{modal.close();target.closest('section').scrollIntoView()}
+   const data=new DataTransfer();data.items.add(file);target.files=data.files;target.dispatchEvent(new Event('change'))
+  }catch{output.textContent=modal.dataset.error;add(get('.em-zone span').firstChild.textContent,'/'+lang+'/image-search')}
+ }
+ pick.onchange=()=>{photo(pick.files[0]);pick.value=''}
+ modal.ondragover=e=>{e.preventDefault();zone.classList.add('over')}
+ modal.ondragleave=e=>{if(!modal.contains(e.relatedTarget))zone.classList.remove('over')}
+ modal.ondrop=e=>{e.preventDefault();zone.classList.remove('over');photo(e.dataTransfer.files[0])}
+ document.addEventListener('paste',e=>{
+  if(!modal.open)return
+  const file=Array.from(e.clipboardData.files).find(f=>f.type.startsWith('image/'))
+  if(file){e.stopImmediatePropagation();e.preventDefault();photo(file)}
+ },true)
+ modal.addEventListener('keydown',e=>{
+  if(e.isComposing)return
+  if(e.key==='Tab'){reset();return}
+  if(e.key==='Escape'){e.preventDefault();modal.close();return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  const items=options(),n=items.length,prev=cursor;reset()
+  cursor=e.key==='ArrowDown'?(prev+1)%n:prev<1?n-1:prev-1
+  const el=items[cursor];el.classList.add('em-on');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})
+ })
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open()}
+ })
+})()

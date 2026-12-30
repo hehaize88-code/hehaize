@@ -25,7 +25,7 @@ function link(value) {
 
 function media(tag) {
   const url = link(attribute(tag, 'src'));
-  return url?.origin === origin ? url.href : '';
+  return url && [origin,'https://qcfinder.eu','https://r2.qcitems.com','https://si.geilicdn.com','https://qc-checker.com'].includes(url.origin) ? url.href : '';
 }
 
 async function read(path){

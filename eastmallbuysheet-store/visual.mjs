@@ -1,5 +1,5 @@
 import visualClient from './visual-client.js.txt';
-import titlesMap from './fingerprints/titles.json' with {type:'json'};
+import titlesMap from './dist/search-titles.json' with {type:'json'};
 import {cleanTitle} from './terms.js'
 import {dict} from './locales.mjs'
 import {translateNames} from './translation.mjs';
@@ -14,7 +14,7 @@ export function imageSearchLabel(lang) {
 
 export function imageSearchPage(lang) {
   const words=visualLabels[lang] || visualLabels.en;
-  return '<section class="vis"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=39"></script></section>';
+  return '<section class="vis"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=40"></script></section>';
 }
 
 

@@ -16,9 +16,12 @@ function pdOriginal(value,id){
   const u=pdURL(value);
   return u&&/^(?:www\.)?weidian\.com$/.test(u.hostname)&&u.pathname==='/item.html'&&u.searchParams.get('itemID')===String(id)?u:null;
 }
+import missingPhotos from './unavailable.json' with {type:'json'}
+const unavailable=new Set(missingPhotos)
 function pdHostImage(value,source){
   const u=pdURL(value,source?'https://cnbuycha.com/':'https://weidian.com/');
-  return u&&(source?/^(?:www\.)?cnbuycha\.com$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
+  if(u?.hostname==='qc-checker.com'&&unavailable.has(u.pathname.split('/').pop()))return ''
+  return u&&(source?/^(?:(?:www\.)?cnbuycha\.com|qcfinder\.eu|r2\.qcitems\.com|si\.geilicdn\.com|qc-checker\.com)$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
 }
 function pdSkuURL(original,id,sku,label){
   if(!original||!/^\d+$/.test(sku))return '';
@@ -47,6 +50,9 @@ function pdSourceAssets(d){
       }else if(image&&kind)({qc,detail:details,gallery})[kind].add(image);
     }
     if(!/^(?:img|br|input|meta|link|hr|source|wbr|area|base|embed|param|track)$/i.test(type)&&!tag.endsWith('/>'))stack.push({type,kind,url,sku,label});
+  }
+  for(const image of gallery){
+    if(/^https:\/\/(?:qcfinder\.eu\/qc\/|qc-checker\.com\/p\/qc\/|r2\.qcitems\.com\/qc\/)/.test(image))qc.add(image)
   }
   for(const image of qc){details.delete(image);gallery.delete(image)}
   if(!gallery.size)for(const image of details)gallery.add(image);

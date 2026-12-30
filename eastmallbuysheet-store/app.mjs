@@ -14,7 +14,7 @@ import {editorialContent} from './content.js'
 const missing=()=>new Response('404',{status:404})
 async function handle(request){
  const u=new URL(request.url),q=u.searchParams
- const special=production(u);if(special)return special
+ const special=await production(u);if(special)return special
  if(u.pathname.startsWith('/_visual/'))return visualResponse(request)
  const rate=await fxRoute(u.pathname);if(rate)return rate
 
@@ -28,7 +28,7 @@ async function handle(request){
  const chipRow=active=>'<div class="chips">'+['',...catIds].map(id=>'<a class="chip '+(id===active?'active':'')+'" href="'+href(id?'categories/'+id:'spreadsheet')+'">'+esc(cat(id))+'</a>').join('')+'</div>'
  const search='<form class="search catalog-search" action="'+href('spreadsheet')+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" name="q" value="'+esc(q.get('q')||'')+'" aria-label="'+esc(t.search)+'" placeholder="'+esc(t.placeholder)+'"><a class="camera" href="'+href('image-search')+'" title="'+esc(d.imageSearch)+'" aria-label="'+esc(d.imageSearch)+'">'+cameraIcon+'</a><button class="btn">'+t.search+'</button></form>'
  const heading=(label,to,action)=>'<div class="section-head"><h2>'+esc(label)+'</h2>'+(to?'<a href="'+href(to)+'">'+esc(action)+' →</a>':'')+'</div>'
- const cards=items=>'<div class="grid">'+items.map(p=>'<article class="card"><a href="'+href('product'+p.path)+'"><span class="photo"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" width="400" height="400"></span><div class="cat">'+cat(p.path.split('/')[1])+'</div><h3>'+esc(p.name)+'</h3><div class="meta"><strong>'+fxPrice(p.price,lang)+'</strong><small>'+esc(t.details)+' ↗</small></div></a></article>').join('')+'</div>'
+ const cards=items=>'<div class="grid">'+items.map(p=>'<article class="card"><a href="'+href('product'+p.path)+'"><span class="photo">'+(p.image?'<img referrerpolicy="no-referrer" src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" width="400" height="400" onerror="this.remove()">':'')+'<span class="em-no-photo">'+esc(t.details)+' ↗</span></span><div class="cat">'+cat(p.path.split('/')[1])+'</div><h3>'+esc(p.name)+'</h3><div class="meta"><strong>'+fxPrice(p.price,lang)+'</strong><small>'+esc(t.details)+' ↗</small></div></a></article>').join('')+'</div>'
  const stories=list=>'<div class="stories">'+list.map((a,i)=>'<a href="'+href('articles/'+a.slug)+'"><small>'+t.articles+' / '+String(i+1).padStart(2,'0')+' ↗</small><h3>'+esc(a.title)+'</h3><p>'+esc(a.summary)+'</p></a>').join('')+'</div>'
  const faq=list=>'<div class="faq">'+list.map(([k,v])=>'<details><summary>'+esc(k)+'</summary><p>'+esc(v)+'</p></details>').join('')+'</div>'
  const steps='<div class="steps">'+[1,2,3].map(n=>'<div><b>0'+n+'</b><span><strong>'+t['step'+n]+'</strong><small>'+t['s'+n]+'</small></span></div>').join('')+'</div>'
@@ -50,6 +50,12 @@ async function handle(request){
   title=(await translateNames([cleanTitle(item.title,lang,d)],lang,{paths:[key],remote:true}))[0]
   description=title+' · '+t.note
   body=await renderProductDetail({detail:item,lang,title,backUrl:href('spreadsheet'),priceHtml:fxPrice(item.price,lang),allowSeller:true,translateTerms:n=>translateNames(n.map(a=>cleanTitle(a,lang,d)),lang,{remote:true}),match:q.get('match')||''})
+  const productURL=base+href(path)
+  const breadcrumb=[ [t.home,base+href()], [t.catalog,base+href('spreadsheet')], [cat(rest[0]),base+href('categories/'+rest[0])], [title,productURL] ]
+  body+=structuredData({'@context':'https://schema.org','@graph':[
+   {'@type':'Product',name:title,url:productURL,sku:String(item.id),image:item.images.filter(x=>!x.startsWith('https://qc-checker.com/')).slice(0,4)},
+   {'@type':'BreadcrumbList',itemListElement:breadcrumb.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))}
+  ]})
  }else{
   const category=route==='categories'?rest[0]||'':''
   if(category&&!catIds.includes(category)||rest.length>1)return missing()
@@ -63,9 +69,19 @@ async function handle(request){
   const count=total.toLocaleString(lang)+' '+t.results
   if(route){
    title=category?cat(category):route==='categories'?t.categories:t.catalog
+   description=[title,count,t.intro].join(' · ')
+   if(page>1)title+=' · '+d.page+' '+page
    body='<div class="pagehead"><h1>'+esc(title)+'</h1><p>'+count+'</p></div><div class="catalog-layout"><details class="filters"><summary>'+t.categories+'</summary>'+chipRow(category)+'</details><section>'+search+(list.length?cards(list)+pagination(u,{total,page},x,t):'<p>'+t.empty+'</p>')+'</section></div><script>const mq=matchMedia("(min-width:760px)");const toggle=()=>document.querySelector(".filters").open=mq.matches;toggle();mq.addEventListener("change",toggle)</script>'
   }else{
-   body='<section class="portal"><a class="count" href="'+href('spreadsheet')+'"><i></i>'+count+' ↗</a><h1>EastMallBuy <em>'+t.catalog+'</em></h1><p>'+t.intro+'</p>'+search+'<div class="shortcuts">'+['guide','qc','shipping'].map(k=>'<a href="'+href(k)+'">'+t[k]+' ↗</a>').join('')+'</div></section><section class="latest">'+heading(t.latest,'spreadsheet',t.all)+chipRow('')+cards(list.slice(0,10))+'<a class="btn more" href="'+href('spreadsheet')+'">'+t.browse+' →</a></section><section class="section">'+heading(t.guide,'guide',t.details)+steps+'</section><section class="section">'+heading(t.articles,'articles',t.details)+stories(articles.slice(0,3))+'</section><section class="section">'+heading(t.faq,'faq',t.details)+faq(all.slice(0,5))+'</section>'
+   const english=lang==='en'
+   title=english?'EastMallBuy Spreadsheet – Finds, QC Photos & Shipping':[t.catalog,t.qc,t.shipping].join(' · ')
+   description=english?'Search '+count+' by brand, category or photo. Compare styles, check available QC photos and open the original Weidian listing or an EastMallBuy link.':count+' · '+t.intro+' '+t.qc+' · '+t.shipping
+   const linked=list.slice(0,10)
+   const schema=structuredData({'@context':'https://schema.org','@graph':[
+    {'@type':'WebSite',name:'EastMallBuy Spreadsheet',url:base+href(),inLanguage:lang,potentialAction:{'@type':'SearchAction',target:base+href('spreadsheet?q={search_term_string}'),'query-input':'required name=search_term_string'}},
+    {'@type':'ItemList',name:t.latest,itemListElement:linked.map((item,i)=>({'@type':'ListItem',position:i+1,name:item.name,url:base+href('product'+item.path)}))}
+   ]})
+   body='<section class="portal"><a class="count" href="'+href('spreadsheet')+'"><i></i>'+count+' ↗</a><h1>EastMallBuy <em>'+t.catalog+'</em></h1><p>'+esc(english?'Find a style by name or photo. Compare prices, check available QC photos and open the listing on EastMallBuy.':t.intro)+'</p>'+search+'<div class="shortcuts">'+['guide','qc','shipping'].map(k=>'<a href="'+href(k)+'">'+t[k]+' ↗</a>').join('')+'</div></section><section class="latest">'+'<nav aria-label="'+esc(t.categories)+'">'+chipRow('')+'</nav>'+heading(t.latest,'spreadsheet',t.all)+cards(linked)+'<a class="btn more" href="'+href('spreadsheet')+'">'+t.browse+' →</a></section><section class="section">'+heading(t.guide,'guide',t.details)+steps+stories([2,4,3].map(i=>articles[i]))+'</section><section class="section" id="em-guides">'+heading(t.articles,'articles',t.details)+'<!--em-reading-->'+stories([0,1,5].map(i=>articles[i]))+'</section><section class="section">'+heading(t.faq,'faq',t.details)+faq(all.slice(0,5))+'</section>'+schema
   }
  }
  return new Response(shell({lang,t,u,body,title,description,href,path,route}),{headers:{'content-type':'text/html;charset=utf-8','cache-control':'public,max-age=60'}})

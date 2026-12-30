@@ -9,8 +9,19 @@ const pages=await parse('/sitemap.xml')
 assert.equal(pages.length,24)
 let total=0
 for(const page of pages){
- const urls=await parse(new URL(page).pathname);assert.equal(urls.length,6394);assert.equal(urls.filter(s=>s.includes('/product/')).length,6364);total+=urls.length
+ const urls=await parse(new URL(page).pathname);const n=urls.filter(s=>s.includes('/product/')).length;assert(n>=7061);assert.equal(urls.length,n+30);total+=urls.length
  const article=urls.find(s=>s.includes('/articles/'))
  const r=await hit(new URL(article).pathname),s=await r.text();assert.equal(r.status,200);assert(!s.includes('noindex'));assert(s.includes('rel="canonical" href="'+article+'"'));assert.equal(s.match(/rel="alternate"/g).length,25)
 }
 console.log(pages.length,total)
+for(const page of pages){
+ const lang=page.match(/sitemap-([a-z]{2})\.xml/)[1]
+ const res=await hit('/'+lang+'/image-search')
+ const html=await res.text()
+ assert.equal(res.status,200)
+ assert.equal((html.match(/id="visual-file"/g)||[]).length,1)
+ assert(html.includes('id="em"')&&html.includes('data-mode="compare"')&&html.includes('data-mode="convert"'))
+ assert(!html.includes('>undefined<'))
+ const cats=html.split('class="em-cats">')[1].split('</div>')[0]
+ assert.equal((cats.match(/<a /g)||[]).length,8)
+}
