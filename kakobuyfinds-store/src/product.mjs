@@ -92,7 +92,11 @@ function productInteractions() {
   const copy=box.querySelector('[data-copy]'),price=box.querySelector('[data-original-usd]'),message=box.querySelector('[data-status]');
   const groups=[...box.querySelectorAll('[data-group]')], skus=JSON.parse(box.querySelector('[data-skus]').textContent);
   const choices=new Map();
-  function changePhoto(src,alt) {main.href=src;photo.src=src;photo.alt=alt;}
+  const fallbacks=[...box.querySelectorAll('.pd-thumbs img,.pd-tile img')].map(i=>i.src);
+  function recover(){const src=fallbacks.shift();if(src)changePhoto(src,photo.alt);else main.hidden=true}
+  photo.addEventListener('error',recover);
+  if(!photo.getAttribute('src')||photo.complete&&!photo.naturalWidth)recover();
+  function changePhoto(src,alt) {main.hidden=false;main.href=src;photo.src=src;photo.alt=alt;}
   for(const panel of box.querySelectorAll('.pd-options')){
     let drag=null, moved=false;
     panel.addEventListener('pointerdown',e=>{moved=false;if(e.pointerType==='mouse'&&e.button===0)drag={y:e.clientY,top:panel.scrollTop}});
@@ -160,7 +164,7 @@ export async function productBody(lang,item,html,path) {
   const name=e(item.localizedName || item.name);
   const nameDisclosure=item.localizedName && item.localizedName!==item.name?'<details class="pd-original"><summary>'+e(t.original)+'</summary><p>'+e(item.name)+'</p></details>':'';
   values.forEach((v,i)=>v.label=/(?:women|men)(?:'s)? style|女款|男款/i.test(v.name)&&/^(?:EU|US|UK|CN)?\s*\d/i.test(v.name)?cleanSize(v.name):cleanSize(translations[i]||v.name));
-  const source=item.images||[], mainImages=source;
+  const source=item.images||[], mainImages=source.length?source:[...new Set(values.map(v=>v.image).filter(Boolean))].slice(0,1);
   const separate=extraProductImages(html,source.slice(1));
   const actions=productAgents(html,id);
   const original='https://weidian.com/item.html?itemID='+id;

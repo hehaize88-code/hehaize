@@ -95,6 +95,14 @@ export default {async fetch(req){
  if(!cats.includes(rest[0])||rest.length!==2||!/^\d+\.html$/.test(rest[1]))return miss()
  const html=await source(path),x={...parseDetail(html),path},images=x.images.filter(photo)
  if(!x.name)return miss()
+ if(!images.length){
+ const cover=html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i)?.[1]
+ if(cover&&/^(?:https:\/\/cnbuycha\.com)?\/(?:uploads|images)\//i.test(cover))images.push(new URL(cover,ORIGIN).href)
+ if(!images.length)try{
+ const card=parseCards(await source('/AllProducts/?q='+encodeURIComponent(x.name))).find(row=>row.path===path&&photo(row.image))
+ if(card)images.push(card.image)
+ }catch{}
+ }
  x.images=images
  x.id=x.original?.match(/itemID=(\d+)/i)?.[1]||x.id
  x.localizedName=(await translate(l,[x.name],'name'))[0]

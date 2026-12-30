@@ -47,7 +47,7 @@ export function panel(l,t,z,base,camera){
 function client(c){
  const el=id=>document.getElementById('k'+id),d=el('f'),q=el('input'),results=el('results'),file=el('file'),drop=el('drop')
  let timer,abort,selected=-1,mode=''
- const items=()=>[...d.querySelectorAll('.kscroll a,.kscroll button')].filter(e=>e.offsetWidth)
+ const items=()=>{const hits=[...results.querySelectorAll('a')];return hits.length?hits.sort((a,b)=>Number(!!b.querySelector('img'))-Number(!!a.querySelector('img'))):[...d.querySelectorAll('#kdefault a,#kdefault button,#kdrop,#kpaste')].filter(e=>e.offsetWidth)}
  const mark=()=>{selected=-1;d.querySelectorAll('.picked').forEach(a=>a.classList.remove('picked'))}
  const button=(s,href,external=false)=>{
  const a=document.createElement('a');a.textContent=s;a.href=href
@@ -93,7 +93,7 @@ function client(c){
  const html=await r.text();if(ctl.signal.aborted)return
  const doc=document.createElement('template');doc.innerHTML=html
  const rows=[...doc.content.querySelectorAll('main .grid a')].slice(0,5)
- if(!rows.length)results.append(document.createTextNode(c.empty))
+ if(selected>=0)mark();if(!rows.length)results.append(document.createTextNode(c.empty))
  for(const row of rows){
  const path=row.getAttribute('href')
  if(!path?.startsWith(c.base+'product/'))continue
@@ -112,13 +112,13 @@ function client(c){
  document.querySelectorAll('.kopen,form:has(input[name=q])').forEach(e=>{
  e.addEventListener('click',ev=>{ev.preventDefault();if(!d.open)open(e.querySelector('input')?.value||'');if(ev.target.closest('.cam'))file.click()})
  if(e.tagName==='FORM'){
- e.querySelector('input').onpointerdown=ev=>{ev.preventDefault();open(ev.target.value)}
+ e.querySelector('input').onpointerdown=ev=>{if(ev.pointerType==='mouse'){ev.preventDefault();open(ev.target.value)}}
  e.onsubmit=ev=>{ev.preventDefault();open(e.querySelector('input').value)}
  e.querySelector('input').onfocus=()=>{if(!d.open&&document.activeElement.matches(':focus-visible')){e.querySelector('input').blur();open(e.querySelector('input').value)}}
  }
  })
  function go(){
- const a=selected>=0?items()[selected]:results.querySelector('a')
+ const a=selected>=0?d.querySelector('.picked'):results.querySelector('a')
  if(a)a.click();else q.focus()
  }
  el('go').onclick=go
