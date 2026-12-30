@@ -1,5 +1,6 @@
-function launchVisualSearch() {
-  const el=id=>document.getElementById('visual-'+id);
+function launchVisualSearch(prefix) {
+  const el=id=>document.getElementById(prefix+id);
+  if(!el('labels'))return;
   const words=JSON.parse(el('labels').textContent);
   const lang=document.documentElement.lang;
   let active,selected;
@@ -7,7 +8,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||['qcfinder.eu','r2.qcitems.com','qc-checker.com'].includes(u.hostname)||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';
   }
@@ -77,6 +78,7 @@ function launchVisualSearch() {
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
   drop.ondragleave=()=>drop.classList.remove('over');
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');search(e.dataTransfer.files[0])};
-  document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
+  document.addEventListener('paste',e=>{if(!!document.querySelector('#finder[open]')!==(prefix==='panel-'))return;const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
 }
-launchVisualSearch();
+launchVisualSearch('visual-');
+launchVisualSearch('panel-');

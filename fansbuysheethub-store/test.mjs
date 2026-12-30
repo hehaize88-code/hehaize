@@ -15,3 +15,11 @@ for(let p of ['/en/guide/','/zh/articles/first-order/','/en/image-search/']){
  let r=await get(p);assert.equal(r.status,200);let h=await r.text();assert(h.includes('rel="canonical" href="'+url+p+'"'));assert(!h.includes('noindex'));assert.equal(h.match(/hreflang=/g).length,25)
 }
 console.log(links.length,'unique URLs')
+for (const l of 'en zh de fr es it nl pt pl ro sv da fi el cs hu bg sk hr ja ko vi th id'.split(' ')) {
+ const html=await (await get('/'+l+'/image-search/')).text()
+ const panel=html.split('<dialog id="finder"')[1]?.split('</dialog>')[0]
+ assert(panel && !panel.includes('undefined'),l)
+ assert.equal(panel.split('class="fCats">')[1].split('</div>')[0].match(/<a href/g).length,8)
+ assert(html.includes('id="visual-file"')&&html.includes('id="panel-file"'))
+ new Function(html.split('</dialog><script>')[1].split('</script>')[0])
+}

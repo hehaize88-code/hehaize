@@ -14,5 +14,5 @@ for(let file of fs.readdirSync('src/content')){
 }
 if(Object.keys(readingBundles).length!==24)throw Error('locales');
 const vars={paths:JSON.parse(fs.readFileSync('paths.json')),readingBundles,editorialNav,css:get('theme.css'),logoPNG:bin('logo.png'),favicon:bin('favicon.png'),seed:JSON.parse(get('rates.json')),visualLibrary:get('visual-library.mjs'),visualClient:get('visual-client.js')};
-const code=Object.entries(vars).map(([k,v])=>'const '+k+'='+JSON.stringify(v)+';').concat(['data.js','currency.js','localization.js','detail.js','visual.js','editorial.js','production.js','worker.js'].map(get)).join('\n');
+const code=Object.entries(vars).map(([k,v])=>'const '+k+'='+JSON.stringify(v)+';').concat(['data.js','currency.js','localization.js','detail.js','visual.js','editorial.js','production.js','panel.js','worker.js'].map(get)).join('\n');
 fs.mkdirSync('dist/server',{recursive:true});fs.writeFileSync('dist/server/index.js',code);
