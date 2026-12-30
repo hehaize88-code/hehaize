@@ -52,7 +52,7 @@ function add(tag,label,href){
 function display(k){
  reset();mode=k;tool.hidden=false;tool.replaceChildren()
  const v=q.value.trim(),id=item(v)
- if(tracking(v)){add('a',words[19]+' ↗','https://t.17track.net/en#nums='+encodeURIComponent(v));return}
+ if(tracking(v)){mode=0;add('a',words[19]+' ↗','https://t.17track.net/en#nums='+encodeURIComponent(v));return}
  add('h4',words[k]);add('small',words[k===7?22:31])
  if(id){
  const src='https://weidian.com/item.html?itemID='+id,u=encodeURIComponent(src)
@@ -71,7 +71,7 @@ function display(k){
  add('button','← '+words[11]).onclick=()=>{reset();q.focus()}
 }
 d.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{display(+b.dataset.mode);q.focus();d.scrollTop=0})
-q.oninput=()=>{clear();note.textContent='';if(mode||tracking(q.value.trim())||/^https?:/i.test(q.value.trim())&&item(q.value.trim()))display(mode||8);else reset()}
+q.oninput=()=>{clear();note.textContent='';if(!q.value.trim()){reset();return}if(mode||tracking(q.value.trim())||/^https?:/i.test(q.value.trim())&&item(q.value.trim()))display(mode||8);else reset()}
 $('.field').onsubmit=e=>{
  e.preventDefault();const v=q.value.trim()
  if(!v){note.textContent=words[32];q.focus();return}
@@ -918,7 +918,7 @@ const register='https://www.usfans.com/register';
 const decode=s=>String(s??'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=s=>decode(String(s??'').replace(/<[^>]+>/g,'')).trim();
-function media(s){try{const u=new URL(decode(s),origin);return u.origin===origin ? u.href:''}catch{return ''}}
+function media(s){try{const u=new URL(decode(s),origin);return (u.origin===origin||u.origin==='https://qcfinder.eu'&&/^\/(p|qc)\/\d+(?:_\d+)?\.webp$/i.test(u.pathname)) ? u.href:''}catch{return ''}}
 const productPath=/^\/[a-z-]+\/\d+\.html$/;
 async function read(path){const res=await fetch(origin+path,{cf:{cacheTtl:180,cacheEverything:true},signal:AbortSignal.timeout(18000)});if(!res.ok)throw new Error(String(res.status));return res.text()}
 function cards(h){return [...h.matchAll(/<article\b[^>]*class="[^"]*product-card[^"]*"[^>]*>([\s\S]*?)<\/article>/g)].map(([,s])=>({path:s.match(/href="([^"]+)"/)?.[1],name:text(s.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1]),img:media(s.match(/<img[^>]*src="([^"]+)"/)?.[1]),price:s.match(/class="product-price"[^>]*>([\d.]+)/)?.[1]})).filter(p=>productPath.test(p.path)&&p.name)}
@@ -1878,7 +1878,7 @@ if(route==='/brand.webp')return asset(logoURL)
 if(route==='/favicon.png'||route==='/favicon.ico'){const r=await asset(iconURL);return r.ok?r:Response.redirect(iconURL,302)}
 if(route==='/exchange-rates.json')return ratesResponse()
 if(route.startsWith('/_visual/'))return visualResponse(request)
-if(route==='/sample.jpg'){const first=cards(await read('/AllProducts/?page=1'))[0];return asset(first.img)}
+if(route==='/sample.jpg'){const first=cards(await read('/AllProducts/?page=1')).find(x=>x.img);return first?await asset(first.img):new Response('Unavailable',{status:404})}
 if(route==='/image-search')return layout(imageSearchPage(l).replace('<p role="status"','<button class="outline" style="color:#1747ad;margin:12px 0" id="sample"><img src="/sample.jpg" width=42 height=42 alt="">'+e(t[11])+' · '+e(imageSearchLabel(l))+'</button><p role="status"'))
 if(route==='/articles'||route==='/faq')return layout((await library(l,link,route.slice(1))).replace('<h2>','<h1 style="font-size:32px">').replace('</h2>','</h1>'))
 if(route==='/guide')return Response.redirect(u.origin+'/articles?lang='+l,302)
