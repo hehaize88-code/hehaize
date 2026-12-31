@@ -942,8 +942,8 @@ export default {async fetch(req,env){
  if(u.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n')
  if(u.pathname==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html')
  if(u.pathname==='/sitemap.xml'){
- const file=await env.ASSETS.fetch(new URL('/sitemap.xml',root))
- return new Response(file.ok?file.body:siteMap(),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=1800'}})
+ const {paths}=await catalogRelease()
+ return new Response(siteMap(paths),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=1800'}})
  }
  if(/^\/visual\/([0-9]|1[0-5])\.bin$/.test(u.pathname)){
  const r=await env.ASSETS.fetch(new URL(u.pathname,root))
@@ -955,7 +955,9 @@ export default {async fetch(req,env){
  let r=await fetch('https://open.er-api.com/v6/latest/USD',{cf:{cacheEverything:true,cacheTtl:18000},signal:AbortSignal.timeout(4500)})
  let fx=await r.json();if(!fx.rates?.USD)throw Error()
  return json({rates:fx.rates,time:fx.time_last_update_unix},10800)}
- if(u.pathname==='/index')return json(ids,600)
+ if(u.pathname==='/index')return json(a.get('v')==='4'?ids:(await catalogRelease()).paths,180)
+ if(u.pathname==='/image-release')return json(visualRelease(await catalogRelease()),90)
+ if(/^\/image-update\/[a-f0-9]{64}$/.test(u.pathname))return await serveUpdate(u.pathname.split('/').pop())
  if(/^\/fingerprints\/([0-9]|1[0-5])$/.test(u.pathname)){const r=await env.ASSETS.fetch(new URL(u.pathname+'.gz',u));if(!r.ok)throw Error();return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':'application/octet-stream','Cache-Control':'public,max-age=86400'}})}
  if(u.pathname==='/logo.svg'||u.pathname==='/favicon.svg')return new Response(u.pathname==='/logo.svg'?brand:icon,{headers:{'content-type':'image/svg+xml','cache-control':'public,max-age=86400'}})
  if(u.pathname!=='/'||a.has('article')&&i<0)return new Response('404',{status:404})
@@ -1053,6 +1055,16 @@ function client(){
  box.innerHTML=groups.map((g,i)=>'<div class="label">'+e(g.name)+' <b id="chosen'+i+'"></b></div><div class="opts" data-idx="'+i+'">'+g.values.map((v,j)=>{
  if(v.image&&String(hash(v.image))===match){hit=v;idx=i}
  return '<button type="button" data-key="'+v.id+'" title="'+e(v.label)+'" aria-label="'+e(v.label)+'">'+(v.image?'<img loading="lazy" src="'+e(v.image)+'" alt="'+e(v.label)+'">':e(v.label))+'</button>'}).join('')+'</div>').join('')
+ const broken=new Set()
+ function lost(img){
+  broken.add(img.src)
+  img.parentElement.textContent=img.alt
+  if(broken.has($('#big').src))$('#big').src=x.img
+ }
+ for(const img of box.querySelectorAll('img')){
+  img.onerror=()=>lost(img)
+  if(img.complete&&!img.naturalWidth)lost(img)
+ }
  if(hit&&!selected[idx])selected[idx]=hit.id
  function update(){
  let names=[],prior=[]
@@ -1060,13 +1072,13 @@ function client(){
  const v=g.values.find(v=>v.id===selected[i]&&skus.some(s=>s.attrs.includes(v.id)&&prior.every(a=>s.attrs.includes(a))))
  all('[data-idx="'+i+'"] button').forEach(b=>{b.disabled=!skus.some(s=>s.attrs.includes(b.dataset.key)&&prior.every(a=>s.attrs.includes(a)));b.setAttribute('aria-pressed',String(b.dataset.key===v?.id))})
  $('#chosen'+i).textContent=v?.label||''
- if(v){prior.push(v.id);names.push(v.name);if(v.image)$('#big').src=v.image}else selected[i]=''
+ if(v){prior.push(v.id);names.push(v.name);$('#big').src=v.image&&!broken.has(v.image)?v.image:x.img}else selected[i]=''
  })
  const exact=prior.length===groups.length&&skus.find(s=>s.attrs.length===prior.length&&prior.every(a=>s.attrs.includes(a)))
  copy.disabled=!x.original||!!prior.length&&!exact
  copy.textContent=exact?t[62]:prior.length?t[63]:t[61]
  copy.dataset.url=x.original
- if(exact){copy.dataset.url=x.original+'#sku_'+x.id+'_'+encodeURIComponent(names.join(' / ')).replaceAll('_','%5F')+'_'+exact.id;if(exact.image)$('#big').src=exact.image}
+ if(exact){copy.dataset.url=x.original+'#sku_'+x.id+'_'+encodeURIComponent(names.join(' / ')).replaceAll('_','%5F')+'_'+exact.id;if(exact.image&&!broken.has(exact.image))$('#big').src=exact.image}
  if(prior.length)params.set('options',selected.join(','));else params.delete('options')
  history.replaceState(null,'','?'+params)
  }
@@ -1165,12 +1177,41 @@ function distance(b,o,f){
  }
  return .7*Math.sqrt(d/48)/31+.3*h/64
 }
-function scan(b,f,scores,keys,urls,photos){
+function packUpdate(rows,byPath){
+ const urls=[],b=new Uint8Array(rows.reduce((n,[,a])=>n+a.length*32,0)),v=new DataView(b.buffer)
+ for(const [path,images] of rows){
+ const pid=byPath.get(path)
+ if(pid==null||pid>=32768)throw Error()
+ for(const [u,h,c,kind] of images){
+ if(kind!=='source'&&kind!=='style')continue
+ if(!/^https:\/\/(cnbuycha\.com|qcfinder\.eu|r2\.qcitems\.com|si\.geilicdn\.com)\//.test(u))throw Error()
+ const o=urls.length*32,rgb=atob(c)
+ urls.push(u)
+ v.setUint16(o,pid+(h.length===17?32768:0),true)
+ let hash=0
+ for(let j=0;j<u.length;j++)hash=(Math.imul(hash,31)+u.charCodeAt(j))>>>0
+ v.setUint32(o+2,hash,true)
+ for(let j=0;j<8;j++)b[o+6+j]=parseInt(h.slice(-16).slice(2*j,2*j+2),16)
+ for(let j=0;j<48;j++){
+ const bit=3*j,pos=o+14+(bit>>3),val=(rgb.charCodeAt(j)>>2)<<(bit%8)
+ b[pos]|=val
+ if(bit%8>5)b[pos+1]|=val>>8
+ }
+ }
+ }
+ return {urls,b:b.subarray(0,urls.length*32)}
+}
+function scan(b,f,scores,keys,urls,photos,gone){
+ let processed=0
  const view=new DataView(b.buffer,b.byteOffset,b.byteLength)
  for(let o=0;o<b.length;o+=32){
- const i=view.getUint16(o,true)&32767,score=distance(b,o,f)
+ const i=view.getUint16(o,true)&32767
+ if(gone?.[i])continue
+ processed++
+ const score=distance(b,o,f)
  if(score<scores[i]){scores[i]=score;keys[i]=view.getUint32(o+2,true);photos[i]=urls[o/32]}
  }
+ return processed
 }
 function visual(firstFile){
  main.innerHTML='<h1>'+t[52]+'</h1><label id="drop">'+ico('camera')+'<h2>'+t[54]+'</h2><p>'+t[55]+'</p><span class="btn">'+t[53]+'</span><input type="file" accept="image/*"><img hidden></label><p role="status" id="status"></p><progress value="0" max="150033" hidden></progress><section id="matches" class="grid"></section>'
@@ -1182,27 +1223,42 @@ function visual(firstFile){
  status.textContent=t[55];results.innerHTML='';progress.hidden=false;progress.value=0
  try{
  let image=$('#drop img');image.src=object;image.hidden=false;await image.decode()
- const f=imageFeatures(image),paths=await api('/index?v=4'),scores=new Float64Array(paths.length).fill(Infinity),keys=new Uint32Array(paths.length),photos=[]
+ const f=imageFeatures(image),release=await api('/image-release'),{paths,extra,skip,alternatives}=release,scores=new Float64Array(paths.length).fill(Infinity),keys=new Uint32Array(paths.length),photos=[]
+ progress.max=release.source+release.styles
+ const byPath=new Map(paths.map((p,i)=>[p,i]))
+ const gone=new Uint8Array(paths.length)
+ for(const [a,b] of skip)gone.fill(1,a,b)
  let cursor=0,failed=0
  await Promise.all(Array.from({length:4},async()=>{
- while(cursor<16&&seq===serial&&results.isConnected){
+ while(cursor<16+extra.length&&seq===serial&&results.isConnected){
  const k=cursor++
  for(let n=0;n<2;n++)try{
- let r=await fetch('/visual/'+k+'.bin?v=4',{signal:AbortSignal.timeout(20000),cache:n?'reload':'default'})
+ let r=await fetch(k<16?'/visual/'+k+'.bin?v=4':'/image-update/'+extra[k-16].sha256,{signal:AbortSignal.timeout(20000),cache:n?'reload':'default'})
  if(!r.ok)throw Error()
  let buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ if(seq!==serial||!results.isConnected)return
+ let processed=0
+ if(k>=16){
+ const rows=JSON.parse(new TextDecoder().decode(buf))
+ const chunk=packUpdate(rows,byPath)
+ scan(chunk.b,f,scores,keys,chunk.urls,photos)
+ processed=chunk.urls.length
+ }else{
  let size=new DataView(buf).getUint32(0,true),b=new Uint8Array(buf,4,size)
  let urls=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4+size)))
  if(!size||size!==urls.length*32)throw Error()
  if(seq!==serial||!results.isConnected)return
- scan(b,f,scores,keys,urls,photos);progress.value+=b.length/32;status.textContent=t[56]+' · '+progress.value.toLocaleString(lang)+' / '+progress.max.toLocaleString(lang);break
+ processed=scan(b,f,scores,keys,urls,photos,gone)
+ }
+ progress.value+=processed;status.textContent=t[56]+' · '+progress.value.toLocaleString(lang)+' / '+progress.max.toLocaleString(lang);break
  }catch{if(n)failed++}
  }
  }))
  if(seq!==serial||!results.isConnected)return
- const best=Array.from(scores.keys()).filter(i=>isFinite(scores[i])).sort((a,b)=>scores[a]-scores[b]).slice(0,24)
+ if(progress.value!==progress.max||scores.filter(isFinite).length!==release.products)failed++
+ const best=Array.from(scores.keys()).filter(i=>paths[i]&&isFinite(scores[i])).sort((a,b)=>scores[a]-scores[b]).slice(0,24)
  status.textContent=(failed?t[58]+' · ':'')+t[57]+' · '+t[56]+' '+progress.value.toLocaleString(lang)
- items=best.map(i=>({path:paths[i],match:keys[i],img:photos[i],name:t[7+cats.indexOf(paths[i].split('/')[1])]}))
+ items=best.map(i=>({path:paths[i],match:keys[i],img:alternatives[photos[i]]||photos[i],name:t[7+cats.indexOf(paths[i].split('/')[1])]}))
  results.innerHTML=items.map((x,j)=>'<div id="hit'+j+'">'+card(x,j)+'</div>').join('')
  let cursorHit=0
  await Promise.all(Array.from({length:6},async()=>{while(cursorHit<best.length&&seq===serial&&results.isConnected){
@@ -1232,8 +1288,8 @@ function visual(firstFile){
 const ids=[]; // Replaced with validated source paths during build.
 
 export {ids}
-export function siteMap(){
+export function siteMap(paths=ids){
  const root='https://joyagoofindshub.site/'
- const urls=[...Object.keys(menus).flatMap(k=>[k==='en'?'':'?lang='+k,...['v=articles','v=faq','v=image','v=categories','p=1',...slugs.map(s=>'article='+s)].map(x=>'?lang='+k+'&'+x)]),...cats.slice(1).map((_,i)=>'?lang=en&c='+(i+1)+'&p=1'),...ids.map(path=>'?lang=en&item='+encodeURIComponent(path))]
+ const urls=[...Object.keys(menus).flatMap(k=>[k==='en'?'':'?lang='+k,...['v=articles','v=faq','v=image','v=categories','p=1',...slugs.map(s=>'article='+s)].map(x=>'?lang='+k+'&'+x)]),...cats.slice(1).map((_,i)=>'?lang=en&c='+(i+1)+'&p=1'),...paths.map(path=>'?lang=en&item='+encodeURIComponent(path))]
  return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(x=>'<url><loc>'+root+x.replaceAll('&','&amp;')+'</loc></url>').join('')+'</urlset>'
 }

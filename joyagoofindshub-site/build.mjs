@@ -1,16 +1,23 @@
+import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {gzipSync,gunzipSync} from 'node:zlib'
 const read=f=>readFileSync(f,'utf8')
 mkdirSync('dist',{recursive:true})
 mkdirSync('public/visual',{recursive:true})
+const base=JSON.parse(read('baseline.json'))
 const rows=new Map(),ids=[]
 for(const name of readdirSync('search-data').filter(n=>n.endsWith('.bin')).sort()){
+ const shard=base.shards[parseInt(name)]
+ if(shard.sha256!==createHash('sha256').update(readFileSync('search-data/'+name)).digest('hex'))throw Error(name)
+ shard.start=ids.length
  for(const [path,images] of JSON.parse(gunzipSync(readFileSync('search-data/'+name)))){
   const included=images.filter(x=>['source','style'].includes(x[3]))
   if(!included.length||rows.has(path)||!/^\/[a-z-]+\/\d+\.html$/.test(path))throw Error(path)
   rows.set(path,included);ids.push(path)
  }
+ shard.end=ids.length
 }
+if(base.catalogCount!==ids.length||base.shards.some(s=>!s.end))throw Error("Missing shard")
 const total=[...rows.values()].reduce((s,a)=>s+a.length,0)
 let pid=0,n=0
 for(let i=0;i<16;i++){
@@ -43,7 +50,7 @@ const client=raw.slice(start,end).replaceAll('150033',String(total))
 new Function('('+client+')')
 const worker=raw.slice(0,start)+raw.slice(end).replace(/^const ids=.*$/m,()=> 'const ids='+JSON.stringify(ids)+';')
 const inline={finderStyle:read('finder.css'),finderScript:read('finder-client.js'),clientScript:client}
-const js=['analytics.js','articles.js','titles.js','finder.js'].map(read).join('\n')+'\n'+Object.entries(inline).map(([k,v])=>'const '+k+'='+JSON.stringify(v)).join('\n')+'\n'+worker
+const js='const manifestData='+JSON.stringify(base)+';\n'+['sync.js','analytics.js' ,'articles.js','titles.js','finder.js'].map(read).join('\n')+'\n'+Object.entries(inline).map(([k,v])=>'const '+k+'='+JSON.stringify(v)).join('\n')+'\n'+worker
 writeFileSync('dist/index.js',js)
 const {siteMap}=await import('./dist/index.js')
 const xml=siteMap()
