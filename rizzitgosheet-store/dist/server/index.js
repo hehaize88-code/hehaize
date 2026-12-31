@@ -87,7 +87,7 @@ header .rg-open{font-size:18px;line-height:1;color:inherit;background:transparen
    input.focus();input.select();scroll.scrollTop=0
    suggest()
  }
- function reset(){mode='';input.placeholder=ph;msg.replaceChildren();images.hidden=true;active=null}
+ function reset(){active?.classList.remove('chosen');mode='';input.placeholder=ph;msg.replaceChildren();images.hidden=true;active=null}
  function go(v){
    const q=v.trim()
    if(!q)return mode?suggest():location.assign(base)
@@ -112,7 +112,7 @@ header .rg-open{font-size:18px;line-height:1;color:inherit;background:transparen
  }
  function action(text,url){
    const a=document.createElement(url?'a':'button')
-   if(url){a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer nofollow'}}
+   if(url){a.href=url;if(a.origin!==location.origin){a.target='_blank';a.rel='noopener noreferrer nofollow'}}
    a.textContent=text;msg.append(a);return a
  }
  function suggest(){
@@ -137,7 +137,7 @@ header .rg-open{font-size:18px;line-height:1;color:inherit;background:transparen
    }else if(mode){msg.textContent=hint}
    else{
      action(search+' · '+q,base+'?q='+encodeURIComponent(q))
-     for(const x of d.querySelectorAll('.finder-cats a,.finder-chips a'))if(x.textContent.toLowerCase().includes(q.toLowerCase()))action(x.textContent,x.href)
+     for(const x of d.querySelectorAll('.finder-cats a,.finder-chips a'))if(x.textContent.toLowerCase().includes(q.toLowerCase())&&new URL(x.href).searchParams.get('q')!==q)action(x.textContent,x.href)
    }
  }
  async function photo(file){
@@ -188,7 +188,7 @@ header .rg-open{font-size:18px;line-height:1;color:inherit;background:transparen
    if(e.isComposing)return
    if(e.key==='Enter'&&active&&e.target===input){e.preventDefault();active.click();return}
    if(!['ArrowDown','ArrowUp'].includes(e.key))return
-   e.preventDefault();const list=[...scroll.querySelectorAll('a,button')].filter(x=>x.offsetHeight)
+   e.preventDefault();const list=[...scroll.querySelectorAll('a,button')].filter(x=>x.offsetHeight).sort((a,b)=>Number(msg.contains(b))-Number(msg.contains(a)))
    const i=list.indexOf(active)
    active?.classList.remove('chosen')
    active=list[(i<0?(e.key==='ArrowDown'?0:list.length-1):i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length]
