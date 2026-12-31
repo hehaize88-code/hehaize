@@ -123,7 +123,7 @@ export async function compactSearch(manifest, query, get, onProgress, limit, inc
             best = {score, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
           }
         }
-        if(best)matches.push(best);
+        if(!best)throw Error('No searchable image');matches.push(best);
         count += images.length;
       }
       if (count !== shard.count) throw Error('Incomplete image shard');
@@ -132,7 +132,7 @@ export async function compactSearch(manifest, query, get, onProgress, limit, inc
     }
   }
   await Promise.all(Array.from({length:7},lane));
-  if (loaded !== manifest.indexedImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
+  if (searched!==manifest.galleryImageCount+(includeStyles?manifest.styleImageCount:0)||loaded !== manifest.indexedImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
   matches.sort((a,b) => a.score-b.score || a.p.path.localeCompare(b.p.path));
   const weak = !matches.length || matches[0].score > .24;
   const items = weak ? matches.slice(0,6) : matches.filter(x => x.score <= Math.min(.24, matches[0].score + .075)).slice(0,limit);
@@ -188,7 +188,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||['qcfinder.eu','r2.qcitems.com','qc-checker.com'].includes(u.hostname)||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';
   }

@@ -212,7 +212,7 @@ function initFinder(w){
   if(section){box.close();section.scrollIntoView()}
   else if(!results.children.length){
    results.append(document.querySelector('#finder-image').content.cloneNode(true))
-   import('/_visual/search.mjs?v=36').catch(()=>link(sheet.replace('spreadsheet','image-search'),box.dataset.fail))
+   import('/_visual/search.mjs?v=37').catch(()=>link(sheet.replace('spreadsheet','image-search'),box.dataset.fail))
   }
   const dt=new DataTransfer();dt.items.add(file)
   const target=document.getElementById('visual-file');target.files=dt.files;target.dispatchEvent(new Event('change'))

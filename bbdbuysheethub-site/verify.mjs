@@ -34,7 +34,7 @@ const url='https://bbdbuysheethub.site'
 const xml=await (await app.fetch(new Request(url+'/sitemap.xml'))).text()
 const links=[...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m=>m[1])
 assert.equal(links.length,new Set(links).size)
-assert.equal(links.filter(x=>x.includes('/product/')).length,6364)
+assert.equal(links.filter(x=>x.includes('/product/')).length,json("index.json").catalogCount)
 assert(links.every(x=>x.startsWith(url+'/')))
 assert.equal((await app.fetch(new Request('http://www.bbdbuysheethub.site/'))).headers.get('location'),url+'/en/')
 console.log(links.length,'URLs verified')

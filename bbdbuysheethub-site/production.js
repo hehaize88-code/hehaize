@@ -1,19 +1,17 @@
 const apex='bbdbuysheethub.site',site='https://'+apex
 const gaId='G-PD3QK9R1LM',bingToken='5C3F81E3632C3A1AB9E5CF1F80D171BD'
 const contentPaths=['','spreadsheet/','categories/','image-search/','faq/','articles/',...stories.map(x=>'articles/'+x.slug+'/')]
-let sitemapXML
-function serveMap(){
- if(!sitemapXML){
+async function serveMap(){
+ const {paths}=await loadIndex()
  const pages=[]
  for(const lang of Object.keys(locales)){
   for(const part of contentPaths)pages.push('/'+lang+'/'+part)
   for(const c of categories.slice(1))pages.push('/'+lang+'/spreadsheet/?cat='+c)
  }
- for(const [category,ids] of Object.entries(pathsByCategory))for(const id of ids)pages.push('/en/product/'+category+'/'+id+'.html')
- for(let n=2;n<=Math.ceil(manifestData.catalogCount/60);n++)pages.push('/en/spreadsheet/?page='+n)
- sitemapXML='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(p=>'<url><loc>'+site+p+'</loc></url>').join('\n')+'\n</urlset>'
- }
- return new Response(sitemapXML,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=900'}})
+ for(const path of paths)pages.push('/en/product'+path)
+ for(let n=2;n<=Math.ceil(paths.length/60);n++)pages.push('/en/spreadsheet/?page='+n)
+ const sitemapXML='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(p=>'<url><loc>'+site+p+'</loc></url>').join('\n')+'\n</urlset>'
+ return new Response(sitemapXML,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=300'}})
 }
 function primary(u){
  const p=u.pathname

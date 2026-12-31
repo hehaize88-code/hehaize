@@ -25,7 +25,7 @@ function link(value) {
 
 function media(tag) {
   const url = link(attribute(tag, 'src'));
-  return (url?.origin === origin || url?.hostname === 'si.geilicdn.com') ? url.href : '';
+  return (url?.origin === origin || url && !url.port && ['si.geilicdn.com','qcfinder.eu','r2.qcitems.com','qc-checker.com'].includes(url.hostname)) ? url.href : '';
 }
 
 const livePages=new Map()

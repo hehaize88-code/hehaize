@@ -7,7 +7,7 @@ const visualLabels = {"en":["Search by image","Search product, detail and style 
 
 const visualPrefix = '/_visual';
 for(const [code,rows] of Object.entries(extraLocales))visualLabels[code]=rows[3].split('|');
-const visualRepo = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net';
+const visualRepo = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/hipobuysheethub-site/published';
 
 
 export function imageSearchLabel(lang) {
@@ -16,37 +16,53 @@ export function imageSearchLabel(lang) {
 
 export function imageSearchPage(lang) {
   const words=visualLabels[lang] || visualLabels.en;
-  return '<section class="vis" data-styles="true" data-count-label="Σ" data-photo-label="▧"><small id="visual-coverage"></small><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=36"></script></section>';
+  return '<section class="vis" data-styles="true" data-count-label="Σ" data-photo-label="▧"><small id="visual-coverage"></small><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=37"></script></section>';
 }
 
-let visualNamesCache;
-export async function visualResponse(request,env) {
-  const u=new URL(request.url),pathname=u.pathname.slice(visualPrefix.length);
-  if(pathname==='/search.mjs')return new Response(visualClient,{headers:{'Content-Type':'text/javascript;charset=utf-8','Cache-Control':'public,max-age=120'}});
-  if(pathname==='/catalog-image-index.json')return Response.json(manifestData);
-  if(pathname==='/names'){
-    const lang=u.searchParams.get('lang')||'en';
-    const paths=u.searchParams.getAll('path').slice(0,24);
-    if(!paths.length || !Object.hasOwn(visualLabels,lang) || paths.some(p=>!/^\/[a-z0-9-]+\/\d+\.html$/.test(p)))return new Response('',{status:400});
-    if(!visualNamesCache || Date.now()-visualNamesCache.time>300000){
-      try{
-        const response=await fetch(visualRepo+manifestData.titles.url);
-        if(!response.ok)throw Error('Titles unavailable');
-        visualNamesCache={time:Date.now(),titles:await response.json()};
-      }catch{if(!visualNamesCache)return new Response('',{status:503})}
-    }
-    const titles=paths.map(p=>Object.hasOwn(visualNamesCache.titles,p)?visualNamesCache.titles[p]:'');
-    return Response.json(await translateNames(titles,lang,{remote:remoteTranslation,paths}),{headers:{'Cache-Control':'public,max-age=3600'}});
-  }
-  const manifest=pathname==='/catalog-image-index.json';
-  if(!manifest && !/^\/assets\/visual-index\/[a-f0-9]{16}\/(?:titles\.json|\d{1,4}\.bin)$/.test(pathname))return new Response('',{status:404});
-  for(const base of [visualRepo,'https://cdn.jsdelivr.net/gh/hehaize88-code/hehaize@main/cssbuychina-net']){
-    try{
-      const response=await fetch(base+pathname,{headers:{Accept:'*/*'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':manifest?300:604800,'400-599':0}}});
-      if(!response.ok || (response.headers.get('Content-Type')||'').includes('text/html'))continue;
-      const headers={'Content-Type':pathname.endsWith('.bin')?'application/octet-stream':'application/json','Cache-Control':manifest?'public,max-age=120':'public,max-age=604800,immutable'};
-      return new Response(response.body,{headers});
-    }catch{}
-  }
-  return new Response('',{status:503,headers:{'Retry-After':'2'}});
+// The scheduled cnbuycha feed atomically publishes verified immutable shards.
+const visualMirror='https://cdn.jsdelivr.net/gh/hehaize88-code/hehaize@main/hipobuysheethub-site/published'
+const visualAsset=/^\/assets\/visual-index\/[a-f0-9]{16}\/(?:titles\.json|\d{1,4}\.bin)$/
+let latestIndex
+async function readFeed(path,mutable=false){
+ for(const host of [visualRepo,visualMirror]){
+  try{
+   const r=await fetch(host+path,{signal:AbortSignal.timeout(7500),cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':mutable?180:604800,'400-599':0}}})
+   if(r.ok&&!/html/i.test(r.headers.get('content-type')||''))return r
+  }catch{}
+ }
+ throw Error('Feed unavailable')
+}
+async function loadIndex(){
+ if(latestIndex&&Date.now()-latestIndex.time<180000)return latestIndex
+ try{
+  const manifest=await (await readFeed('/catalog-image-index.json',true)).json()
+  const n=manifest.catalogCount
+  if(manifest.source!==origin||manifest.version!==3||manifest.descriptorAlgorithm!=='compact-rgb-dhash'||n<6000||n!==manifest.indexedProductCount||!manifest.includesStyles||!manifest.shards.length||manifest.shards.some(s=>!visualAsset.test(s.url)||!s.url.endsWith('.bin')||!s.count)||manifest.shards.reduce((v,s)=>v+s.count,0)!==manifest.indexedImageCount||!visualAsset.test(manifest.titles.url)||!manifest.titles.url.endsWith('titles.json')||!(Date.parse(manifest.updatedAt)>=Date.parse(latestIndex?.manifest.updatedAt||manifestData.updatedAt)))throw Error('Invalid image manifest')
+  const bytes=await (await readFeed(manifest.titles.url)).arrayBuffer()
+  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+  if(sha!==manifest.titles.sha256)throw Error('Title integrity')
+  const names=JSON.parse(new TextDecoder().decode(bytes)),paths=Object.keys(names)
+  if(paths.length!==n||paths.some(path=>!productPath.test(path)||!names[path]))throw Error('Invalid routes')
+  latestIndex={manifest,names,paths,time:Date.now()}
+  return latestIndex
+ }catch{
+  return latestIndex||{manifest:manifestData,paths:Object.entries(pathsByCategory).flatMap(([cat,ids])=>ids.map(id=>'/'+cat+'/'+id+'.html'))}
+ }
+}
+export async function visualResponse(request){
+ const u=new URL(request.url),pathname=u.pathname.slice(visualPrefix.length)
+ if(pathname==='/search.mjs')return new Response(visualClient,{headers:{'Content-Type':'text/javascript;charset=utf-8','Cache-Control':'public,max-age=120'}})
+ if(pathname==='/catalog-image-index.json')return Response.json((await loadIndex()).manifest,{headers:{'Cache-Control':'public,max-age=90'}})
+ if(pathname==='/names'){
+  const lang=u.searchParams.get('lang')||'en',paths=u.searchParams.getAll('path').slice(0,24)
+  if(!paths.length||!Object.hasOwn(visualLabels,lang)||paths.some(p=>!productPath.test(p)))return new Response('',{status:400})
+  const {names}=await loadIndex()
+  if(!names)return new Response('',{status:503})
+  return Response.json(await translateNames(paths.map(p=>names[p]||''),lang,{remote:remoteTranslation,paths}),{headers:{'Cache-Control':'public,max-age=900'}})
+ }
+ if(!visualAsset.test(pathname))return new Response('',{status:404})
+ try{
+  const r=await readFeed(pathname)
+  return new Response(r.body,{headers:{'Content-Type':pathname.endsWith('.bin')?'application/octet-stream':'application/json','Cache-Control':'public,max-age=604800,immutable'}})
+ }catch{return new Response('',{status:503,headers:{'Retry-After':'2'}})}
 }
