@@ -48,9 +48,9 @@ export function marks(l){
  dialog.querySelector('button').onclick=()=>dialog.close()
  let count=0
  for(const [url,x] of Object.entries(cache)){
- if(!/^\/[a-z-]+\/\d+\.html$/.test(url)||!x.pic||!x.pic.startsWith('https://cnbuycha.com/'))continue
+ if(!/^\/[a-z-]+\/\d+\.html$/.test(url)||(x.pic&&!x.pic.startsWith('https://cnbuycha.com/')))continue
  const link=document.createElement('a'),im=new Image()
- link.href='/'+document.documentElement.lang+'/item'+url;im.src=x.pic;link.append(im,document.createTextNode(x.name));dialog.append(link);count++
+ link.href='/'+document.documentElement.lang+'/item'+url;if(x.pic){im.src=x.pic;link.append(im)}link.append(document.createTextNode(x.name));dialog.append(link);count++
  }
  if(!count)dialog.append(document.createTextNode(txt[2]))
  dialog.showModal()
@@ -59,7 +59,7 @@ export function marks(l){
  const k=a.pathname.split('/item')[1],f=a.querySelector('.frame');if(!k||!f)continue
  let b=document.createElement('button');b.className='heart';b.type='button'
  function paint(){b.textContent=cache[k]?'♥':'♡';b.title=cache[k]?txt[1]:txt[0];b.setAttribute('aria-pressed',String(!!cache[k]))}
- b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();if(cache[k])delete cache[k];else cache[k]={pic:f.querySelector('img').src,name:a.querySelector('.name').textContent};try{localStorage.setItem('rg-hearts',JSON.stringify(cache))}catch{}paint()}
+ b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();if(cache[k])delete cache[k];else cache[k]={pic:f.querySelector('img')?.src||'',name:a.querySelector('.name').textContent};try{localStorage.setItem('rg-hearts',JSON.stringify(cache))}catch{}paint()}
  paint();f.append(b)
  }
  if(location.hash.startsWith('#/'))location.replace('/'+document.documentElement.lang+'/item'+location.hash.slice(1))

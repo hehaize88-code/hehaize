@@ -1,0 +1,119 @@
+function finderInit([base,track,hint,search,copied,manual,retry,agents,copy,idLabel]){
+ const d=document.getElementById('finder'),one=s=>d.querySelector(s),input=one('[name=q]'),msg=one('.finder-output'),images=one('.finder-images'),picker=one('[type=file]'),scroll=one('.finder-scroll')
+ const ph=input.placeholder
+ let mode='',active,ready
+ function show(value=''){
+   input.value=value
+   if(!d.open)d.showModal()
+   input.focus();input.select();scroll.scrollTop=0
+   suggest()
+ }
+ function reset(){mode='';input.placeholder=ph;msg.replaceChildren();images.hidden=true;active=null}
+ function go(v){
+   const q=v.trim()
+   if(!q)return mode?suggest():location.assign(base)
+   const id=parse(q)
+   if(id&&!mode){location.assign(base+'?q='+id);return}
+   if(id||mode||/^https?:|^[a-z0-9-]{11,40}$/i.test(q)&&/\d/.test(q)){suggest();return}
+   location.assign(base+'?q='+encodeURIComponent(q))
+ }
+ function parse(v){
+   if(/^\d{8,11}$/.test(v))return v
+   try{
+     const u=new URL(v)
+     if(!/^https?:$/.test(u.protocol))return
+     const host=u.hostname.replace(/^www\./,'')
+     let id=host==='weidian.com'?u.searchParams.get('itemID'):host==='rizzitgo.com'&&u.searchParams.get('source')==='3'?u.searchParams.get('goodsId'):host==='hipobuy.com'?u.pathname.match(/^\/product\/weidian\/(\d+)/)?.[1]:null
+     if(['kakobuy.com','superbuy.com'].includes(host)){
+       const src=new URL(u.searchParams.get('url'))
+       if(/^(www\.)?weidian\.com$/.test(src.hostname))id=src.searchParams.get('itemID')
+     }
+     return /^\d{6,15}$/.test(id)?id:null
+   }catch{}
+ }
+ function action(text,url){
+   const a=document.createElement(url?'a':'button')
+   if(url){a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer nofollow'}}
+   a.textContent=text;msg.append(a);return a
+ }
+ function suggest(){
+   d.querySelector('.chosen')?.classList.remove('chosen')
+   active=null;images.hidden=true;msg.replaceChildren()
+   const q=input.value.trim(),id=parse(q)
+   if(!q){if(mode)msg.textContent=mode+' · '+hint;return}
+   if(id){
+     const origin='https://weidian.com/item.html?itemID='+id
+     action(search+' · '+id,base+'?q='+id)
+     action('RizzitGO ↗','https://rizzitgo.com/detail-page/?goodsId='+id+'&source=3')
+     action('HipoBuy ↗','https://hipobuy.com/product/weidian/'+id)
+     action('KakoBuy ↗','https://kakobuy.com/item/details?url='+encodeURIComponent(origin))
+     action('Superbuy ↗','https://www.superbuy.com/en/page/buy/?url='+encodeURIComponent(origin))
+     const c=action(copy)
+     c.onclick=async()=>{try{await navigator.clipboard.writeText(origin);c.textContent=copied}catch{input.value=origin;input.select()}}
+   }else if(/^https?:/i.test(q)){msg.textContent=hint}
+   else if(/^[a-z0-9-]{11,40}$/i.test(q)&&/\d/.test(q)){
+     const c=action('⧉ '+q)
+     c.onclick=async()=>{try{await navigator.clipboard.writeText(q);c.textContent=copied}catch{input.select()}}
+     action(track+' ↗','https://track.rizzitgo.com/')
+   }else if(mode){msg.textContent=hint}
+   else{
+     action(search+' · '+q,base+'?q='+encodeURIComponent(q))
+     for(const x of d.querySelectorAll('.finder-cats a,.finder-chips a'))if(x.textContent.toLowerCase().includes(q.toLowerCase()))action(x.textContent,x.href)
+   }
+ }
+ async function photo(file){
+   if(!file)return
+   reset();input.value='';msg.textContent='…'
+   try{
+     const temp=document.getElementById('finder-template')
+     if(temp&&!images.childElementCount)images.append(temp.content.cloneNode(true))
+     ready??=import('/_visual/search.mjs?v=33')
+     const mod=await ready
+     msg.replaceChildren()
+     if(!temp)d.close()
+     else{images.hidden=false;scroll.scrollTop=0}
+     mod.findPhoto(file)
+   }catch{ready=null;msg.textContent=retry}
+ }
+ for(const f of document.querySelectorAll('.querybox')){
+   const q=f.querySelector('input[type=search]')
+   q.setAttribute('aria-haspopup','dialog')
+   q.onclick=()=>show(q.value)
+   q.onkeydown=e=>{if(e.key==='Enter'||e.key===' '&&!q.value){e.preventDefault();show(q.value)}}
+   q.oninput=()=>{show(q.value);input.setSelectionRange(q.value.length,q.value.length)}
+   f.querySelector('.camera').onclick=e=>{e.preventDefault();show()}
+   f.querySelector('button').onclick=e=>{e.preventDefault();show(q.value)}
+ }
+ document.querySelectorAll('[data-finder]').forEach(b=>b.onclick=()=>{show();if(b.dataset.finder==='convert')one('[data-convert]').click()})
+ one('form').onsubmit=e=>{e.preventDefault();go(input.value)}
+ input.oninput=()=>{if(!input.value)reset();suggest()}
+ one('[data-exit]').onclick=()=>d.close()
+ d.onclose=()=>{reset();input.value=''}
+ d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}
+ d.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>picker.click())
+ picker.onchange=()=>{photo(picker.files[0]);picker.value=''}
+ d.ondragover=e=>{e.preventDefault();d.classList.add('dragging')}
+ d.ondragleave=()=>d.classList.remove('dragging')
+ d.ondrop=e=>{e.preventDefault();d.classList.remove('dragging');photo(e.dataTransfer.files[0])}
+ d.addEventListener('paste',e=>{let file=e.clipboardData.files[0];if(file){e.preventDefault();e.stopPropagation();photo(file)}})
+ one('.finder-paste').onclick=async()=>{
+   reset();input.focus();input.select()
+   try{const v=await navigator.clipboard.readText();if(!v)throw Error();input.value=v.slice(0,1024);suggest()}
+   catch{msg.textContent='Ctrl + V / ⌘ + V · '+one('.finder-paste').textContent}
+ }
+ for(const b of d.querySelectorAll('[data-compare],[data-convert]'))b.onclick=()=>{
+   mode=b.textContent;input.placeholder=hint;show(parse(input.value.trim())?input.value:'')
+   if(!input.value&&document.querySelector('.pd-id b')){input.value=document.querySelector('.pd-id b').textContent.trim();suggest()}
+ }
+ d.onkeydown=e=>{
+   if(e.isComposing)return
+   if(e.key==='Enter'&&active&&e.target===input){e.preventDefault();active.click();return}
+   if(!['ArrowDown','ArrowUp'].includes(e.key))return
+   e.preventDefault();const list=[...scroll.querySelectorAll('a,button')].filter(x=>x.offsetHeight)
+   const i=list.indexOf(active)
+   active?.classList.remove('chosen')
+   active=list[(i<0?(e.key==='ArrowDown'?0:list.length-1):i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length]
+   active?.classList.add('chosen');active?.scrollIntoView({block:'nearest'});input.focus({preventScroll:true})
+ }
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!d.open){e.preventDefault();show()}})
+}

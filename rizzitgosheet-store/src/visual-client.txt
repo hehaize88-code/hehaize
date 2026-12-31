@@ -123,7 +123,12 @@ export async function compactSearch(manifest, query, get, onProgress, limit, inc
             best = {score, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
           }
         }
-        if(best)matches.push(best);
+        if(best){
+          if(!/^https:\/\/(www\.)?cnbuycha\.com\//i.test(best.p.image)){
+            best.p.image=images.find(([src])=>/^https:\/\/(www\.)?cnbuycha\.com\//i.test(src))?.[0]||'';
+          }
+          matches.push(best)
+        }
         count += images.length;
       }
       if (count !== shard.count) throw Error('Incomplete image shard');
@@ -157,7 +162,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'))return u.href;
     }catch{}
     return '';
   }
@@ -204,10 +209,10 @@ function launchVisualSearch() {
       }
       if(signal.aborted)return;
       recognized.forEach((p,index)=>{
-        const url=imageURL(p.image);if(!url || !/^\/[a-z0-9-]+\/\d+\.html$/i.test(p.path))return;
+        const url=imageURL(p.image);if(!/^\/[a-z0-9-]+\/\d+\.html$/i.test(p.path))return;
         const a=document.createElement('a'),holder=document.createElement('div'),img=new Image(),name=document.createElement('div');
-        a.className='card';a.href='/'+lang+'/item'+p.path+'?'+new URLSearchParams({match:url});
-        holder.className='frame';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
+        a.className='card';a.href='/'+lang+'/item'+p.path+(url?'?'+new URLSearchParams({match:url}):'');
+        if(url){holder.className='frame';img.src=url;img.loading='lazy';img.alt='';holder.append(img)}
         name.className='name';name.textContent=titles[index];a.append(holder,name);results.append(a);
       });
     }catch(error){if(!signal.aborted){status.textContent=words[decoded?8:10];retry.hidden=false;}}
@@ -252,6 +257,7 @@ function launchVisualSearch() {
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
   drop.ondragleave=()=>drop.classList.remove('over');
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');search(e.dataTransfer.files[0])};
-  document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
+  if(!results.closest('dialog'))document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
+  return search;
 }
-if(typeof document!=='undefined')launchVisualSearch();
+export const findPhoto=typeof document!=='undefined'&&document.getElementById('visual-results')?launchVisualSearch():null;

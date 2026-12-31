@@ -1,0 +1,79 @@
+body:has(#finder[open]){overflow:hidden}
+#finder{color-scheme:dark;position:fixed;inset:0;width:min(680px,calc(100vw - 24px));max-width:none;max-height:min(94dvh,820px);padding:11px 12px 0;border:1px solid #41383a;margin:auto;border-radius:19px;background:#150f10;color:#fff;box-shadow:0 22px 100px #0007;font:600 14px/1.35 Arial,sans-serif;letter-spacing:-.02em;overflow:hidden}
+#finder[open]{display:flex;flex-direction:column}
+#finder::backdrop{background:#080509a8;backdrop-filter:blur(5px)}
+#finder svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;flex:none}
+#finder :is(a,button){display:flex;align-items:center;gap:10px;background:#241e1f;border:0;color:#fff;text-align:left;padding:10px 12px;font:inherit;border-radius:10px;cursor:pointer;min-width:0;overflow-wrap:anywhere;text-decoration:none}
+#finder :is(a,button):is(:hover,:focus-visible,.chosen){background:#413435;box-shadow:inset 0 0 0 1px #ef5655;outline:none}
+#finder .finder-bar{display:flex;align-items:center;flex:none;background:#fff;margin:1px 1px 8px;border-radius:12px;padding:6px 8px;gap:6px;outline:3px solid #fff;outline-offset:3px}
+#finder .finder-bar input{flex:1;border:0;color:#151112;min-width:0;background:white;font:400 17px/1.35 Arial,sans-serif;padding:6px 0;outline:none}
+#finder input::placeholder{color:#645e5f}
+#finder .finder-bar button{background:#f0eeee;color:#191515;height:40px;min-width:40px;justify-content:center;font-size:12px}
+#finder .finder-bar button:first-child{background:white;color:#cb171a;min-width:0;padding:5px}
+#finder .finder-scroll{overflow:auto;padding:14px 0 15px;scrollbar-width:thin;overscroll-behavior:contain}
+.finder-drop{display:flex;align-items:center;gap:12px;background:#241e1f;padding:12px;border-radius:12px;margin-bottom:10px}
+.finder-drop span,#finder .finder-paste svg,#finder .finder-tools svg{display:grid;place-items:center;color:#ff5755;background:#341819;border-radius:8px;width:34px;height:34px;padding:8px;flex:none}
+.finder-drop span{width:43px;height:43px;border:1px dashed #f34540}
+#finder.dragging .finder-drop{background:#5b2226}
+.finder-drop small{display:block;color:#c6bfc0;font-size:13px;font-weight:400;margin-top:3px}
+#finder .finder-drop button{background:#40393a;margin-left:auto;font-size:13px;padding:9px 12px;flex:none;max-width:36%}
+#finder .finder-paste{width:100%;padding:9px}
+#finder .finder-paste svg{background:#100b0c}
+#finder h2{font:700 13px/1.25 Arial,sans-serif;letter-spacing:-.02em;margin:15px 0 10px}
+.finder-chips,.finder-output{display:flex;flex-wrap:wrap;gap:8px}
+#finder .finder-chips a{padding:8px 12px}
+.finder-output:not(:empty){padding-top:12px;color:#f7c8c5;overflow-wrap:anywhere}
+#finder .finder-output :is(a,button){background:#482525}
+.finder-cats,.finder-tools{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.finder-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#finder .finder-cats a{min-height:50px}
+#finder .finder-tools>*{padding:8px}
+.finder-foot{margin:0 -12px;padding:12px;background:#0d0a0a;color:#ccc4c5;font-size:12px;font-weight:400;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.finder-foot span{margin-left:auto}
+.finder-foot kbd{padding:3px 6px;border-radius:4px;background:#262122;color:#fff}
+#finder .vis :is(h1,.drop label,.drop div){display:none}
+#finder .vis .drop{background:#261e20;border:none;padding:6px}
+#finder .vis .card{display:block;padding:7px}
+#finder .vis .name{color:white}
+#finder .vis .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#finder .vis .result-pages [aria-pressed=true]{background:#80292a}
+#finder .vis{padding:8px 0}
+#finder [hidden]{display:none!important}
+header .rg-open{font-size:18px;line-height:1;color:inherit;background:transparent;border:0;padding:7px;cursor:pointer}
+.rg-open svg{width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;vertical-align:middle}
+.rg-links{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.rg-links button{background:none;padding:0;border:none;color:inherit;text-decoration:underline;font:600 13px/1.4 Arial,sans-serif;cursor:pointer}
+.card .frame.rg-plain{height:auto;aspect-ratio:auto;background:#f1f4ea;color:#475139;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;min-height:42px;font-weight:700;font-size:13px}
+.rg-plain .heart{position:static;flex:none}
+.pd .pd-columns:has(figure[hidden]){grid-template-columns:1fr;max-width:780px;margin-inline:auto}
+@media(max-width:740px){
+ #finder{width:calc(100vw - 12px);max-height:96dvh;padding:10px 9px 0;font-size:13px}
+ #finder .finder-bar{gap:3px;padding:4px}
+ #finder .finder-bar input{font-size:16px}
+ #finder .finder-bar button{min-width:36px;padding:7px}
+ #finder .finder-bar button:first-child{padding:2px}
+ .finder-drop{gap:6px;padding:9px}
+ .finder-drop span{width:31px;height:34px;padding:5px}
+ .finder-drop small{font-size:11px}
+ #finder .finder-drop button{padding:8px;font-size:12px;max-width:32%}
+ #finder .finder-chips a{padding:8px 9px}
+ .finder-chips,.finder-cats,.finder-tools{gap:5px}
+ #finder .finder-cats a,#finder .finder-tools>*{flex-direction:column;justify-content:center;text-align:center;padding:8px 3px;gap:4px;font-size:12px}
+ #finder .finder-tools svg{padding:4px;width:26px;height:26px}
+ .finder-foot{display:none}
+ #finder .vis .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rg-links{gap:8px 14px;margin-top:2px}
+ .rg-links button{font-size:12px}
+ header .controls:has(.rg-open) select{max-width:min(19vw,78px);padding-inline:2px}
+ header .rg-open{padding:4px}
+}
+@media(max-width:370px){header .controls:has(.rg-open) select{max-width:17vw}}
+
+#finder .finder-bar input{text-overflow:ellipsis}
+#finder .finder-output a:first-child{background:#fff;color:#21191a}
+#finder .finder-images .vis .name{display:block}
+#finder .finder-images .vis{color:#fff}
+#finder .finder-images img{width:100%}
+#finder .finder-scroll{scroll-padding-block:8px}
+#finder .finder-drop button{text-align:center;justify-content:center}
+@media(max-width:740px){#finder .finder-bar input{font-size:16px} .rg-links .more{margin:0}}
