@@ -1,3 +1,4 @@
+import {pack} from './pack.mjs'
 import fs from 'node:fs'
 import * as browserScripts from './browser-scripts.mjs'
 const read=file=>fs.readFileSync(new URL(file,import.meta.url),'utf8')
@@ -12,7 +13,7 @@ const worker=[
  ...Object.entries(browserScripts).map(([name,fn])=>inject(name+'Source',fn.toString())),
  inject('css',['theme.css','product.css','visual.css','finder.css'].map(read).join('\n')),
  inject('brandAssets',Object.fromEntries(['logo.png','favicon.ico'].map(name=>[name,fs.readFileSync(new URL('./brand/'+name,import.meta.url)).toString('base64')]))),
- inject('fingerprints',read('signatures.txt')),
+ inject('baseline',pack()),
  inject('regional',JSON.parse(read('regional.json'))),
  inject('asian',read('asian.txt')),
  inject('zhFAQ',read('zh-faq.txt')),
@@ -25,6 +26,7 @@ const worker=[
  wrap(['catalog-locales.mjs','i18n.mjs'],['languages','copy','pageNames','localName','localOption','sourceQuery','displayTitle']),
  wrap(['source.mjs'],['catalog','detail']),
  wrap(['product.mjs'],['productView']),
+ moduleSource('release.mjs'),
  wrap(['visual.mjs'],['visualView','visualApi']),
  moduleSource('finder.mjs'),
  moduleSource('app.mjs').replace('export default {fetch:render}', ''),

@@ -4,102 +4,86 @@ export function visualClient(){
   const preview=document.getElementById('visual-preview'),state=document.getElementById('visual-status'),results=document.getElementById('visual-results')
   let sequence=0,objectURL,ranked=[],controller
   const hex=v=>(v&255).toString(16).padStart(2,'0')
-  const bits=values=>{
-    let s=''
-    for(let i=0;i<values.length;i+=8){let byte=0;for(let j=0;j<8;j++)byte=byte*2+Number(values[i+j]);s+=hex(byte)}
-    return s
+// area-v2: deterministic cell-area RGB means shared with the Python indexer.
+// No uploads, remote inference, new database or paid service.
+const MAX_BYTES = 20 * 1024 * 1024;
+function acceptsImage(file) {
+  if (!file || file.size <= 0 || file.size > MAX_BYTES) return false;
+  if (/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return true;
+  return (!file.type || file.type === 'application/octet-stream') && /\.(jpe?g|png|webp|gif)$/i.test(file.name || '');
+}
+function cropArea(width, height, mode) {
+  return mode === 'center' ? [width * .15, height * .15, width * .7, height * .7] : [0, 0, width, height];
+}
+function meanRGB(pixels) {
+  let r=0,g=0,b=0;for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];}
+  const n=pixels.length/4;if(!n)throw Error('Empty image cell');
+  return [Math.floor(r/n+.5),Math.floor(g/n+.5),Math.floor(b/n+.5)];
+}
+function fingerprint(image, mode = 'full', canvas = document.createElement('canvas')) {
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('canvas');
+  const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
+  const area=cropArea(width,height,mode),left=Math.floor(area[0]),top=Math.floor(area[1]);
+  const w=Math.max(1,Math.floor(area[0]+area[2])-left),h=Math.max(1,Math.floor(area[1]+area[3])-top);
+  // Read each cell at native resolution, without engine-dependent downsampling.
+  // This bounds canvas memory while matching the build-time area means.
+  function grid(cols,rows){const result=[];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+      const sx=left+Math.floor(x*w/cols),sy=top+Math.floor(y*h/rows);
+      const sw=Math.max(1,Math.floor((x+1)*w/cols)-Math.floor(x*w/cols)),sh=Math.max(1,Math.floor((y+1)*h/rows)-Math.floor(y*h/rows));
+      canvas.width=sw;canvas.height=sh;ctx.fillStyle='#fff';ctx.fillRect(0,0,sw,sh);
+      ctx.drawImage(image,sx,sy,sw,sh,0,0,sw,sh);result.push(meanRGB(ctx.getImageData(0,0,sw,sh).data));
+    }return result;
   }
+  const gray=grid(9,8).map(([r,g,b])=>.299*r+.587*g+.114*b);let hash='';
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++)hash+=gray[y*9+x]>gray[y*9+x+1]?'1':'0';
+  const cells=grid(4,4).flat(),mean=gray.reduce((sum,n)=>sum+n,0)/gray.length;
+  const variation=Math.sqrt(gray.reduce((sum,n)=>sum+(n-mean)**2,0)/gray.length);
+  canvas.width=canvas.height=1;return {hash,cells,variation};
+}
+
+// Each image has a 64-bit horizontal difference hash and a 4×4 RGB signature.
+// Earlier signatures use native cell means, newer ones use resize filtering.
+const population = [0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4];
+
+function resizeFingerprint(image) {
+  function pixels(width) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = 8;
+    const context = canvas.getContext('2d', {willReadFrequently: true});
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, width, 8);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, width, 8);
+    return context.getImageData(0, 0, width, 8).data;
+  }
+  const samples = pixels(8);
+  const color = [];
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    for (let c = 0; c < 3; c++) {
+      const i = ((y * 2) * 8 + x * 2) * 4 + c;
+      const sum = [0, 4, 32, 36].reduce((n, offset) => n + (samples[i+offset] >> 3), 0);
+      color.push(Math.round(sum / 4));
+    }
+  }
+  const gray = pixels(9);
+  const lum = i => .299*gray[i] + .587*gray[i+1] + .114*gray[i+2];
+  let hash = '';
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const i = (y*9+x)*4;
+    hash += lum(i+4) > lum(i) ? '1' : '0';
+  }
+  return {hash,color};
+}
+
+
+
   async function signature(src){
-    const image=new Image();image.src=src;await image.decode()
-    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})
-    function pixels(w,h) {
-      canvas.width=w;canvas.height=h;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)
-      ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,w,h)
-      return ctx.getImageData(0,0,w,h).data
-    }
-    const gray=data=>Array.from({length:data.length/4},(_,i)=>Math.round(.299*data[4*i]+.587*data[4*i+1]+.114*data[4*i+2]))
-    const lum=gray(pixels(32,32)),dct=[],cos=Array.from({length:8},(_,k)=>Array.from({length:32},(_,n)=>Math.cos(Math.PI*(2*n+1)*k/64)))
-    for(let y=0;y<8;y++)for(let x=0;x<8;x++){
-      let sum=0
-      for(let i=0;i<32;i++)for(let j=0;j<32;j++)sum+=lum[i*32+j]*cos[y][i]*cos[x][j]
-      dct.push(sum)
-    }
-    const median=dct.slice(1).sort((a,b)=>a-b)[31],gradient=gray(pixels(9,8)),diff=[]
-    for(let y=0;y<8;y++)for(let x=0;x<8;x++)diff.push(gradient[y*9+x+1]>gradient[y*9+x])
-    const color=pixels(4,4),channels=[]
-    for(let y=0;y<4;y+=2)for(let x=0;x<4;x+=2)for(let k=0;k<3;k++){
-      let sum=0
-      for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)sum+=color[((y+dy)*4+x+dx)*4+k]
-      channels.push(hex(Math.round(sum/4)))
-    }
-    return bits(dct.map(v=>v>median))+bits(diff)+channels.join('')+hex(Math.max(-127,Math.min(127,Math.round(Math.log(image.naturalWidth/image.naturalHeight)*32))))
-  }
-  async function scan(params,serial){
-    const button=document.getElementById('scan-toggle'), progress=document.getElementById('scan-progress')
-    const signal=controller.signal
-    let paused=false,done=0,missing=0,pages=1,total=0
-    button.hidden=false;button.textContent='Ⅱ';button.onclick=()=>{paused=!paused;button.textContent=paused?'▶':'Ⅱ'}
-    const check=async()=>{while(paused&&serial===sequence)await new Promise(r=>setTimeout(r,250));if(serial!==sequence)throw Error()}
-    const json=async path=>{const r=await fetch('/visual-api/'+path,{signal});if(!r.ok)throw Error();return r.json()}
-    const query=params.get('sig'), target=params.get('url')
-    const key=v=>{const u=new URL(v);return u.hostname.replace(/^www\./,'')+u.pathname}
-    const score=(a,b)=>{
-      const bytes=s=>s.match(/../g).map(x=>parseInt(x,16))
-      const x=bytes(a),y=bytes(b);let sum=0
-      for(let i=0;i<16;i++)sum+=(x[i]^y[i]).toString(2).replace(/0/g,'').length*(i<8?.65:.35)
-      for(let i=16;i<28;i++)sum+=Math.abs(x[i]-y[i])*20/3060
-      return sum+Math.min(5,3*Math.abs(((x[28]+128)%256)-((y[28]+128)%256))/32)
-    }
-    async function inspect(item,image){
-      await check()
-      if(!image)return
-      const distance=target?(key(image)===key(target)?0:Infinity):score(query,await signature('/visual-api/thumb?url='+encodeURIComponent(image)))
-      if(serial!==sequence||distance>28)return
-      const prior=ranked.find(m=>String(m.id)===String(item.id))
-      if(prior&&prior.distance<=distance)return
-      ranked=ranked.filter(m=>m!==prior).concat({id:item.id,name:item.label||item.name,image,distance}).sort((a,b)=>a.distance-b.distance).slice(0,20)
-      draw()
-    }
-    try{
-      let recent
-      try{recent=sessionStorage.getItem('last-catalog-product')}catch{}
-      if(recent&&/^[a-zA-Z0-9-]+~\d+$/.test(recent)){
-        try{
-         const extra=await json('photos?id='+recent+'&lang='+params.get('lang'))
-         const item={id:recent,name:extra.name}
-         let pointer=0
-         const testRecent=async()=>{while(pointer<extra.photos.length){await check();try{await inspect(item,extra.photos[pointer++])}catch{missing++}}}
-         await Promise.all([testRecent(),testRecent(),testRecent()])
-        }catch{}
-      }
-      for(let n=1;n<=pages;n++){
-        await check()
-        let data
-        try{data=await json('list?p='+n+'&lang='+params.get('lang'))}
-        catch{try{data=await json('list?p='+n+'&lang='+params.get('lang'))}catch{if(n===1)throw Error();missing+=20;continue}}
-        if(n===1){pages=data.pages;total=data.total}
-        let next=0
-        async function lane(){
-          while(next<data.items.length){
-            const item=data.items[next++]
-            await check()
-            try{
-              if(item.id===recent&&ranked.some(r=>r.id===recent&&r.distance===0)){done++;continue}
-              if(item.coverPending){try{await inspect(item,item.image)}catch{missing++}}
-              if(ranked.some(r=>r.id===item.id&&r.distance===0)){done++;continue}
-              const extra=await json('photos?id='+item.id)
-              if(extra.sellerMissing)missing++
-              for(const url of extra.photos){if(url===item.image)continue;try{await inspect(item,url)}catch{missing++}}
-            }catch{missing++}
-            if(serial!==sequence)return
-            done++
-            progress.textContent=words.all+' · '+done+' / '+total+(missing?' · '+words.failed+' '+missing:'')
-          }
-        }
-        await Promise.all([lane(),lane(),lane(),lane()])
-      }
-    }catch{if(serial===sequence)progress.textContent=words.imageError}
-    finally{if(serial===sequence){button.hidden=true;draw()}}
+   const image=new Image();image.src=src;await image.decode()
+   const resized=resizeFingerprint(image),area=fingerprint(image)
+   const bytes=bits=>bits.match(/.{8}/g).map(b=>hex(parseInt(b,2))).join('')
+   return bytes(resized.hash)+resized.color.map(hex).join('')+bytes(area.hash)+area.cells.map(x=>hex(x>>3)).join('')
   }
   async function search(upload,url){
     const serial=++sequence
@@ -117,16 +101,11 @@ export function visualClient(){
         preview.src=objectURL;preview.hidden=false
       }else params.set('url',url)
       const response=await fetch('/visual-api/search?'+params,{signal:controller.signal}).catch(()=>({ok:false}))
-      const matches=response.ok?await response.json():[]
+      if(!response.ok)throw Error()
+      const matches=await response.json()
       if(serial!==sequence)return
       ranked=matches
       draw()
-      if(!matches.length||matches[0].distance>0){if(!matches.length)state.textContent=words.searching;void scan(params,serial)}
-      else{
-        const button=document.getElementById('scan-toggle')
-        button.hidden=false;button.textContent=words.all
-        button.onclick=()=>scan(params,serial)
-      }
     }catch{
       if(serial!==sequence)return
       state.textContent=words.imageError

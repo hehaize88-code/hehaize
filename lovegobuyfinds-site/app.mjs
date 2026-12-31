@@ -25,22 +25,25 @@ async function render(request){
 
  if(url.pathname==='/')return Response.redirect(primary+'/en/'+url.search,308)
  if(url.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /visual-api/\nSitemap: '+primary+'/sitemap.xml\n',{headers:{'content-type':'text/plain; charset=utf-8'}})
- const xml=(tag,rows)=>new Response('<?xml version="1.0" encoding="UTF-8"?><'+tag+' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+rows+'</'+tag+'>',{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public,max-age=3600'}})
+ const xml=(tag,rows)=>new Response('<?xml version="1.0" encoding="UTF-8"?><'+tag+' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+rows+'</'+tag+'>',{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public,max-age=300'}})
  const shard=url.pathname.match(/^\/sitemap-products-([1-9]\d{0,4})\.xml$/)
+ const langs=Object.keys(languages)
  if(url.pathname==='/sitemap.xml'||shard){
   try{
-   const n=shard?Number(shard[1]):1
-   const {rows,total}=await catalog({page:3*n-2})
-   const count=Math.ceil(total/60)
-   if(n>count&&total)return new Response('404',{status:404})
-   if(!rows.length||total<60)throw Error('incomplete')
-   const langs=Object.keys(languages)
-   if(!shard)return xml('sitemapindex',[...langs,...Array.from({length:count},(_,i)=>'products-'+(i+1))].map(k=>'<sitemap><loc>'+primary+'/sitemap-'+k+'.xml</loc></sitemap>').join(''))
-   return xml('urlset',rows.flatMap(p=>langs.map(k=>'<url><loc>'+primary+'/'+k+'/product/'+encodeURIComponent(p.id)+'/</loc></url>')).join(''))
+   const {titles}=await latestRelease()
+   const ids=Object.keys(titles).map(idFor).sort((a,b)=>Number(a.split('~')[1])-Number(b.split('~')[1]))
+   const limit=1800,count=Math.ceil(ids.length/limit)
+   if(!shard)return xml('sitemapindex',['pages','field-notes',...Array.from({length:count},(_,i)=>'products-'+(i+1))].map(k=>'<sitemap><loc>'+primary+'/sitemap-'+k+'.xml</loc></sitemap>').join(''))
+   const n=Number(shard[1])
+   if(n>count)return new Response('Retired sitemap',{status:410})
+   return xml('urlset',ids.slice((n-1)*limit,n*limit).map(id=>langs.map(k=>'<url><loc>'+primary+'/'+k+'/product/'+encodeURIComponent(id)+'/</loc></url>').join('')).join(''))
   }catch{return new Response('Catalog temporarily unavailable',{status:503,headers:{'Retry-After':'300'}})}
  }
  const map=url.pathname.match(/^\/sitemap-([a-zA-Z-]+)\.xml$/)
- if(map&&Object.hasOwn(languages,map[1]))return xml('urlset',['','spreadsheet/','categories/','image-search/','faq/','articles/',...families.map(c=>'spreadsheet/?cat='+c),...guides.map(g=>'articles/'+g.slug+'/')].map(path=>'<url><loc>'+primary+'/'+map[1]+'/'+path+'</loc></url>').join(''))
+ if(map&&(map[1]==='pages'||Object.hasOwn(languages,map[1]))){
+  const pages=['','spreadsheet/','categories/','image-search/','faq/','articles/',...families.map(c=>'spreadsheet/?cat='+c),...guides.map(g=>'articles/'+g.slug+'/')]
+  return xml('urlset',(map[1]==='pages'?langs:[map[1]]).flatMap(k=>pages.map(path=>'<url><loc>'+primary+'/'+k+'/'+path+'</loc></url>')).join(''))
+ }
  if(url.pathname.startsWith('/visual-api/'))return visualApi(request)
  if(!Object.hasOwn(languages,parts[0])||parts.length>3||parts.length>2&&!['articles','product'].includes(parts[1]))return new Response('404',{status:404})
  if(!url.pathname.endsWith('/'))return Response.redirect(primary+url.pathname+'/'+url.search,308)
@@ -80,6 +83,11 @@ async function render(request){
  }
  else if(route==='product'&&/^[a-zA-Z0-9-]+~\d{1,9}$/.test(parts[2])){
  const d=await detail(parts[2]);if(!d)throw Error('missing')
+ const {m:release}=await latestRelease()
+ const failed=release.unavailable?.[pathFor(d.id)]||{}
+ const resolvePic=pic=>release.alternatives?.[pic]||(Object.hasOwn(failed,pic)?'':pic)
+ for(const g of d.seller.groups)for(const v of g.values)v.image=resolvePic(v.image)
+ for(const sku of d.seller.skus)sku.image=resolvePic(sku.image)
  const optionNames=[...(d.media.styles||[]).map(v=>v.name),...(d.seller.groups||[]).flatMap(g=>[g.name,...g.values.map(v=>v.name)])].filter(Boolean)
  const [labels,optionLabels]=await Promise.all([pageNames([d.name],lang),pageNames(optionNames,lang,'option')])
  title=displayTitle(d,labels.get(d.name)||localName(d.name,lang),lang)

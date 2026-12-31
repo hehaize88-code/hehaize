@@ -8,7 +8,7 @@ async function read(path){
 function photo(tag){
  const a=attrs(tag),src=a['data-src']||a.src
  if(!src)return ''
- try{const u=new URL(src,origin);return /^(www\.)?cnbuycha\.com$|\.geilicdn\.com$/.test(u.hostname)&&u.protocol==='https:'?u.href:''}catch{return ''}
+ try{const u=new URL(src,origin);return sourceImage.test(u.href)&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}
 }
 export async function catalog({page=1,cat='',q=''}={}){
  if(!/^[a-z0-9-]{1,48}$/.test(cat))cat='AllProducts'
