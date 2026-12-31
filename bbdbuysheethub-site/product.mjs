@@ -94,6 +94,20 @@ async function pdFetchSeller(original,id){
 export async function readProductAssets(d,allowSeller=false){
   const assets=pdSourceAssets(d),original=pdOriginal(d.buy,d.id);
   const seller=allowSeller&&original?await pdFetchSeller(original,String(d.id)):{groups:[],skus:[]};
+  // Use the verified feed's outstanding URL list. Keep the choices and
+  // SKU links intact, then restore their images after a successful recheck.
+  const history=manifestData.missingByPath||{}
+  const recent=latestIndex?.manifest.missingByPath||{}
+  const suspects=new Set([...Object.values(history).flat(),...Object.values(recent).flat()])
+  const mayBeMissing=[...assets.gallery,...assets.details,...assets.qc,...seller.groups.flatMap(g=>g.values.map(v=>v.image)),...seller.skus.map(s=>s.image)].some(url=>suspects.has(url))
+  if(mayBeMissing){
+    const {manifest}=await loadIndex()
+    const missing=manifest.missingByPath||{}
+    const broken=new Set(Object.values(missing).flat())
+    for(const key of ['gallery','details','qc'])assets[key]=assets[key].filter(u=>!broken.has(u))
+    d.images=d.images.filter(u=>!broken.has(u))
+    for(const v of [...seller.groups.flatMap(g=>g.values),...seller.skus])if(broken.has(v.image))v.image=''
+  }
   return {...assets,...seller};
 }
 
