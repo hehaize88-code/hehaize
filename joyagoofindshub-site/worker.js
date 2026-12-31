@@ -939,6 +939,11 @@ export default {async fetch(req,env){
  try{
  const root='https://joyagoofindshub.site/'
  if(u.origin+'/'!==root)return Response.redirect(root+u.pathname.slice(1)+u.search,308)
+ if(productPath.test(u.pathname)&&['GET','HEAD'].includes(req.method)){
+ const {paths}=await catalogRelease()
+ if(paths.includes(u.pathname))return Response.redirect(root+'?lang='+l+'&item='+encodeURIComponent(u.pathname),308)
+ return new Response('404',{status:404})
+ }
  if(u.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nSitemap: '+root+'sitemap.xml\n')
  if(u.pathname==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html')
  if(u.pathname==='/sitemap.xml'){
