@@ -98,3 +98,10 @@ nav .right{gap:12px}
 #screen .search input[type=search]{cursor:pointer}
 @media(max-width:760px){nav .right{gap:6px}.right .join{display:none}.intro .pitch{font-size:13px;margin:0 0 12px}.order-links{margin-top:8px}#finder .finder-top input{font-size:16px}}
 @media(max-width:390px){.right .find-launch{padding:3px}nav .right{gap:3px}.right label select{max-width:64px}}
+#finder .finder-drop strong{display:block;color:#fff;font:700 14px/1.4 system-ui;margin:0;letter-spacing:0}
+#finder .finder-top input{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){
+ #finder .finder-drop strong{font-size:13px}
+ #finder .finder-drop b{padding:8px 6px;font-size:11px;text-align:center;max-width:32%}
+ #finder .finder-links>*{line-height:1.2}
+}

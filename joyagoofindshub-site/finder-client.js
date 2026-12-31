@@ -1,6 +1,7 @@
 function initFinder({v,w,search,manual,buy,open}){
  const d=document.querySelector('#finder'),$=s=>d.querySelector(s),q=$('input[type=search]'),file=$('#finder-file'),tools=$('.finder-tools'),actions=$('.finder-actions'),info=tools.firstElementChild,pics=$('#finder-pics'),drop=$('.finder-drop'),sheet=d.dataset.sheet
  let prev,active,task,force=false
+ if(document.documentElement.lang==='en'&&window.matchMedia?.('(max-width: 600px)').matches)q.placeholder='Search items or brands'
  const resize=()=>{if(d.open&&window.visualViewport)d.style.setProperty('--find-height',Math.floor(visualViewport.height-16)+'px')}
  window.visualViewport?.addEventListener('resize',resize)
  function clear(){active?.classList.remove('keyboard');active=null}
