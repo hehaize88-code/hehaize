@@ -67,7 +67,7 @@ function finderInit([base,track,hint,search,copied,manual,retry,agents,copy,idLa
    try{
      const temp=document.getElementById('finder-template')
      if(temp&&!images.childElementCount)images.append(temp.content.cloneNode(true))
-     ready??=import('/_visual/search.mjs?v=33')
+     ready??=import('/_visual/search.mjs?v=34')
      const mod=await ready
      msg.replaceChildren()
      if(!temp)d.close()

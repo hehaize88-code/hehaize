@@ -160,6 +160,7 @@ function launchVisualSearch() {
   }).catch(()=>{});
   const status=el('status'),progress=el('progress'),results=el('results'),preview=el('preview'),retry=el('retry');
   function imageURL(value) {
+    if(!value)return "";
     try {
       const u=new URL(value,'https://cnbuycha.com');
       if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'))return u.href;
