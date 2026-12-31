@@ -25,7 +25,7 @@ function link(value) {
 
 function media(tag) {
   const url = link(attribute(tag, 'src'));
-  return url?.origin === origin ? url.href : '';
+  return url && !url.port && (url.origin===origin || /(^|\.)(geilicdn\.com|qcfinder\.eu)$/.test(url.hostname)) ? url.href : '';
 }
 
 async function read(path) {

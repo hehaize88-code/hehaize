@@ -170,13 +170,13 @@ async function refine(rows,preview,signal){
  rows.splice(0,rows.length,...unique,...more)
 }
 
-function launchVisualSearch() {
-  const el=id=>document.getElementById('visual-'+id);
-  const words=JSON.parse(el('labels').textContent);
+export function launchVisualSearch(root=document,prefix='visual-',labels) {
+  const el=id=>root.querySelector('#'+prefix+id);
+  const words=labels||JSON.parse(el('labels').textContent);
   const lang=document.documentElement.lang;
-  const includeStyles=el('coverage').closest('section').dataset.styles==='true';
+  const includeStyles=!!labels||el('coverage').closest('section').dataset.styles==='true';
   let active,selected;
-  fetch('/_visual/catalog-image-index.json').then(r=>r.ok?r.json():null).then(m=>{
+  if(!labels)fetch('/_visual/catalog-image-index.json').then(r=>r.ok?r.json():null).then(m=>{
     if(m?.source==='https://cnbuycha.com'&&m.version===3){
       const count=m.galleryImageCount+(includeStyles?m.styleImageCount:0);
       const counts=el('coverage').closest('section').dataset;
@@ -269,6 +269,7 @@ function launchVisualSearch() {
   }
   new MutationObserver(paginate).observe(results,{childList:true});
   mobile.addEventListener('change',paginate);
+  if(labels)return search;
   const input=el('file');
   function searchSelection(){
     const file=input.files[0];
@@ -283,6 +284,6 @@ function launchVisualSearch() {
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
   drop.ondragleave=()=>drop.classList.remove('over');
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');search(e.dataTransfer.files[0])};
-  document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
+  document.addEventListener('paste',e=>{if(document.querySelector('#finder[open]'))return;const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
 }
-if(typeof document!=='undefined')launchVisualSearch();
+if(typeof document!=='undefined'&&document.querySelector('#visual-labels'))launchVisualSearch();

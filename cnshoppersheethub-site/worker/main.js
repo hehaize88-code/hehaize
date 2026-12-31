@@ -26,10 +26,10 @@ async function pageView(l,page,u,segments){
  const {items,total}=await catalog()
  if(!items.length)throw Error()
  const picks=items.slice(0,8)
- const art=['shoes','jackets','accessories'].map((v,i)=>items.find(p=>p.path.startsWith('/'+v+'/'))||items[i])
+ const art=['shoes','jackets','accessories'].map((v,i)=>items.find(p=>p.path.startsWith('/'+v+'/'))||items[i%items.length])
  const [grid,foot]=await Promise.all([cards(picks,l),homeRead(l)])
  title='CNShopper '+t[1]
- body='<section class="banner"><div class="mosaic">'+art.map(x=>'<img src="'+esc(x.image)+'" alt="">').join('')+'</div><div class="front"><span class="cap">'+total.toLocaleString(l)+' '+d.items+'　/　'+t[2]+' 11</span><h1>CNShopper<br>'+esc(t[1])+'</h1>'+search(l)+'<a href="'+list+'">'+t[10]+' →</a><a href="'+prefix+'image-search/">'+d.imageSearch+' ↗</a></div></section>'+chips(l)+heading(t[14],list,t[12])+'<div class="grid">'+grid+'</div>'+foot
+ body='<section class="banner"><div class="mosaic">'+art.map(x=>'<img src="'+esc(x.image)+'" alt="">').join('')+'</div><div class="front"><span class="cap">'+total.toLocaleString(l)+' '+d.items+'　/　'+t[2]+' 11</span><h1>CNShopper<br>'+esc(t[1])+'</h1>'+search(l)+'<a href="'+list+'">'+t[10]+' →</a><a href="'+prefix+'image-search/">'+d.imageSearch+' ↗</a></div></section>'+orderLinks(l)+chips(l)+heading(t[11],list,t[12])+'<div class="grid">'+grid+'</div>'+schema({'@type':'ItemList',itemListElement:picks.map((p,i)=>({'@type':'ListItem',position:i+1,url:u.origin+prefix+'product'+p.path}))})+foot
  }else if(['spreadsheet','categories'].includes(page)){
  const s=u.searchParams,c=s.get('category'),category=cats.includes(c)?c:'AllProducts',q=(s.get('q')||'').trim().slice(0,160),sort=s.get('sort')||'latest',p=Math.max(1,parseInt(s.get('page'))||1)
  if(p>100000)return null

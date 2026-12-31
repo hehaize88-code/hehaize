@@ -29,7 +29,9 @@ async function languageText(l,rows){
  return (await Promise.all(chunks.map(group))).flat()
 }
 function schema(data){return '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org',...data}).replace(/</g,'\\u003c')+'</script>'}
-function metaTags(l,title,u){return schema({'@type':'WebPage',name:title,url:u.href,inLanguage:l})}
+function metaTags(l,title,u){
+ if(u.pathname==='/'+l+'/')return schema({'@type':'WebSite',name:'CNShopper '+messages[l][1],url:u.origin+u.pathname,inLanguage:l,potentialAction:{'@type':'SearchAction',target:u.origin+u.pathname+'spreadsheet/?q={search_term_string}','query-input':'required name=search_term_string'}})
+ return schema({'@type':'WebPage',name:title,url:u.href,inLanguage:l})}
 function qBlock(q,a,ix,l){return '<details><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p><a href="/'+l+'/articles/'+articles[ix].slug+'/">'+navTitle(l)+' →</a></details>'}
 async function readingCards(l,n){
  const chosen=articles.slice(0,n),data=await languageText(l,chosen.flatMap(a=>[a.title,a.body[0].split('. ')[0]+'.']))
