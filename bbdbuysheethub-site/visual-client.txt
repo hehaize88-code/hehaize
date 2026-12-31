@@ -159,7 +159,7 @@ async function refine(rows,preview,signal){
  try{if(!memo.has(row.p.image))memo.set(row.p.image,diff(row.p.image));row.fine=await memo.get(row.p.image)}catch{}
  })),new Promise(resolve=>setTimeout(resolve,1800))])
  if(signal.aborted)return
- const rank=r=>{const source=r.p.kind==='source';if(r.score<0.001)return -1; if(r.fine<.045)return r.fine+r.score*.03;return (r.fine??r.score)*.65+r.score*.35+(source?0:.042)}
+ const rank=r=>{if(r.score<0.001)return -1; if(r.fine<.045)return r.fine+r.score*.03;return (r.fine??r.score)*.65+r.score*.35}
  pool.sort((a,b)=>rank(a)-rank(b))
  const seen=new Set(),unique=[],more=[]
  for(const item of pool.concat(rows.slice(7))){
