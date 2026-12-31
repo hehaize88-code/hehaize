@@ -10,7 +10,7 @@ function wrap(files,bindings){
 // Preserve browser code before the Worker bundler adds runtime-only helpers.
 const worker=[
  ...Object.entries(browserScripts).map(([name,fn])=>inject(name+'Source',fn.toString())),
- inject('css',['theme.css','product.css','visual.css'].map(read).join('\n')),
+ inject('css',['theme.css','product.css','visual.css','finder.css'].map(read).join('\n')),
  inject('brandAssets',Object.fromEntries(['logo.png','favicon.ico'].map(name=>[name,fs.readFileSync(new URL('./brand/'+name,import.meta.url)).toString('base64')]))),
  inject('fingerprints',read('signatures.txt')),
  inject('regional',JSON.parse(read('regional.json'))),
@@ -26,6 +26,7 @@ const worker=[
  wrap(['source.mjs'],['catalog','detail']),
  wrap(['product.mjs'],['productView']),
  wrap(['visual.mjs'],['visualView','visualApi']),
+ moduleSource('finder.mjs'),
  moduleSource('app.mjs').replace('export default {fetch:render}', ''),
  'export default {fetch:render}'
 ]
