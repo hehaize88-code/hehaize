@@ -2,8 +2,22 @@ function pdClient(){
   const root=document.querySelector('[data-product-view]'),model=JSON.parse(root.querySelector('.pd-model').textContent);
   const main=root.querySelector('.pd-main'),copy=root.querySelector('[data-copy-item]'),status=root.querySelector('.pd-status'),fields=[...root.querySelectorAll('[data-option-field]')],selected=new Map();
   let target=copy?.dataset.copyItem;
+  const unavailable=new Set()
+  for(const img of root.querySelectorAll('.pd-style-tile img')){
+    const tile=img.parentElement
+    const fallback=()=>{
+      unavailable.add(img.src)
+      tile.textContent=tile.title||img.alt||tile.dataset.option
+      tile.style.overflowWrap='anywhere'
+      if(main?.querySelector('img').src===img.src)main.hidden=true
+    }
+    img.addEventListener('error',fallback,{once:true})
+    if(img.complete&&!img.naturalWidth)fallback()
+  }
   const pickPhoto=image=>{
     if(!image||!main)return;
+    main.hidden=unavailable.has(image)
+    if(main.hidden)return
     main.href=image;main.querySelector('img').src=image;
     const pos=model.gallery.indexOf(image),count=main.querySelector('output');
     count.hidden=pos<0;

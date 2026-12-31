@@ -63,7 +63,7 @@ export default {async fetch(request){
  if(path.startsWith('/_visual/'))return visualResponse(request)
  if(path==='/compare'){
  const src=u.searchParams.get('src')||''
- if(!/^https:\/\/(?:cnbuycha\.com\/(?:uploads|media\/products)\/|si\.geilicdn\.com\/)[a-z0-9_\/.-]+\.(?:jpg|jpeg|png|webp)(?:\?v=\d+)?$/i.test(src)||src.includes('..'))return new Response('',{status:400})
+ if(!/^https:\/\/(?:cnbuycha\.com\/(?:uploads|media\/products)\/|si\.geilicdn\.com\/|qcfinder\.eu\/(?:p|qc)\/|r2\.qcitems\.com\/finds\/)[a-z0-9_\/.-]+\.(?:jpg|jpeg|png|webp)(?:\?v=\d+)?$/i.test(src)||src.includes('..'))return new Response('',{status:400})
  const res=await fetch(src,{redirect:'manual',cf:cacheOpt,signal:AbortSignal.timeout(3500)})
  if(!res.ok||!/^image\/(?:jpe?g|webp|png)/i.test(res.headers.get('content-type')))return new Response('',{status:404})
  return new Response(res.body,{headers:{'content-type':res.headers.get('content-type'),'cache-control':'public,max-age=1800','x-content-type-options':'nosniff'}})

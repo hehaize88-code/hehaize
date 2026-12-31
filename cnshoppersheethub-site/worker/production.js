@@ -4,15 +4,16 @@ function headExtras(){
  return (googleToken?'<meta name="google-site-verification" content="'+googleToken+'">':'')+(bingToken?'<meta name="msvalidate.01" content="'+bingToken+'">':'')+(gaId?'<script async src="https://www.googletagmanager.com/gtag/js?id='+gaId+'"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","'+gaId+'")</script>':'')
 }
 const catalogPaths=pathGroups.flatMap((ids,i)=>ids.map(n=>'/'+cats[i+1]+'/'+n+'.html'))
-function mapResponse(){
+async function mapResponse(){
+ const release=await catalogRelease()
  const paths=[]
  for(const lang of Object.keys(locales)){
  const prefix='/'+lang+'/'
  for(const route of ['','spreadsheet/','categories/','image-search/','articles/','faq/',...articles.map(a=>'articles/'+a.slug+'/'),...cats.slice(1).map(c=>'spreadsheet/?category='+c)])paths.push(prefix+route)
  }
- for(const p of catalogPaths)paths.push('/en/product'+p)
+ for(const p of release.paths)paths.push('/en/product'+p)
  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+paths.map(p=>'<url><loc>'+canonicalRoot+p+'</loc></url>').join('\n')+'\n</urlset>'
- return new Response(xml,{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public,max-age=900','x-content-type-options':'nosniff'}})
+ return new Response(xml,{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public,max-age=120','x-content-type-options':'nosniff'}})
 }
 function productionRoutes(u){
  const p=u.pathname
