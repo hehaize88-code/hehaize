@@ -140,7 +140,7 @@ export function visualClient(){
     const links=ranked.map(m=>{
       const a=document.createElement('a');a.className='card';a.href=words.base+'product/'+m.id+'/?photo='+encodeURIComponent(m.image)
       const div=document.createElement('div');div.className='photo';const im=document.createElement('img');im.src=m.image;im.loading='lazy';im.alt=m.name;im.referrerPolicy='no-referrer';div.append(im)
-      const name=document.createElement('h3');name.textContent=m.name;a.append(div,name);return a
+      const name=document.createElement('h3');name.textContent=String(m.name||"").replace(/&#0*39;/g,"'").replace(/&amp;/g,'&');a.append(div,name);return a
     })
     results.replaceChildren(...links)
   }
@@ -349,13 +349,20 @@ export function bindFinder(){
  const input=get('.fd-input input'), home=get('.fd-home'), images=get('.fd-images'),live=get('.fd-live'),scroll=get('.fd-scroll')
  const file=document.querySelector('#visual-file'), cfg=d.dataset, placeholder=input.placeholder
  let index=-1,mode='',timer,controller,last
+ const narrow=matchMedia('(max-width: 560px)')
+ const hint=()=>narrow.matches?(document.documentElement.lang==='en'?'Search items, brands…':cfg.search+'…'):placeholder
+ input.placeholder=hint()
+ narrow.addEventListener('change',()=>{if(!mode)input.placeholder=hint()})
+ d.addEventListener('keydown',e=>{
+  if(!e.isComposing&&e.key==='Escape'){e.preventDefault();d.close()}
+ },true)
  const clean=()=>{
   clearTimeout(timer);controller?.abort();index=-1;live.replaceChildren()
   if(!images.hidden)d.dispatchEvent(new Event('stop-visual'))
   images.hidden=true;home.hidden=false;scroll.scrollTop=0
   d.querySelectorAll('.fd-selected').forEach(x=>x.classList.remove('fd-selected'))
  }
- const clear=()=>{clean();input.value='';mode='';input.placeholder=placeholder}
+ const clear=()=>{clean();input.value='';mode='';input.placeholder=hint()}
  const open=el=>{
   if(d.open)return
   last=el;clear();d.showModal();input.focus({preventScroll:true})
@@ -411,7 +418,7 @@ export function bindFinder(){
  function update(){
   clean()
   const q=input.value.trim(),id=parseID(q)
-  if(!q&&!mode){input.placeholder=placeholder;return}
+  if(!q&&!mode){input.placeholder=hint();return}
   if(id){
    const w='https://weidian.com/item.html?itemID='+id
    action('https://www.lovegobuy.com/product?id='+id+'&shop_type=weidian','LoveGoBuy · '+id)
