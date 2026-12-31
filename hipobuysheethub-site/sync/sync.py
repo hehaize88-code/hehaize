@@ -66,7 +66,15 @@ def main():
     if kind in ('source','style'):photos.setdefault(u,kind)
   plans[p]=photos
  wanted={u for photos in plans.values() for u in photos if u not in known}
- if not os.getenv('LOCAL_BUILD'):process(sorted(wanted))
+ if not os.getenv('LOCAL_BUILD'):
+  process(sorted(wanted))
+  # Retry fresh failures with a new HTTP session after the parallel requests
+  # have drained. Previously confirmed unavailable URLs wait for the next run.
+  previous_missing={u for urls in prev.get('missingByPath',{}).values() for u in urls}
+  for u in sorted(wanted-previous_missing):
+   if not key(u).exists():
+    print('Retrying new image after batch',u[:68],flush=True)
+    image(u)
  missing=set()
  for u in wanted:
   if key(u).exists():known[u]=json.loads(key(u).read_bytes())
