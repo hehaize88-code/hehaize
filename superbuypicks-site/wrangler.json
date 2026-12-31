@@ -1,10 +1,10 @@
 {
   "name": "superbuypicks-site",
-  "main": "field-entry.mjs",
+  "main": "finder-entry.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
   "build": {
-    "command": "node build.mjs"
+    "command": "node build.mjs && node build-finder.mjs"
   },
   "routes": [
     {
