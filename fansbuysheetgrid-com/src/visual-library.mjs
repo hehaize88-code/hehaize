@@ -40,37 +40,55 @@ export function fingerprint(image, mode = 'full', canvas = document.createElemen
 // Earlier signatures use native cell means, newer ones use resize filtering.
 const population = [0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4];
 
-export function resizeFingerprint(image) {
-  function pixels(width) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = 8;
-    const context = canvas.getContext('2d', {willReadFrequently: true});
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, width, 8);
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(image, 0, 0, width, 8);
-    return context.getImageData(0, 0, width, 8).data;
-  }
-  const samples = pixels(8);
-  const color = [];
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-    for (let c = 0; c < 3; c++) {
-      const i = ((y * 2) * 8 + x * 2) * 4 + c;
-      const sum = [0, 4, 32, 36].reduce((n, offset) => n + (samples[i+offset] >> 3), 0);
-      color.push(Math.round(sum / 4));
-    }
-  }
-  const gray = pixels(9);
-  const lum = i => .299*gray[i] + .587*gray[i+1] + .114*gray[i+2];
-  let hash = '';
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const i = (y*9+x)*4;
-    hash += lum(i+4) > lum(i) ? '1' : '0';
-  }
-  return {hash,color};
+// Match the catalog builder's RGB Lanczos resize and byte rounding in both passes.
+function sampleWeights(input, output) {
+  const scale = input / output, radius = Math.max(1, scale);
+  const sinc = x => x === 0 ? 1 : Math.sin(Math.PI*x)/(Math.PI*x);
+  return Array.from({length:output}, (_,i) => {
+    const center = (i+.5)*scale, start = Math.max(0, Math.floor(center-3*radius+.5));
+    const end = Math.min(input, Math.floor(center+3*radius+.5));
+    const weights = Float64Array.from({length:end-start}, (_,j) => {
+      const x = (start+j+.5-center)/radius;
+      return Math.abs(x)<3 ? sinc(x)*sinc(x/3) : 0;
+    });
+    const sum=weights.reduce((a,b)=>a+b,0);
+    return {start,weights:weights.map(w=>w/sum)};
+  });
 }
-
+export function resizeFingerprint(image) {
+  const canvas=document.createElement('canvas');
+  // Bound memory for unusually large uploads.
+  const scale=Math.min(1,Math.sqrt(24000000/(image.naturalWidth*image.naturalHeight)));
+  const w=canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  const h=canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(image,0,0,w,h);
+  const data=ctx.getImageData(0,0,w,h).data;
+  canvas.width=canvas.height=1;
+  function resize(width,height) {
+    const horizontal=sampleWeights(w,width),vertical=sampleWeights(h,height);
+    const tmp=new Uint8ClampedArray(h*width*3),out=new Uint8ClampedArray(height*width*3);
+    for(let y=0;y<h;y++)for(let x=0;x<width;x++){
+      const {weights,start}=horizontal[x];
+      let r=0,g=0,b=0,offset=(y*w+start)*4;
+      for(let k=0;k<weights.length;k++,offset+=4){
+        r+=data[offset]*weights[k];g+=data[offset+1]*weights[k];b+=data[offset+2]*weights[k];
+      }
+      const i=(y*width+x)*3;tmp[i]=Math.round(r);tmp[i+1]=Math.round(g);tmp[i+2]=Math.round(b);
+    }
+    for(let y=0;y<height;y++)for(let i=0;i<width*3;i++){
+      const {start,weights}=vertical[y];let value=0;
+      for(let j=0;j<weights.length;j++)value+=tmp[(start+j)*width*3+i]*weights[j];
+      out[y*width*3+i]=Math.round(value);
+    }
+    return out;
+  }
+  const thumb=resize(9,8);
+  const lum=i=>Math.round((19595*thumb[3*i]+38470*thumb[3*i+1]+7471*thumb[3*i+2])/65536);
+  let hash='';
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++)hash+=lum(y*9+x+1)>lum(y*9+x)?'1':'0';
+  return {hash,color:Array.from(resize(4,4),v=>v>>3)};
+}
 function nibbles(bits) {
   return bits.match(/.{4}/g).map(n => parseInt(n, 2));
 }
@@ -98,14 +116,23 @@ async function verifiedJSON(file,get) {
   return new Response(body).json();
 }
 
-export async function compactSearch(manifest, query, get, onProgress, limit) {
+function samePhoto(candidate,source){
+  if(candidate===source)return true;
+  if(candidate.split('?')[0]!==source.split('?')[0])return false;
+  try{
+    const a=new URL(candidate),b=new URL(source);
+    for(const url of [a,b])for(const key of ['w','h','cp'])url.searchParams.delete(key);
+    return a.href===b.href;
+  }catch{return false}
+}
+export async function compactSearch(manifest, query, get, onProgress, limit, includeStyles = true) {
   const features = {
     areaHash: nibbles(query.hash), areaColor: query.cells.map(v => v >> 3),
     hash: nibbles(query.resize.hash), color: query.resize.color,
   };
   const titles = await verifiedJSON(manifest.titles, get);
   const paths = new Set(), matches = [];
-  let cursor = 0, loaded = 0;
+  let cursor = 0, loaded = 0, searched = 0;
   async function lane() {
     while (cursor < manifest.shards.length) {
       const shard = manifest.shards[cursor++];
@@ -116,10 +143,12 @@ export async function compactSearch(manifest, query, get, onProgress, limit) {
         paths.add(path);
         let best = null;
         for (const [image,hash,color,kind] of images) {
-          if (kind !== 'style' && new URL(image).hostname !== 'cnbuycha.com') continue;
+          if (kind !== 'source' && kind !== 'gallery' && !(includeStyles && kind === 'style')) continue;
+          searched++;
           const score = scorePhoto(hash, color, features);
-          if (!best || score < best.score) {
-            best = {score, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
+          const ownPhoto=query.sourceURL && score<.15 && samePhoto(image,query.sourceURL);
+          if (!best || (ownPhoto&&!best.ownPhoto) || (Boolean(ownPhoto)===Boolean(best.ownPhoto)&&score<best.score)) {
+            best = {score, ownPhoto, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
           }
         }
         if(best)matches.push(best);
@@ -132,8 +161,8 @@ export async function compactSearch(manifest, query, get, onProgress, limit) {
   }
   await Promise.all(Array.from({length:4},lane));
   if (loaded !== manifest.indexedImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
-  matches.sort((a,b) => a.score-b.score || a.p.path.localeCompare(b.p.path));
+  matches.sort((a,b) => Number(Boolean(b.ownPhoto))-Number(Boolean(a.ownPhoto)) || a.score-b.score || a.p.path.localeCompare(b.p.path));
   const weak = !matches.length || matches[0].score > .24;
   const items = weak ? matches.slice(0,6) : matches.filter(x => x.score <= Math.min(.24, matches[0].score + .075)).slice(0,limit);
-  return {items,weak,imageCount:manifest.galleryImageCount + manifest.styleImageCount,productCount:paths.size,updatedAt:manifest.updatedAt,failedImageCount:manifest.failedImageCount||0,failedStylePageCount:manifest.failedStylePageCount||0,failedDetailCount:manifest.failedDetailCount||0,pendingImageCount:manifest.pendingImageCount||0};
+  return {items,weak,imageCount:searched,productCount:paths.size,updatedAt:manifest.updatedAt,failedImageCount:manifest.failedImageCount||0,failedStylePageCount:manifest.failedStylePageCount||0,failedDetailCount:manifest.failedDetailCount||0,pendingImageCount:manifest.pendingImageCount||0};
 }

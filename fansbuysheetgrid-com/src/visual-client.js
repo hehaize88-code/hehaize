@@ -7,7 +7,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')||u.hostname==='qcfinder.eu'||u.hostname==='www.qcfinder.eu'))return u.href;
+      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')||u.hostname==='r2.qcitems.com'||u.hostname==='qcfinder.eu'||u.hostname==='www.qcfinder.eu'))return u.href;
     }catch{}
     return '';
   }
