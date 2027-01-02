@@ -7,8 +7,8 @@ const visualLabels = {"en":["Search by image","Search product, detail and style 
 
 const visualPrefix = '/_visual';
 for(const [code,rows] of Object.entries(extraLocales))visualLabels[code]=rows[3].split('|');
-const visualRepo = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net';
-const visualMirror = 'https://cssbuychina.net';
+const visualRepo = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/kakobuysheethub-site/published';
+const visualMirror = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/oopbuyfinds-store/published';
 
 export function imageSearchLabel(lang) {
   return (visualLabels[lang] || visualLabels.en)[0];
@@ -16,7 +16,7 @@ export function imageSearchLabel(lang) {
 
 export function imageSearchPage(lang) {
   const words=visualLabels[lang] || visualLabels.en;
-  return '<section class="vis"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=2"></script></section>';
+  return '<section class="vis"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{cursor:pointer}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=3"></script></section>';
 }
 
 let visualNamesCache;
@@ -32,7 +32,11 @@ export async function visualResponse(request,env) {
     if(!paths.length || !Object.hasOwn(visualLabels,lang) || paths.some(p=>!/^\/[a-z0-9-]+\/\d+\.html$/.test(p)))return new Response('',{status:400});
     if(!visualNamesCache || Date.now()-visualNamesCache.time>300000){
       try{
-        const response=await visualAsset(env,u,'titles.json');
+        const latest=await visualResponse(new Request(new URL('/_visual/catalog-image-index.json',u)),env);
+        if(!latest.ok)throw Error('Catalogue unavailable');
+        const {titles}=await latest.json();
+        if(!/^\/assets\/visual-index\/[0-9a-f]{16}\/titles\.json$/.test(titles.url))throw Error('Invalid title index');
+        const response=await visualResponse(new Request(new URL('/_visual'+titles.url,u)),env);
         if(!response.ok)throw Error('Titles unavailable');
         visualNamesCache={time:Date.now(),titles:await response.json()};
       }catch{if(!visualNamesCache)return new Response('',{status:503})}

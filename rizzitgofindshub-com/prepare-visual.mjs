@@ -5,8 +5,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
-const source=path.resolve(here,'../cssbuychina-net');
-const remote='https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net';
+const source=path.resolve(here,'../kakobuysheethub-site/published');
+const remote='https://raw.githubusercontent.com/hehaize88-code/hehaize/main/kakobuysheethub-site/published';
 const override=process.env.RIZZITGO_VISUAL_INPUT;
 const output=path.join(here,'dist/visual-assets/_packed');
 async function read(name) {
@@ -70,5 +70,5 @@ for(let i=0;i<manifest.shards.length;i+=2){
   groups.push({id,images:count,products:names.length});
 }
 if(seen.size!==manifest.indexedProductCount||groups.reduce((n,g)=>n+g.images,0)!==manifest.indexedImageCount)throw Error('Incomplete visual catalogue');
-await writeFile(path.join(output,'catalogue.json'),JSON.stringify({version,source:manifest.source,images:manifest.indexedImageCount,products:seen.size,groups}));
+await writeFile(path.join(output,'catalogue.json'),JSON.stringify({version,generation:manifest.shards.map(s=>s.sha256).join('.')+'.'+manifest.titles.sha256,source:manifest.source,images:manifest.indexedImageCount,products:seen.size,groups}));
 console.log('Visual search:',manifest.indexedImageCount,'images across',seen.size,'products');

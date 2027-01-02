@@ -20,7 +20,7 @@ function pdOriginal(value,id){
 }
 function pdHostImage(value,source){
   const u=pdURL(value,source?'https://cnbuycha.com/':'https://weidian.com/');
-  return u&&(source?/^(?:www\.)?cnbuycha\.com$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
+  return u&&(source?/^(?:(?:www\.)?cnbuycha\.com|(?:[a-z0-9-]+\.)*geilicdn\.com|(?:www\.)?qcfinder\.eu|r2\.qcitems\.com)$/:/(?:^|\.)geilicdn\.com$/).test(u.hostname)?u.href:'';
 }
 function pdSkuURL(original,id,sku,label){
   if(!original||!/^\d+$/.test(sku))return '';

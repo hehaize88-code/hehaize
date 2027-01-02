@@ -8,14 +8,14 @@ const tag=(name,loc)=>'<'+name+'><loc>'+origin+loc+'</loc></'+name+'>';
 export async function machineRoute(path){
  if(path==='/googledec2538cb510c9a8.html')return new Response('google-site-verification: googledec2538cb510c9a8.html',{headers:{'Content-Type':'text/html'}});
  if(path==='/robots.txt')return new Response('User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
- if(path==='/sitemap.xml')return xml('<sitemapindex'+ns+'>'+languages.map(l=>tag('sitemap','/sitemap-'+l+'.xml')).join('')+'</sitemapindex>');
+ if(path==='/sitemap.xml')return xml('<sitemapindex'+ns+'>'+[...languages,'field-notes'].map(l=>tag('sitemap','/sitemap-'+l+'.xml')).join('')+'</sitemapindex>');
  const m=path.match(/^\/sitemap-([a-z]{2})\.xml$/);
  if(!m||!languages.includes(m[1]))return null;
  try{
   const r=await fetch('https://cnbuycha.com/sitemap.xml',{cf:{cacheEverything:true,cacheTtl:900}});
   if(!r.ok)throw Error();
   const src=await r.text(),root='/'+m[1]+'/',paths=new Set(Array.from(src.matchAll(/<loc>https:\/\/(?:www\.)?cnbuycha\.com(\/[a-z0-9-]+\/\d+\.html)<\/loc>/gi),x=>x[1]));
-  if(!paths.size)throw Error();
+  if(!src.trimEnd().endsWith('</urlset>')||!paths.size)throw Error();
   return xml('<urlset'+ns+'>'+['','spreadsheet/','image-search/',...(['en','zh'].includes(m[1])?editorialPaths:[]),...Array.from(paths,p=>'item'+p)].map(p=>tag('url',root+p)).join('')+'</urlset>');
  }catch{return new Response('Source sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'60'}})}
 }

@@ -20,6 +20,12 @@ export async function matchGroup(env,url,version,group){
   if(decoder.decode(bytes.subarray(0,4))!=='RZI2'||meta!==16+count*64||urls>buf.byteLength)throw Error('Invalid visual asset');
   const products=JSON.parse(decoder.decode(bytes.subarray(meta,urls)));
   const winners=products.map(()=>({score:Infinity,row:0}));
+  const source=url.searchParams.get('source');
+  function imageAt(row){
+    const start=urls+v.getUint32(row+4,true);
+    const end=row+64<meta?urls+v.getUint32(row+68,true):bytes.length;
+    return decoder.decode(bytes.subarray(start,end-1));
+  }
   for(let r=16;r<meta;r+=64){
     const q=bytes[r]?area:resize;
     let squared=0,hamming=0;
@@ -27,13 +33,14 @@ export async function matchGroup(env,url,version,group){
     for(let i=0;i<8;i++)hamming+=population[bytes[r+8+i]^q[i]];
     const score=.7*Math.sqrt(squared/48)/31+.3*hamming/64;
     const candidate=winners[v.getUint16(r+2,true)];
-    if(score<candidate.score){candidate.score=score;candidate.row=r;}
+    const ownPhoto=Boolean(source && score<.15 && imageAt(r)===source);
+    if((ownPhoto&&!candidate.ownPhoto)||(ownPhoto===Boolean(candidate.ownPhoto)&&score<candidate.score)){
+      candidate.score=score;candidate.row=r;candidate.ownPhoto=ownPhoto;
+    }
   }
-  const items=winners.map((w,i)=>({...w,i})).sort((a,b)=>a.score-b.score||products[a.i][0].localeCompare(products[b.i][0])).slice(0,24).map(({score,row,i})=>{
-    const start=urls+v.getUint32(row+4,true);
-    const end=row+64<meta?urls+v.getUint32(row+68,true):bytes.length;
+  const items=winners.map((w,i)=>({...w,i})).sort((a,b)=>Number(Boolean(b.ownPhoto))-Number(Boolean(a.ownPhoto))||a.score-b.score||products[a.i][0].localeCompare(products[b.i][0])).slice(0,24).map(({score,row,i,ownPhoto})=>{
     const [path,title]=products[i];
-    return {score,p:{path,title,image:decoder.decode(bytes.subarray(start,end-1)),kind:['source','gallery','style'][bytes[row+1]]}};
+    return {score,ownPhoto,p:{path,title,image:imageAt(row),kind:['source','gallery','style'][bytes[row+1]]}};
   });
   return Response.json({items,images:count,products:products.length},{headers:{'Cache-Control':'private,max-age=600'}});
 }
