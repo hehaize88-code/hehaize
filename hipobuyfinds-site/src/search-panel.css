@@ -1,0 +1,38 @@
+html:has(#finder[open]){overflow:hidden}
+header .findopen{background:#eef4ff;color:#1056cd;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;flex:none}
+#finder{padding:0;color:#fff;background:#140f10;border:1px solid #40393b;border-radius:19px;width:min(680px,96vw);max-width:none;max-height:92dvh;margin:auto;box-shadow:0 24px 100px #0005;font:600 14px/1.36 system-ui,sans-serif;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#51484a transparent}
+#finder::backdrop{background:#0708119c;backdrop-filter:blur(4px)}
+#finder :is(button,a,i,.fkeys,.fline){display:flex;align-items:center;gap:10px}
+#finder button,#finder a{background:#241f20;border:0;color:white;text-align:left;border-radius:11px;font:inherit;min-width:0;overflow-wrap:anywhere;padding:10px 12px}
+#finder i{justify-content:center;flex:none;width:34px;height:34px;color:#ff5959;background:#110d0e;border-radius:9px}
+#finder svg{flex:none}
+#finder button:hover,#finder a:hover,#finder.drag .fdrop{background:#3c3133}
+#finder :is(a,button):focus-visible{outline:2px solid #ff6a60;outline-offset:-2px}
+#finder .fpad{padding:12px 14px 16px}
+#finder .fline{background:white;border-radius:12px;gap:6px;padding:6px;margin:0 0 22px;color:#1d1919;position:sticky;top:7px;z-index:2;box-shadow:0 0 0 3px #140f10,0 0 0 6px white}
+#finder .fline input{flex:1;width:1px;outline:none;color:#251c1c;font:400 17px/1.4 system-ui;caret-color:#c52825}
+#finder .fline button{justify-content:center;width:40px;height:40px;background:#f1eeee;color:#140f10;font-size:12px;border-radius:9px}
+#finder .fline button:first-child{width:32px;color:#bf1717;background:white}
+#finder .fdrop,#finder .fpaste{width:100%;gap:13px;margin-top:10px}
+#finder .fdrop i{height:44px;width:44px;color:#ff5353;background:#381e20;border:1px dashed #e84949;border-radius:6px}
+#finder small{display:block;margin-top:4px;font-size:12px;font-weight:400;color:#d1c8c8}
+#finder strong{margin-left:auto;background:#3f3738;border-radius:10px;padding:9px 12px;font-size:13px}
+#finder .fmenu>b{display:block;margin:16px 0 9px;font-size:13px}
+#finder .ftags,#finder .foutput:not(:empty){display:flex;gap:7px;flex-wrap:wrap}
+#finder .foutput:not(:empty){padding:12px 0;align-items:center;overflow-wrap:anywhere}
+#finder .ftags a{padding:8px 12px}
+#finder .fcats,#finder .fshort{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#finder .fcats a{min-height:50px}
+#finder .fshort{grid-template-columns:repeat(3,1fr)}
+#finder .fshort>*{padding:8px;font-size:13px}
+#finder .fshort i{background:#3d1f21}
+#finder .fkeys{padding:14px;background:#0e0b0c;color:#b8b1b1;font:400 12px system-ui;gap:7px}
+#finder kbd{background:#241e1f;color:#eee;padding:2px 6px;border-radius:5px}
+#finder .fkeys span{flex:1}
+#finder .fvisual .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#finder .grid a{display:block;padding:8px;font-size:12px}
+#finder .grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+#finder #visual-preview{width:88px;height:88px;object-fit:contain}
+#finder [hidden]{display:none!important}
+@media(max-width:650px){#finder{font-size:13px;max-height:94dvh}#finder .fkeys{display:none}#finder .fcats{grid-template-columns:repeat(2,1fr)}#finder .fshort>*{flex-direction:column;text-align:center;font-size:11px}#finder .fdrop{gap:6px;padding:9px}#finder strong{font-size:11px;padding:8px}#finder .fline input{font-size:16px}#finder .fline button{height:33px;width:33px}#finder .fline button:first-child{width:20px}#finder .fvisual .grid{grid-template-columns:repeat(2,1fr)}.bar .findopen{width:30px;height:30px}.bar .brand img{max-width:24vw}.quick .quickcats a{font-size:12px;padding:4px 8px}}
+#finder .fline button{padding:0;white-space:nowrap;flex:none}#finder .fline button:first-child{margin-left:2px}#finder .fline input::placeholder{color:#655e5e}#finder .fline:focus-within{box-shadow:0 0 0 3px #140f10,0 0 0 6px white}
