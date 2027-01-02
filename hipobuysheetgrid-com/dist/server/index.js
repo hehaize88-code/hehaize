@@ -1724,6 +1724,164 @@ function htmlMetadata(u,l,status){
  return '<script async src="https://www.googletagmanager.com/gtag/js?id=G-V211LN3E8Y"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-V211LN3E8Y")</script><meta name="msvalidate.01" content="5C3F81E3632C3A1AB9E5CF1F80D171BD"><meta name="robots" content="'+index+'"><link rel="canonical" href="'+e(canonical.href)+'">'+[...Object.keys(locales),'x-default'].map(lang=>'<link rel="alternate" hreflang="'+lang+'" href="'+e(canonical.href.replace('/'+l+'/', '/'+(lang==='x-default'?'en':lang)+'/'))+'">').join('');
 }
 
+const finderLabels={
+  "en": [
+    "Paste a product link or item ID",
+    "Shortcuts"
+  ],
+  "de": [
+    "Produktlink oder Artikel-ID einfügen",
+    "Schnellzugriff"
+  ],
+  "fr": [
+    "Coller un lien produit ou un identifiant",
+    "Raccourcis"
+  ],
+  "es": [
+    "Pegar un enlace o ID de producto",
+    "Accesos directos"
+  ],
+  "it": [
+    "Incolla un link o un ID prodotto",
+    "Scorciatoie"
+  ],
+  "nl": [
+    "Plak een productlink of artikel-ID",
+    "Snelkoppelingen"
+  ],
+  "pt": [
+    "Colar um link ou ID do produto",
+    "Atalhos"
+  ],
+  "pl": [
+    "Wklej link lub identyfikator produktu",
+    "Skróty"
+  ],
+  "ro": [
+    "Lipește un link sau un ID de produs",
+    "Scurtături"
+  ],
+  "sv": [
+    "Klistra in en produktlänk eller ett artikel-ID",
+    "Genvägar"
+  ],
+  "zh": [
+    "粘贴商品链接或商品 ID",
+    "快捷入口"
+  ],
+  "da": [
+    "Indsæt et produktlink eller varenummer",
+    "Genveje"
+  ],
+  "fi": [
+    "Liitä tuotelinkki tai tuotetunnus",
+    "Pikalinkit"
+  ],
+  "el": [
+    "Επικόλληση συνδέσμου ή κωδικού προϊόντος",
+    "Συντομεύσεις"
+  ],
+  "cs": [
+    "Vložit odkaz nebo ID produktu",
+    "Zkratky"
+  ],
+  "hu": [
+    "Termékhivatkozás vagy azonosító beillesztése",
+    "Gyorshivatkozások"
+  ],
+  "bg": [
+    "Поставете връзка или код на продукт",
+    "Преки пътища"
+  ],
+  "sk": [
+    "Vložiť odkaz alebo ID produktu",
+    "Skratky"
+  ],
+  "hr": [
+    "Zalijepite poveznicu ili ID proizvoda",
+    "Prečaci"
+  ],
+  "ja": [
+    "商品リンクまたは商品IDを貼り付け",
+    "ショートカット"
+  ],
+  "ko": [
+    "상품 링크 또는 상품 ID 붙여넣기",
+    "바로가기"
+  ],
+  "vi": [
+    "Dán liên kết hoặc mã sản phẩm",
+    "Lối tắt"
+  ],
+  "th": [
+    "วางลิงก์หรือรหัสสินค้า",
+    "ทางลัด"
+  ],
+  "id": [
+    "Tempel tautan atau ID produk",
+    "Pintasan"
+  ]
+};
+const panelCSS = `
+#finder{box-sizing:border-box;width:min(665px,calc(100vw - 24px));max-height:88dvh;margin:clamp(12px,8vh,80px) auto auto;padding:12px;border:1px solid #50434a;background:#111927;color:#fff;border-radius:18px;overflow:auto;box-shadow:0 30px 100px #0007}
+#finder::backdrop{background:#160d15a8}body:has(#finder[open]){overflow:hidden}
+#finder form,#finder .row,#finder .keys{display:flex;align-items:center;gap:8px}#finder form{position:sticky;top:0;z-index:1;background:white;color:#241923;padding:6px 8px;border-radius:12px;border:2px solid #2864c9}#finder input[type=search]{flex:1;min-width:0;background:white;color:#231922;border:0;padding:9px;font:inherit}
+#finder [hidden]{display:none!important}#finder .vis .grid{color:#111}#finder button,#finder a{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:9px;text-decoration:none}
+#finder form button{background:#f1edf0;color:#231922;padding:9px}#finder .row,#finder .links a,#finder .suggest a{background:#202c3f;padding:12px}#finder .row{margin-top:12px;width:100%;text-align:left;color:white;border-radius:10px}#finder .row small{display:block;color:#d1c2cb;margin-top:3px}#finder .row b{margin-left:auto;background:#34465f;border-radius:8px;padding:8px;font-size:.82rem}#finder .row i{font-style:normal;color:#8ebdff}
+#finder h2{font-size:.92rem;color:white;margin:16px 0 8px}#finder .links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#finder .links a,#finder .suggest a{font-size:.85rem;font-weight:600}#finder .suggest{display:flex;flex-wrap:wrap;gap:6px}#finder .suggest a{padding:7px 10px}#finder a:hover,#finder button:hover{filter:brightness(1.17)}#finder :focus-visible{outline:2px solid #84baff;outline-offset:2px}#finder .keys{margin:14px 0 0;border-top:1px solid #483740;padding:8px 0 0;color:#c7dafa;font-size:.76rem}
+#finder .vis{padding:12px;background:white;color:#20151d;margin-top:10px;border-radius:10px}#finder .vis h1,#finder .vis>p:first-of-type,#finder .vis .drop{display:none}
+.find-trigger{font:inherit;border:0;background:transparent;cursor:pointer;color:inherit;padding:6px}.find-trigger svg{display:block}
+@media(max-width:530px){#finder{margin:8px auto auto;max-height:92dvh}#finder .links{grid-template-columns:repeat(2,minmax(0,1fr))}#finder .keys{display:none}}
+`;
+const finderIcon='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>';
+function searchPanel(l,alreadyVisual){
+ const t=messages[l],words=visualLabels[l]||visualLabels.en,base='/'+l+'/',sheet=base+'spreadsheet/',labels=t[13].split('|');
+ const suggestions=['Jordan 4','Moncler','Stone Island','Chrome Hearts','Corteiz','Ralph Lauren','Nike Tech','Trapstar'];
+ const links=entries=>entries.map(([href,label])=>'<a href="'+e(href)+'">'+e(label)+'</a>').join('');
+ const shortcuts=[[sheet,t[1]],[base+'guide/',t[3]],[base+'articles/',guidesUI[l][0]]];
+ const section=alreadyVisual?'':'<template id="finder-visual">'+imageSearchPage(l).replace(/<script type="module"[^>]*><\/script>/,'')+'</template>';
+ return '<style>'+panelCSS+'</style><dialog id="finder" aria-label="'+e(t[9])+'"><form action="'+sheet+'"><button aria-label="'+e(t[9])+'">'+finderIcon+'</button><input type="search" name="q" autofocus required aria-label="'+e(t[8])+'" placeholder="'+e(t[8])+'"><button type="button" data-photo aria-label="'+e(words[0])+'">📷</button><button type="button" data-dismiss>Esc</button></form><button class="row" data-photo><i aria-hidden="true">▧</i><span><strong>'+e(words[0])+'</strong><small>'+e(words[3])+'</small></span><b>'+e(words[2])+'</b></button><button class="row" data-link><i aria-hidden="true">↗</i>'+e(finderLabels[l][0])+'</button><input hidden type="file" id="finder-file" accept="image/jpeg,image/png,image/webp,image/gif"><div id="finder-results"></div>'+section+'<h2>'+e(t[15])+'</h2><div class="suggest">'+links(suggestions.map(s=>[sheet+'?q='+encodeURIComponent(s),s]))+'</div><h2>'+e(t[2])+'</h2><div class="links">'+links([1,3,2,4,5,6,7,9].map(i=>[sheet+'?category='+cats[i],labels[i]]))+'</div><h2>'+e(finderLabels[l][1])+'</h2><div class="links">'+links(shortcuts)+'</div><div class="keys">↑ ↓ · Enter · Esc <span>Ctrl / ⌘ + V</span></div></dialog><script>'+panelClient+'</script>';
+}
+const panelClient=String.raw`(()=>{
+ const d=document.getElementById('finder'), q=d.querySelector('[name=q]'), file=d.querySelector('#finder-file');
+ if(!d.showModal)return;
+ function open(trigger){
+   if(d.open)return;
+   const input=trigger.closest('.find')?.querySelector('[name=q]');
+   q.value=input?.value||'';d.showModal();q.focus();
+ }
+ document.addEventListener('click',ev=>{
+   const trigger=ev.target.closest('.find,.find-trigger');
+   if(trigger){ev.preventDefault();open(trigger);if(ev.target.closest('.camera'))file.click()}
+ });
+ document.addEventListener('keydown',ev=>{
+   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();open(document.body)}
+   if(!d.open&&ev.key==='Enter'&&document.activeElement.closest('.find')){ev.preventDefault();open(document.activeElement);return}
+   if(!d.open||!['ArrowUp','ArrowDown'].includes(ev.key))return;
+   const links=[...d.querySelectorAll('.suggest a,.links a')],idx=links.indexOf(document.activeElement);
+   ev.preventDefault();links[(idx<0?(ev.key==='ArrowDown'?0:links.length-1):(idx+(ev.key==='ArrowDown'?1:-1)+links.length)%links.length)].focus();
+ });
+ d.querySelector('[data-dismiss]').onclick=()=>d.close();
+ d.addEventListener('click',ev=>{if(ev.target===d){const r=d.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close()}});
+ d.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>file.click());
+ d.querySelector('[data-link]').onclick=async()=>{q.focus();q.placeholder=d.querySelector('[data-link]').textContent.replace('↗','').trim();try{const value=await navigator.clipboard.readText();if(value.trim())q.value=value.trim()}catch{}};
+ function searchFile(photo){
+   if(!photo)return;
+   const template=d.querySelector('template'),results=d.querySelector('#finder-results');
+   if(template&&!results.firstChild)results.append(template.content.cloneNode(true));
+   const input=document.getElementById('visual-file');if(!input)return;
+   const transfer=new DataTransfer();transfer.items.add(photo);input.files=transfer.files;
+   if(!template)d.close();
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   if(template&&!results.dataset.started){results.dataset.started='1';const module=document.createElement('script');module.type='module';module.src='/_visual/search.mjs?v=2';results.append(module)}
+   (template?results:input).scrollIntoView({block:'nearest'});
+ }
+ file.onchange=()=>{searchFile(file.files[0]);file.value=''};
+ d.ondragover=ev=>ev.preventDefault();
+ d.ondrop=ev=>{ev.preventDefault();searchFile(ev.dataTransfer.files[0])};
+ document.addEventListener('paste',ev=>{if(!d.open)return;const item=[...ev.clipboardData.items].find(v=>v.type.startsWith('image/'));if(item){ev.preventDefault();ev.stopImmediatePropagation();searchFile(item.getAsFile())}},true);
+})();`;
+
 const origin='https://cnbuycha.com';
 messages.zh[1]='商品表';messages.zh[8]='搜索商品名称、商品 ID 或链接';messages.zh[3]='购买指南';messages.zh[11]='最新商品';messages.en[3]='Buying guide';
 const register='https://hipobuy.com/register';
@@ -1746,7 +1904,7 @@ function money(v,l){
  if(v==null || v==='' || !Number.isFinite(Number(v))) return '';
  return '<span data-usd="'+e(v)+'">'+new Intl.NumberFormat(l,{style:'currency',currency:'USD'}).format(Number(v))+'</span>';
 }
-function layout(u,l,heading,body,status=200){const t=messages[l],base='/'+l+'/';return new Response('<!doctype html><html lang="'+l+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+htmlMetadata(u,l,status)+'<title>'+e(heading)+' · HipoBuy</title><link rel=icon href="/favicon.png"><link rel=stylesheet href="/style.css"></head><body><header><a href="'+base+'"><img src="/logo.png" alt="HipoBuy"></a><nav>'+[[1,'spreadsheet/'],[2,'categories/'],[3,'guide/']].map(([i,p])=>'<a href="'+base+p+'">'+e(t[i])+'</a>').join('')+ '<a href="'+base+'articles/">'+e(guidesUI[l][0])+'</a><a href="'+base+'faq/">FAQ</a><a href="'+base+'image-search/">'+e(imageSearchLabel(l))+'</a></nav><div class=right><select aria-label="Language" onchange="location.href=this.value">'+Object.entries(locales).filter(([k])=>messages[k]).map(([k,v])=>'<option '+(k===l?'selected':'')+' value="'+e(u.pathname.replace(/^\/[^/]+/,'/'+k)+u.search)+'">'+e(v)+'</option>').join('')+'</select><select id="currency" aria-label="ISO 4217">'+currencies.map(c=>'<option>'+c+'</option>').join('')+'</select><a class=btn href="'+register+'">'+e(t[4])+'</a></div></header><main>'+body+'</main><footer>'+e(t[32])+'</footer><script type=application/json id=rate-seed>'+JSON.stringify(seed)+'</script><script src=/currency.js defer></script></body></html>',{status,headers:{'content-type':'text/html;charset=utf-8'}})}
+function layout(u,l,heading,body,status=200){const t=messages[l],base='/'+l+'/';return new Response('<!doctype html><html lang="'+l+'"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+htmlMetadata(u,l,status)+(u.pathname===base?'<meta name=description content="'+e(l==='en'?'Search the HipoBuy spreadsheet by brand, item ID, product link or photo. Browse categories and compare product photos and prices before opening a listing.':t[8]+'. '+visualLabels[l][1])+'">':'')+'<title>'+e(heading)+' · HipoBuy</title><link rel=icon href="/favicon.png"><link rel=stylesheet href="/style.css"></head><body><header><a href="'+base+'"><img src="/logo.png" alt="HipoBuy"></a><nav>'+[[1,'spreadsheet/'],[2,'categories/'],[3,'guide/']].map(([i,p])=>'<a href="'+base+p+'">'+e(t[i])+'</a>').join('')+ '<a href="'+base+'articles/">'+e(guidesUI[l][0])+'</a><a href="'+base+'faq/">FAQ</a><a href="'+base+'image-search/">'+e(imageSearchLabel(l))+'</a></nav><div class=right><button class=find-trigger aria-haspopup=dialog aria-label="'+e(t[9])+'">'+finderIcon+'</button><select aria-label="Language" onchange="location.href=this.value">'+Object.entries(locales).filter(([k])=>messages[k]).map(([k,v])=>'<option '+(k===l?'selected':'')+' value="'+e(u.pathname.replace(/^\/[^/]+/,'/'+k)+u.search)+'">'+e(v)+'</option>').join('')+'</select><select id="currency" aria-label="ISO 4217">'+currencies.map(c=>'<option>'+c+'</option>').join('')+'</select><a class=btn href="'+register+'">'+e(t[4])+'</a></div></header><main>'+body+'</main>'+searchPanel(l,/^\/[^/]+\/image-search\/?$/.test(u.pathname))+'<footer>'+e(t[32])+'</footer><script type=application/json id=rate-seed>'+JSON.stringify(seed)+'</script><script src=/currency.js defer></script></body></html>',{status,headers:{'content-type':'text/html;charset=utf-8'}})}
 function search(l,q=''){const t=messages[l];return '<form class=find action="/'+l+'/spreadsheet/"><input type=search name=q value="'+e(q)+'" aria-label="'+e(t[8])+'" placeholder="'+e(t[8])+'"><a class=camera href="/'+l+'/image-search/" aria-label="'+e(imageSearchLabel(l))+'"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg></a><button class=go>'+e(t[9])+'</button></form>'}
 function chipList(l,cat){const labels=messages[l][13].split('|');return '<div class=chips>'+cats.map((c,i)=>'<a class="chip '+(cat===c?'active':'')+'" href="/'+l+'/spreadsheet/?category='+c+'">'+e(labels[i])+'</a>').join('')+'</div>'}
 function tile(p,l){return '<a class=tile href="/'+l+'/product'+p.path+'"><img loading=lazy src="'+e(p.img)+'" alt="'+e(title(p.name,l,p.path))+'"><h3>'+e(title(p.name,l,p.path))+'</h3><span class=price>'+money(p.price,l)+'</span></a>'}
@@ -1768,7 +1926,7 @@ if(route==='faq')return layout(u,l,'FAQ',await faqPage(l));
 if(route==='articles'&&!rest.length)return layout(u,l,guidesUI[l][0],await editorialIndex(l));
 if(route==='articles'&&rest.length===1&&Object.hasOwn(stories,rest[0])){const id=rest[0],body=await articlePage(l,id);return layout(u,l,(await articleWords([stories[id][0]],l))[0],body)}
 if(route==='image-search'){return layout(u,l,imageSearchLabel(l),imageSearchPage(l))}
-if(!route){const h=await read('/AllProducts/'),ps=cards(h),total=Number(h.match(/class="results-summary">([\d,]+)/i)?.[1]?.replace(/,/g,''));if(!ps.length)throw Error('source');await prepareProductNames(ps.slice(0,11).map(p=>p.name),l);return layout(u,l,'HipoBuy '+t[1],'<section class=hero><div class=intro><h1>HipoBuy<br>'+e(t[1])+'</h1><p>'+e(visualLabels[l][1])+'</p>'+search(l)+'<div class=links><a href="'+base+'spreadsheet/">'+e(t[10])+(total?' · '+total.toLocaleString(l):'')+'</a></div></div><div class="latest-grid">'+ps.slice(0,3).map(x=>tile(x,l)).join('')+'</div></section><div class=sect><h2>'+e(t[11])+'</h2><a href="'+base+'spreadsheet/">'+e(t[12])+'</a></div>'+chipList(l,'AllProducts')+'<div class=grid>'+ps.slice(3,11).map(p=>tile(p,l)).join('')+'</div>'+await readingCards(l))}
+if(!route){const h=await read('/AllProducts/'),ps=cards(h),total=Number(h.match(/class="results-summary">([\d,]+)/i)?.[1]?.replace(/,/g,''));if(!ps.length)throw Error('source');await prepareProductNames(ps.slice(0,11).map(p=>p.name),l);return layout(u,l,'HipoBuy '+t[1],'<section class=hero><div class=intro><h1>HipoBuy<br>'+e(t[1])+'</h1><p>'+e(visualLabels[l][1])+'</p>'+search(l)+'<div class=links><a href="'+base+'spreadsheet/">'+e(t[10])+(total?' · '+total.toLocaleString(l):'')+'</a> <a href="'+base+'categories/">'+e(t[2])+'</a> <a href="'+base+'guide/">'+e(t[3])+'</a></div></div><div class="latest-grid">'+ps.slice(0,3).map(x=>tile(x,l)).join('')+'</div></section><div class=sect><h2>'+e(t[11])+'</h2><a href="'+base+'spreadsheet/">'+e(t[12])+'</a></div>'+chipList(l,'AllProducts')+'<div class=grid>'+ps.slice(3,11).map(p=>tile(p,l)).join('')+'</div>'+await readingCards(l))}
 if(route==='categories'){return layout(u,l,t[2],'<section class=listing><h1>'+e(t[2])+'</h1>'+chipList(l,'')+'</section>')}
 if(route==='spreadsheet'){const cat=cats.includes(u.searchParams.get('category'))?u.searchParams.get('category'):'AllProducts',p=Math.min(10000,Math.max(1,parseInt(u.searchParams.get('page'))||1)),q=(u.searchParams.get('q')||'').slice(0,180);const h=await read('/'+cat+'/?'+new URLSearchParams({page:String(Math.ceil(p/3)),q:localSourceQuery(searchTerm(q),l)})),all=cards(h),offset=((p-1)%3)*20,ps=all.slice(offset,offset+20);await prepareProductNames(ps.map(x=>x.name),l);const total=Number(h.match(/class="results-summary">([\d,]+)/i)?.[1]?.replace(/,/g,'')||all.length),max=Math.max(1,Math.ceil(total/20));if(p>max){u.searchParams.set('page',max);return Response.redirect(u.href,302)}return layout(u,l,t[1],'<section class=listing><h1>'+e(t[1])+'</h1>'+search(l,q)+chipList(l,cat)+'<div class=sect><h2>'+e(t[13].split('|')[cats.indexOf(cat)])+'</h2><span class=meta>'+total.toLocaleString(l)+' '+e(t[13].split('|')[cats.indexOf(cat)])+' · '+((p-1)*20+Number(ps.length>0)).toLocaleString(l)+'–'+((p-1)*20+ps.length).toLocaleString(l)+'</span></div>'+pages(u,p,max,t)+'<div class=grid>'+ps.map(x=>tile(x,l)).join('')+'</div>'+(!ps.length?e(t[27]):'')+pages(u,p,max,t)+'</section>')}
 if(route==='product'&&productPath.test('/'+rest.join('/'))){
