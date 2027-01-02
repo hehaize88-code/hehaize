@@ -116,7 +116,6 @@ export async function compactSearch(manifest, query, get, onProgress, limit) {
         paths.add(path);
         let best = null;
         for (const [image,hash,color,kind] of images) {
-          if (kind !== 'style' && new URL(image).hostname !== 'cnbuycha.com') continue;
           const score = scorePhoto(hash, color, features);
           if (!best || score < best.score) {
             best = {score, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
@@ -132,8 +131,8 @@ export async function compactSearch(manifest, query, get, onProgress, limit) {
   }
   await Promise.all(Array.from({length:4},lane));
   if (loaded !== manifest.indexedImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
-  matches.sort((a,b) => a.score-b.score || a.p.path.localeCompare(b.p.path));
+  matches.sort((a,b) => a.score-b.score || Number(b.p.kind==='source')-Number(a.p.kind==='source') || a.p.path.localeCompare(b.p.path));
   const weak = !matches.length || matches[0].score > .24;
   const items = weak ? matches.slice(0,6) : matches.filter(x => x.score <= Math.min(.24, matches[0].score + .075)).slice(0,limit);
-  return {items,weak,imageCount:manifest.galleryImageCount + manifest.styleImageCount,productCount:paths.size,updatedAt:manifest.updatedAt,failedImageCount:manifest.failedImageCount||0,failedStylePageCount:manifest.failedStylePageCount||0,failedDetailCount:manifest.failedDetailCount||0,pendingImageCount:manifest.pendingImageCount||0};
+  return {items,weak,imageCount:manifest.indexedImageCount,productCount:paths.size,updatedAt:manifest.updatedAt,failedImageCount:manifest.failedImageCount||0,failedStylePageCount:manifest.failedStylePageCount||0,failedDetailCount:manifest.failedDetailCount||0,pendingImageCount:manifest.pendingImageCount||0};
 }

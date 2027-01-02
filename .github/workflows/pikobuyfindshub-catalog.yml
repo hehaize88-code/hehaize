@@ -1,0 +1,41 @@
+name: PikoBuy Finds Hub catalog and visual index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pikobuyfindshub-catalog.yml'
+      - 'pikobuyfindshub-com/sync/*.py'
+permissions:
+  contents: write
+concurrency:
+  group: pikobuyfindshub-catalog
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: pikobuyfindshub-com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pikobuyfindshub-com
+      - run: python3 -m pip install --quiet requests beautifulsoup4 pillow
+      - name: Refresh and verify catalogue, retry missing images and rotate existing listings
+        run: |
+          python3 -u sync/sync.py
+          python3 -u sync/audit.py
+      - name: Publish verified images and sitemap paths together
+        run: |
+          git add -- published/ paths.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Sync PikoBuy Finds Hub images and catalog URLs"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

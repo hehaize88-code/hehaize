@@ -192,7 +192,7 @@ const panelClient=String.raw`(()=>{
    const transfer=new DataTransfer();transfer.items.add(photo);input.files=transfer.files;
    if(!template)d.close();
    input.dispatchEvent(new Event('change',{bubbles:true}));
-   if(template&&!results.dataset.started){results.dataset.started='1';const module=document.createElement('script');module.type='module';module.src='/_visual/search.mjs?v=2';results.append(module)}
+   if(template&&!results.dataset.started){results.dataset.started='1';const module=document.createElement('script');module.type='module';module.src='/_visual/search.mjs?v=3';results.append(module)}
    (template?results:input).scrollIntoView({block:'nearest'});
  }
  file.onchange=()=>{searchFile(file.files[0]);file.value=''};

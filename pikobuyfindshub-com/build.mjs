@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {dirname} from 'node:path';
 import fs from 'node:fs';
 const read = name => fs.readFileSync('src/' + name, 'utf8');
 const define = (name, value) => 'const ' + name + ' = ' + JSON.stringify(value) + ';';
@@ -24,21 +26,36 @@ fs.writeFileSync('dist/server/index.js', script);
 const {default: app} = await import('data:text/javascript;base64,' + Buffer.from(script).toString('base64'));
 const output = 'dist/sitemaps';
 fs.mkdirSync(output, {recursive:true});
+// Ship an immutable, checksum-verified image index alongside the sitemap release.
+const imageOutput = output + '/_visual';
+const manifest = JSON.parse(fs.readFileSync('published/catalog-image-index.json', 'utf8'));
+const imageFiles = [manifest.titles, ...manifest.shards];
+for (const file of imageFiles) {
+  if (!/^\/assets\/visual-index\/[0-9a-f]{16}\/(titles\.json|[0-9]+\.bin)$/.test(file.url)) throw Error('Unexpected visual asset path');
+  const bytes=fs.readFileSync('published'+file.url);
+  if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw Error('Bad image index checksum');
+  const target=imageOutput+file.url;
+  fs.mkdirSync(dirname(target),{recursive:true});
+  fs.writeFileSync(target,bytes);
+}
+fs.copyFileSync('published/catalog-image-index.json',imageOutput+'/catalog-image-index.json');
 const index = new URL('https://pikobuyfindshub.com/sitemap.xml');
 async function writeMap(url) {
   const response = await app.fetch(new Request(url));
   if (response.status !== 200 || !response.headers.get('content-type')?.includes('xml')) {
     throw new Error('Invalid sitemap response for ' + url.pathname);
   }
-  const xml = await response.text();
+  let xml = await response.text();
+  if(url.pathname==='/sitemap.xml')xml=xml.replace('</sitemapindex>', '<sitemap><loc>'+url.origin+'/sitemap-field-notes.xml</loc></sitemap></sitemapindex>');
   fs.writeFileSync(output + url.pathname, xml);
   return xml;
 }
 for (const match of (await writeMap(index)).matchAll(/<loc>([^<]+)<\/loc>/g)) {
   const url = new URL(match[1]);
+  if(url.href===index.origin+'/sitemap-field-notes.xml')continue;
   if (url.origin !== index.origin || !/^\/sitemap-[a-z]+\.xml$/.test(url.pathname)) {
     throw new Error('Unexpected sitemap URL ' + url.href);
   }
   await writeMap(url);
 }
-fs.writeFileSync(output+'/_headers', '/sitemap*.xml\n  Content-Type: application/xml; charset=utf-8\n  Cache-Control: public, max-age=900\n');
+fs.writeFileSync(output+'/_headers', '/sitemap*.xml\n  Content-Type: application/xml; charset=utf-8\n  Cache-Control: public, max-age=900\n/_visual/catalog-image-index.json\n  Cache-Control: public, max-age=120\n/_visual/assets/*\n  Cache-Control: public, max-age=604800, immutable\n');
