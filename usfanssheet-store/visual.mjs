@@ -102,7 +102,7 @@ function resizeFingerprint(image) {
        const links=[],displayedPaths=[];
        for(const row of data.rows){
          const m=/^\/([a-z0-9-]+)\/(\d+)\.html$/.exec(row.path);if(!m)continue;
-         const url=new URL(row.image,'https://cnbuycha.com');if(url.protocol!=='https:'||!['cnbuycha.com','www.cnbuycha.com'].includes(url.hostname)&&!url.hostname.endsWith('.geilicdn.com'))continue;
+         const url=new URL(row.image,'https://cnbuycha.com');if(url.protocol!=='https:'||!['cnbuycha.com','www.cnbuycha.com','qcfinder.eu','r2.qcitems.com'].includes(url.hostname)&&!url.hostname.endsWith('.geilicdn.com'))continue;
          const a=document.createElement('a'),pic=new Image(),heading=document.createElement('h3');a.className='card';
          a.href='../product/'+m[1]+'~'+m[2]+'/?photo='+encodeURIComponent(url.href);
          heading.textContent=row.title;links.push(heading);displayedPaths.push(row.path);pic.src=url.href;pic.referrerPolicy='no-referrer';pic.alt='';pic.loading='lazy';a.append(pic,heading);matches.append(a);
@@ -199,13 +199,17 @@ async function compactSearch(manifest, query, get, onProgress, limit) {
  };
 
 }
-function visualView({lang,t,escape:e}){
+async function visualView({lang,t,escape:e}){
+ const manifest=await readPhotoManifest();
  const words=visualLabels[lang]||visualLabels[lang.split('-')[0]]||visualLabels.en;
  const fmt=new Intl.NumberFormat(lang);
- return '<section class="listing" id="photo-search" data-words="'+e(JSON.stringify(words))+'"><h1>'+e(words[0])+'</h1><p>'+e(t.sheet)+' · '+'<span data-products>'+fmt.format(photoSignatures.indexedProductCount)+'</span> &nbsp; '+e(t.gallery)+' · '+'<span data-images>'+fmt.format(photoSignatures.indexedImageCount)+'</span></p><div class="upload"><label class="photo-select"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="photo-instructions"><span>'+e(words[2])+'</span></label> <span class="filename" dir="auto"></span><small id="photo-instructions">'+e(words[3])+'</small></div><img class="preview" style="max-height:100px;max-width:180px;object-fit:contain" alt="" hidden><p><output aria-live="polite"></output></p><progress hidden></progress><button class="retry" hidden>'+e(words[4])+'</button><div class="cards" id="matches"></div></section><script>('+photoPicker.toString()+')()</script>';
+ return '<section class="listing" id="photo-search" data-words="'+e(JSON.stringify(words))+'"><h1>'+e(words[0])+'</h1><p>'+e(t.sheet)+' · '+'<span data-products>'+fmt.format(manifest.indexedProductCount)+'</span> &nbsp; '+e(t.gallery)+' · '+'<span data-images>'+fmt.format(manifest.indexedImageCount)+'</span></p><div class="upload"><label class="photo-select"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="photo-instructions"><span>'+e(words[2])+'</span></label> <span class="filename" dir="auto"></span><small id="photo-instructions">'+e(words[3])+'</small></div><img class="preview" style="max-height:100px;max-width:180px;object-fit:contain" alt="" hidden><p><output aria-live="polite"></output></p><progress hidden></progress><button class="retry" hidden>'+e(words[4])+'</button><div class="cards" id="matches"></div></section><script>('+photoPicker.toString()+')()</script>';
 }
-const indexRoots=['https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net','https://cssbuychina.net'];
+const indexRepo='https://raw.githubusercontent.com/hehaize88-code/hehaize/main/';
 async function imageIndexFile(path){
+ const indexRoots=path.startsWith('/assets/visual-index/7996f0e6fed508e9/')?
+  [indexRepo+'cssbuychina-net']:
+  [indexRepo+'oopbuyfinds-store/published',indexRepo+'oopbuysheethub-store/published'];
  for(const root of indexRoots){try{
    const r=await fetch(root+path,{signal:AbortSignal.timeout(6500),cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':path.endsWith('bin')?86400:300,'400-599':0}}});
    if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return r;
@@ -215,12 +219,12 @@ async function imageIndexFile(path){
 let activePhotoManifest,photoTitles;
 async function readPhotoManifest(){
  if(activePhotoManifest&&activePhotoManifest.until>Date.now())return activePhotoManifest.value;
- let value=photoSignatures;
+ let value=activePhotoManifest?.value||photoSignatures;
  try{
   const m=await(await imageIndexFile('/catalog-image-index.json')).json();
   if(m.version===3&&m.source==='https://cnbuycha.com'&&m.descriptorAlgorithm==='compact-rgb-dhash'&&
-    m.indexedProductCount>=photoSignatures.indexedProductCount&&m.indexedProductCount===m.catalogCount&&
-    m.discoveredImageCount===m.indexedImageCount&&m.shards.every(s=>/^\/assets\/visual-index\/[a-f0-9]{16}\/\d+\.bin$/.test(s.url)&&/^[a-f0-9]{64}$/.test(s.sha256))&&
+    m.indexedProductCount>0&&m.indexedProductCount===m.catalogCount&&
+    m.discoveredImageCount===m.indexedImageCount+(m.pendingImageCount||0)&&m.shards.every(s=>/^\/assets\/visual-index\/[a-f0-9]{16}\/\d+\.bin$/.test(s.url)&&/^[a-f0-9]{64}$/.test(s.sha256))&&
     m.shards.reduce((n,s)=>n+s.count,0)===m.indexedImageCount&&/^\/assets\/visual-index\/[a-f0-9]{16}\/titles\.json$/.test(m.titles.url))value=m;
  }catch{}
  activePhotoManifest={until:Date.now()+300000,value};return value;
@@ -237,7 +241,7 @@ async function similar(url,lang){
      if(photoTitles?.url!==m.titles.url){photoTitles={url:m.titles.url,names:await(await imageIndexFile(m.titles.url)).json()}}
      const names=paths.map(p=>photoTitles.names[p]||''),labels=await pageNames(names,lang);return Response.json(names.map(n=>labels.get(n)||n));
    }
-   if(!/^\/assets\/visual-index\/[a-f0-9]{16}\/(titles\.json|\d{1,3}\.bin)$/.test(asset||''))return new Response(null,{status:404});
+   if(!/^\/assets\/visual-index\/[a-f0-9]{16}\/(titles\.json|\d{1,4}\.bin)$/.test(asset||''))return new Response(null,{status:404});
    const r=await imageIndexFile(asset);
    return new Response(r.body,{headers:{'content-type':asset.endsWith('.bin')?'application/octet-stream':'application/json','cache-control':'public,max-age=604800,immutable'}});
  }catch{return new Response(null,{status:503,headers:{'retry-after':'3'}})}

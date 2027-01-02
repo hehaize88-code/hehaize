@@ -1,7 +1,15 @@
 const origin='https://cnbuycha.com';
 function clean(s=''){return s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ').trim()}
 async function read(path){const r=await fetch(origin+path,{headers:{Accept:'text/html','User-Agent':'Mozilla/5.0 (compatible; USFansFinds/1.0)'},cf:{cacheEverything:true,cacheTtl:180},signal:AbortSignal.timeout(12000)});if(r.status===404)return '';if(!r.ok)throw Error('Catalog unavailable');return r.text()}
-function mediaUrl(raw){if(!raw)return '';let u;try{u=new URL(raw,origin)}catch{return ''};return u.origin===origin&&/^\/(media\/products|uploads)\//.test(u.pathname)?u.href:''}
+function mediaUrl(raw){
+ if(!raw)return '';
+ try{
+  const url=new URL(raw.replaceAll('&amp;','&'),origin);
+  if(url.protocol!=='https:'||url.username||url.password||url.port)return '';
+  if(url.origin===origin)return /^\/(media\/products|uploads)\//.test(url.pathname)?url.href:'';
+  return url.hostname.endsWith('.geilicdn.com')||['qcfinder.eu','r2.qcitems.com'].includes(url.hostname)?url.href:'';
+ }catch{return ''}
+}
 export async function catalog({page=1,cat='',q=''}) {
  const base=/^[a-z]+(?:-[a-z]+)*$/.test(cat)?cat:'AllProducts', size=12;
  const group=Math.ceil(page/5), params=new URLSearchParams({page:String(group)});if(q)params.set('q',q);
