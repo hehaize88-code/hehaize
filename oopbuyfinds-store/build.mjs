@@ -1,3 +1,4 @@
+import './build-finder.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const read = name => fs.readFileSync('src/' + name, 'utf8');
