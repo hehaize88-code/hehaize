@@ -6,7 +6,7 @@ function launchVisualSearch() {
   let active,selected;
   fetch('/_visual/catalog-image-index.json').then(r=>r.ok?r.json():null).then(m=>{
     if(m?.source==='https://cnbuycha.com'&&m.version===3){
-      const count=m.galleryImageCount+(includeStyles?m.styleImageCount:0);
+      const count=m.galleryImageCount+(m.sellerImageCount||0)+(includeStyles?m.styleImageCount:0);
       const counts=el('coverage').closest('section').dataset;
       const format=new Intl.NumberFormat(lang);
       el('coverage').textContent=counts.countLabel+' · '+format.format(m.indexedProductCount)+'　'+counts.photoLabel+' · '+format.format(count);
@@ -16,11 +16,11 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')||u.hostname==='r2.qcitems.com'||u.hostname==='qcfinder.eu'))return u.href;
     }catch{}
     return '';
   }
-  async function search(file) {
+  async function search(file,sourceURL) {
     if(!file)return;
     active?.abort();
     const controller=new AbortController(), signal=controller.signal;
@@ -30,7 +30,7 @@ function launchVisualSearch() {
     try{
       preview.src=objectUrl;preview.hidden=false;
       await preview.decode();if(signal.aborted)return;
-      const q=fingerprint(preview);q.resize=resizeFingerprint(preview);decoded=true;
+      const q=fingerprint(preview);q.sourceURL=imageURL(sourceURL||'') && sourceURL;q.resize=resizeFingerprint(preview);decoded=true;
       status.textContent=words[6];progress.hidden=false;progress.removeAttribute('value');
       const get=async path=>{
         let last;
@@ -77,7 +77,7 @@ function launchVisualSearch() {
     const file=input.files[0];
     if(!file)return;
     input.value='';
-    search(file);
+    search(file,input.dataset.sourceUrl);delete input.dataset.sourceUrl;
   }
   input.addEventListener('change',searchSelection);
   searchSelection();
@@ -85,7 +85,7 @@ function launchVisualSearch() {
   const drop=el('drop');
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
   drop.ondragleave=()=>drop.classList.remove('over');
-  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');search(e.dataTransfer.files[0])};
-  document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile())});
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');search(e.dataTransfer.files[0],e.dataTransfer.getData('text/uri-list').split(/\r?\n/)[0])};
+  document.addEventListener('paste',e=>{const image=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));if(image)search(image.getAsFile(),e.clipboardData.getData('text/uri-list'))});
 }
 launchVisualSearch();

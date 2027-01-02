@@ -1,4 +1,5 @@
 const siteRoot='https://oopbuysheetgrid.com';
+let productDates=new Map();
 let activePaths=sitemapSeed,refreshAfter=0,refreshInFlight;
 async function productPaths(){
   if(Date.now()<refreshAfter)return activePaths;
@@ -8,7 +9,15 @@ async function productPaths(){
       if(!response.ok)throw Error('Catalogue unavailable');
       const xml=await response.text();
       const paths=[...xml.matchAll(/<loc>https:\/\/cnbuycha\.com(\/[a-z-]+\/\d+\.html)<\/loc>/g)].map(match=>match[1]);
-      if(paths.length&&xml.trim().endsWith('</urlset>'))activePaths=[...new Set(paths)].sort();
+      if(paths.length&&xml.trim().endsWith('</urlset>')){
+        const dates=new Map();
+        for(const block of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)){
+          const path=block[1].match(/<loc>https:\/\/cnbuycha\.com(\/[a-z-]+\/\d+\.html)<\/loc>/)?.[1];
+          const date=block[1].match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+          if(path&&date)dates.set(path,date);
+        }
+        activePaths=[...new Set(paths)].sort();productDates=dates;
+      }
       refreshAfter=Date.now()+3600000;
     }catch{refreshAfter=Date.now()+60000}
     finally{refreshInFlight=null}
@@ -25,7 +34,7 @@ async function sitemapResponse(path){
    const l=path.slice(9,-4);
    if(!Object.hasOwn(locales,l))return new Response('Not found',{status:404});
    const pages=['','spreadsheet/','categories/','image-search/','guide/','faq/','articles/',...Object.keys(stories).map(k=>'articles/'+k+'/'),...(await productPaths()).map(p=>'product'+p)];
-   xml='<urlset'+ns+'>'+pages.map(p=>'<url><loc>'+siteRoot+'/'+l+'/'+p+'</loc></url>').join('')+'</urlset>';
+   xml='<urlset'+ns+'>'+pages.map(p=>'<url><loc>'+siteRoot+'/'+l+'/'+p+'</loc>'+(p.startsWith('product/')&&productDates.has(p.slice(7))?'<lastmod>'+productDates.get(p.slice(7))+'</lastmod>':'')+'</url>').join('')+'</urlset>';
  }
  return new Response(prefix+xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=600'}});
 }

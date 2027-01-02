@@ -98,6 +98,15 @@ async function verifiedJSON(file,get) {
   return new Response(body).json();
 }
 
+function samePhoto(candidate,source){
+  if(candidate===source)return true;
+  if(candidate.split('?')[0]!==source.split('?')[0])return false;
+  try{
+    const a=new URL(candidate),b=new URL(source);
+    for(const url of [a,b])for(const key of ['w','h','cp'])url.searchParams.delete(key);
+    return a.href===b.href;
+  }catch{return false}
+}
 export async function compactSearch(manifest, query, get, onProgress, limit, includeStyles = true) {
   const features = {
     areaHash: nibbles(query.hash), areaColor: query.cells.map(v => v >> 3),
@@ -116,11 +125,12 @@ export async function compactSearch(manifest, query, get, onProgress, limit, inc
         paths.add(path);
         let best = null;
         for (const [image,hash,color,kind] of images) {
-          if (kind !== 'source' && !(includeStyles && kind === 'style')) continue;
+          if (kind !== 'source' && kind !== 'gallery' && !(includeStyles && kind === 'style')) continue;
           searched++;
           const score = scorePhoto(hash, color, features);
-          if (!best || score < best.score) {
-            best = {score, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
+          const ownPhoto=query.sourceURL && score<.15 && samePhoto(image,query.sourceURL);
+          if (!best || (ownPhoto&&!best.ownPhoto) || (Boolean(ownPhoto)===Boolean(best.ownPhoto)&&score<best.score)) {
+            best = {score, ownPhoto, p: {path,title:titles[path],price:'',image,kind,matchedImage:image}};
           }
         }
         if(best)matches.push(best);
@@ -133,7 +143,7 @@ export async function compactSearch(manifest, query, get, onProgress, limit, inc
   }
   await Promise.all(Array.from({length:4},lane));
   if (loaded !== manifest.indexedImageCount || paths.size !== manifest.indexedProductCount) throw Error('Incomplete image catalogue');
-  matches.sort((a,b) => a.score-b.score || a.p.path.localeCompare(b.p.path));
+  matches.sort((a,b) => Number(Boolean(b.ownPhoto))-Number(Boolean(a.ownPhoto)) || a.score-b.score || a.p.path.localeCompare(b.p.path));
   const weak = !matches.length || matches[0].score > .24;
   const items = weak ? matches.slice(0,6) : matches.filter(x => x.score <= Math.min(.24, matches[0].score + .075)).slice(0,limit);
   return {items,weak,imageCount:searched,productCount:paths.size,updatedAt:manifest.updatedAt,failedImageCount:manifest.failedImageCount||0,failedStylePageCount:manifest.failedStylePageCount||0,failedDetailCount:manifest.failedDetailCount||0,pendingImageCount:manifest.pendingImageCount||0};
