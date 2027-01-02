@@ -6,7 +6,7 @@ function launchVisualSearch() {
   let active,selected;
   fetch('/_visual/catalog-image-index.json').then(r=>r.ok?r.json():null).then(m=>{
     if(m?.source==='https://cnbuycha.com'&&m.version===3){
-      const count=m.galleryImageCount+(includeStyles?m.styleImageCount:0);
+      const count=m.galleryImageCount+m.sellerImageCount+(includeStyles?m.styleImageCount:0);
       const counts=el('coverage').closest('section').dataset;
       const format=new Intl.NumberFormat(lang);
       el('coverage').textContent=counts.countLabel+' · '+format.format(m.indexedProductCount)+'　'+counts.photoLabel+' · '+format.format(count);
@@ -16,7 +16,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname==='qcfinder.eu'||u.hostname==='r2.qcitems.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';
   }
