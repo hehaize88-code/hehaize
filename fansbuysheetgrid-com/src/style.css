@@ -44,3 +44,10 @@ html.finder-open{overflow:hidden}
 @media(max-width:600px){#finder{margin:8px auto auto;width:calc(100% - 12px);max-height:94dvh}.finder-body{padding:12px}.finder-links a,.finder-bar button{min-height:40px}.finder-match .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .guide-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.guide-paths a{padding:14px 16px;border-left:3px solid #b91f48;background:#faf5f7;color:#382633;text-decoration:none}.guide-paths a:hover{text-decoration:underline}
+#finder .finder-match p{color:#382633;margin:9px 0}
+.finder-departments .finder-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.finder-departments a,.finder-shortcuts a{display:flex;align-items:center;gap:7px}
+.finder-departments a svg{width:17px;height:17px;flex:none;color:#e5cbd4}
+.finder-shortcuts .finder-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.finder-shortcuts a{border-top:2px solid #785460}
+@media(max-width:520px){.finder-departments .finder-links{grid-template-columns:repeat(2,minmax(0,1fr))}.finder-shortcuts .finder-links{grid-template-columns:1fr}}
