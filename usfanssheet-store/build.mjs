@@ -26,6 +26,9 @@ const worker=[
  moduleSource('editorial.mjs'),
  inject('productPaths',JSON.parse(read('product-paths.json'))),
  moduleSource('sitemap.mjs'),
+ inject('finderClient',read('finder-client.js')),
+ inject('finderCSS',read('finder.css')),
+ moduleSource('finder.mjs'),
  moduleSource('app.mjs')
 ]
 fs.mkdirSync('dist/server',{recursive:true})

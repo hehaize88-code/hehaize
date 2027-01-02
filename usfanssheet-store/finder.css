@@ -1,0 +1,73 @@
+html:has(#finder[open]){overflow:hidden}
+#finder{padding:0;border:1px solid #342d2e;border-radius:18px;width:min(680px,96vw);max-width:none;max-height:min(94vh,94dvh);background:#151011;color:#fff;font:600 14px/1.35 system-ui,sans-serif;margin:clamp(10px,6vh,60px) auto auto;overflow:hidden;box-shadow:0 20px 80px #0005;color-scheme:dark}
+#finder[open]{display:flex;flex-direction:column}
+#finder::backdrop{background:#120c0ba8;backdrop-filter:blur(4px)}
+#finder [hidden]{display:none!important}
+#finder :is(button,a){cursor:pointer;font:inherit;text-align:left;color:inherit;background:#231d1e;display:flex;align-items:center;gap:10px;border:0;border-radius:10px;padding:10px;line-height:1.3;overflow-wrap:anywhere}
+#finder :is(button,a):hover,#finder .fd-selected,#finder :is(a,button):focus-visible,#finder.dragging .fd-drop{background:#3d292a;outline:1px solid #e94946;outline-offset:-1px}
+#finder svg{flex:none}
+#finder .fd-input{display:flex;align-items:center;gap:8px;background:#fff;color:#171212;margin:10px 16px 18px;padding:6px 8px 6px 14px;box-shadow:0 0 0 3px #151011,0 0 0 6px #fff;border-radius:12px}
+#finder .fd-input>svg{color:#bc392e}
+#finder .fd-input input{min-width:0;flex:1;background:white;outline:none;box-shadow:none;border:none;font:400 17px/1.3 system-ui;color:#171212;caret-color:#bc392e;padding:0;color-scheme:light}
+#finder .fd-input input::placeholder{color:#635e60}
+#finder .fd-input button{background:#efeded;font-size:12px;font-weight:700;justify-content:center;height:40px;min-width:40px;border-radius:9px}
+#finder .fd-input button svg,.fd-drop svg{width:17px}
+#finder .fd-scroll{padding:5px 15px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#534547 transparent}
+#finder i{display:grid;place-items:center;color:#ff8975;background:#3b1e20;flex:none;width:32px;height:32px;border-radius:8px}
+#finder i svg{width:18px}
+#finder .fd-drop,#finder .fd-paste{width:100%;font-weight:700}
+#finder .fd-drop{gap:14px;padding:12px}
+#finder .fd-drop i{width:42px;height:42px;border-radius:4px;background:linear-gradient(#361e20,#361e20) padding-box,conic-gradient(from 45deg,#de4040 0 8%,transparent 8% 17%,#de4040 17% 33%,transparent 33% 42%,#de4040 42% 58%,transparent 58% 67%,#de4040 67% 83%,transparent 83% 92%,#de4040 92%) border-box;border:1px solid transparent}
+#finder .fd-drop small{display:block;font-size:13px;color:#c7bdbe;font-weight:400;margin-top:3px}
+#finder .fd-drop b{margin-left:auto;background:#393233;padding:9px 12px;border-radius:9px;font-size:13px}
+#finder .fd-paste{margin-top:10px}
+#finder .fd-paste i{background:#110d0e}
+#finder h3{font:750 13px/1.4 system-ui;margin:14px 0 9px;letter-spacing:0;color:white}
+.fd-tags{display:flex;flex-wrap:wrap;gap:7px}
+#finder .fd-tags a{padding:8px 13px;font-size:13px}
+.fd-grid,.fd-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#finder .fd-grid a{min-height:50px;font-size:13px}
+#finder .fd-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#finder .fd-tools>*{font-size:13px;padding:8px}
+.fd-help{display:flex;flex-wrap:wrap;align-items:center;background:#100c0d;color:#c2b9ba;gap:15px;padding:12px 15px;font:400 12px system-ui}
+.fd-help kbd{background:#252022;padding:2px 5px;border-radius:4px;margin-right:3px;color:#fff}
+.fd-help span:last-child{margin-left:auto}
+.fd-live:not(:empty){display:grid;gap:5px;padding-bottom:12px}
+.fd-live img{width:46px;height:46px;object-fit:cover;border-radius:6px}
+#finder .visual{margin:0}#finder .visual-drop{background:#261d1e;padding:10px;margin:6px 0;min-height:100px}
+#finder .visual>p{color:#fff;margin:5px 0}
+#finder .visual .search input{color:#151011;background:white}
+#finder .visual .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#finder .visual .card{display:block}
+#finder .visual .photo{width:100%}
+.fd-trigger{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:#f6f3f1;border:0;border-radius:50%;color:#262325;width:34px;height:34px;padding:0}
+.fd-trigger:hover{color:#d62d23}
+.home-cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:20px 0 32px}
+.home-cats a{display:flex;align-items:center;gap:9px;border-radius:12px;padding:13px 10px;font-size:14px;font-weight:650;line-height:1.25;border:1px solid #ebe5e1;background:white;overflow-wrap:anywhere}
+.home-cats a:hover{border-color:#ed644c;color:#b1341e}
+.home-cats svg{color:#ce3826;flex:none}
+.home-cats a:first-child{background:#211b1a;color:white}
+.home-cats a:first-child svg{color:#ff826c}
+@media(max-width:1000px){.home-cats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.home-cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 16px}.home-cats a{font-size:12px;flex-direction:column;text-align:center;gap:4px;padding:8px 3px}
+#finder{width:calc(100vw - 10px);margin:5px auto auto;max-height:calc(100dvh - 10px);border-radius:14px}
+#finder .fd-scroll{padding:4px 10px 12px}
+#finder .fd-input{margin:10px 12px 14px;gap:4px;padding:5px 5px 5px 8px}
+#finder .fd-input input{font-size:16px}
+#finder .fd-input button{min-width:34px;height:35px;padding:6px}
+#finder .fd-drop{gap:8px;padding:9px}#finder .fd-drop small{font-size:11px}#finder .fd-drop b{padding:7px;font-size:12px;max-width:32%}
+#finder .fd-paste,#finder .fd-drop{font-size:13px}
+#finder .fd-tags a{font-size:12px;padding:7px 9px}
+#finder .fd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#finder .fd-grid a{min-height:41px;padding:8px}
+#finder .fd-tools>*{flex-direction:column;text-align:center;font-size:11px;gap:6px;padding:7px 4px}
+#finder .fd-help{display:none}
+#finder .visual .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+header .actions{flex-wrap:wrap;justify-content:flex-end}
+}
+#finder iframe{width:100%;height:min(58vh,520px);background:white;border:0;border-radius:10px}
+.finder-launch{border:0;background:transparent;color:inherit;cursor:pointer;font-size:20px;padding:6px}
+.finder-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.finder-cats a{padding:4px 9px;border:1px solid #d5dcdf;border-radius:8px;color:inherit;font-size:.86rem}
+#finder{background:#191513;border-color:#604431}
+#finder .fd-input{border-color:#ec7136}
+#finder .fd-grid a:hover,#finder .fd-tags a:hover{outline:2px solid #ec7136}
