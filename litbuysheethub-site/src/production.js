@@ -10,14 +10,21 @@ function htmlMetadata(u,l,status){
 }
 async function siteMap(path){
  const wrap=(root,body)=>new Response('<?xml version="1.0" encoding="UTF-8"?><'+root+' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+body+'</'+root+'>',{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public,max-age=900'}});
- if(path==='/sitemap.xml')return wrap('sitemapindex',sitemapLanguages.map(l=>'<sitemap><loc>'+publicOrigin+'/sitemap-'+l+'.xml</loc></sitemap>').join(''));
+ if(path==='/sitemap.xml')return wrap('sitemapindex',sitemapLanguages.map(l=>'<sitemap><loc>'+publicOrigin+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'<sitemap><loc>'+publicOrigin+'/sitemap-field-notes.xml</loc></sitemap>');
  const l=path.match(/^\/sitemap-([a-z]+)\.xml$/)?.[1];
  if(!sitemapLanguages.includes(l))return new Response('Not found',{status:404});
  const paths=['','spreadsheet/','categories/','image-search/','guide/','faq/',...articlePaths(l)];
  try{
   const xml=await read('/sitemap.xml');
-  const products=new Set(Array.from(xml.matchAll(/<loc>https:\/\/(?:www\.)?cnbuycha\.com(\/[a-z-]+\/\d+\.html)<\/loc>/g),m=>'product'+m[1]));
+  const products=new Map();
+  for(const [entry] of xml.matchAll(/<url>[\s\S]*?<\/url>/g)){
+   const path=entry.match(/<loc>https:\/\/(?:www\.)?cnbuycha\.com(\/[a-z-]+\/\d+\.html)<\/loc>/)?.[1];
+   if(!path)continue;
+   const modified=entry.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+   products.set('product'+path,modified||'');
+  }
   if(!products.size)throw Error('Empty upstream sitemap');
-  return wrap('urlset',[...paths,...products].map(p=>'<url><loc>'+publicOrigin+'/'+l+'/'+e(p)+'</loc></url>').join(''));
+  const entry=(path,date='')=>'<url><loc>'+publicOrigin+'/'+l+'/'+e(path)+'</loc>'+(date?'<lastmod>'+date+'</lastmod>':'')+'</url>';
+  return wrap('urlset',paths.map(p=>entry(p)).join('')+Array.from(products,([p,date])=>entry(p,date)).join(''));
  }catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Retry-After':'120'}})}
 }

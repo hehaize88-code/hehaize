@@ -645,7 +645,8 @@ const chineseBrands = new Map(Object.entries({
 }));
 const chineseBrandPattern = new RegExp('\\b('+[...chineseBrands.keys()].join('|')+')\\b','gi');
 function localProductName(raw,lang='en',path=''){
- const result=translateCatalogName(raw,lang,path);
+ const source=normalize(raw);
+ const result=lang==='zh'&&Object.hasOwn(catalogChinese,source)?catalogChinese[source]:translateCatalogName(raw,lang,path);
  if(lang!=='zh')return result;
  return result.replace(/(\d+)\s*(?:styles?|款式)\s*(?:top|上衣)\b/gi,'$1 款可选').replace(/(\d+)\s*款式\s*上衣/g,'$1 款可选').replace(/T\s*恤\s*(?:tee|T-shirt)\b/gi,'T恤').replace(/T\s*恤\s*T\s*恤/gi,'T恤').replace(chineseBrandPattern,brand=>chineseBrands.get(brand.toLowerCase()))
    .replace(/\bmessenger\b/gi,'斜挎').replace(/女(?:性)?款式/g,'女款').replace(/男(?:性)?款式/g,'男款');
@@ -707,7 +708,7 @@ async function prepareProductNames(names,lang) {
  const pending=[];
  const dict=glossary(lang);
  for(const value of new Set(names.map(normalize).filter(Boolean))){
-   if(value.length>450||cache.has(lang+'|'+value))continue;
+   if(value.length>450||cache.has(lang+'|'+value)||(lang==='zh'&&Object.hasOwn(catalogChinese,value)))continue;
    const {masked,kept}=maskPublicTitle(value);
    const remaining=masked.replace(/ZXQ\d+QXZ/g,' ');
    if(lang==='en'&&/^[\x00-\x7f]*$/.test(remaining))continue;

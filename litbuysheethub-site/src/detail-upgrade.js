@@ -613,7 +613,18 @@ function pdBind(){
  const fields=[...root.querySelectorAll('[data-option-field]')]
  const selected=new Map()
  let target=copyButton?.dataset.copyItem
- const setImage=src=>{if(src&&main){main.src=src;mainLink.href=src}}
+ const missingImages=new Set()
+ const setImage=src=>{if(src&&main&&!missingImages.has(src)){main.src=src;mainLink.href=src}}
+ function unavailable(img){
+   const button=img.closest('[data-option][data-picture]')
+   if(!button||!button.dataset.picture)return
+   missingImages.add(button.dataset.picture)
+   button.dataset.picture=''
+   button.className='pd-option'
+   button.textContent=button.title
+ }
+ root.addEventListener('error',event=>{if(event.target instanceof HTMLImageElement)unavailable(event.target)},true)
+ for(const img of root.querySelectorAll('[data-option] img'))if(img.complete&&!img.naturalWidth)unavailable(img)
  const incoming=new Set((new URLSearchParams(location.search).get('options')||'').split(',').slice(0,12))
  for(const field of fields){
    const values=[...field.querySelectorAll('[data-option]')]
@@ -713,7 +724,7 @@ async function upgradedProduct(h,p,l){
  const productName=title(p.name,l,p.path);
  const allPhotos=new Set([...assets.gallery,...assets.details,...assets.qc,...assets.styles.map(v=>v.image),...seller.skus.map(s=>s.image),...groups.flatMap(g=>g.values.map(v=>v.image))]);
  const matched=p.match&&allPhotos.has(p.match)?p.match:'';
- const first=matched||groups.flatMap(g=>g.values).find(v=>v.image)?.image||assets.styles[0]?.image||assets.gallery[0]||assets.details[0];
+ const first=matched||assets.gallery[0]||assets.details[0]||groups.flatMap(g=>g.values).find(v=>v.image)?.image||assets.styles[0]?.image;
  const img=(src,label,lazy=true)=>'<img src="'+e(src)+'" alt="'+e(label)+'"'+(lazy?' loading="lazy"':'')+' decoding="async">';
  const photoGrid=(label,urls,empty)=>'<section class="pd-media"><h2>'+e(label)+' <small>'+urls.length+'</small></h2>'+(urls.length?'<div class="pd-photos">'+urls.map((src,i)=>'<a href="'+e(src)+'" target="_blank" rel="noopener noreferrer">'+img(src,label+' '+(i+1))+'</a>').join('')+'</div>':'<p>'+e(empty)+'</p>')+'</section>';
  const options=groups.map(group=>{
