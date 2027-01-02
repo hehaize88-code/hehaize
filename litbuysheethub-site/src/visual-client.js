@@ -13,7 +13,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname==='qcfinder.eu'||u.hostname==='r2.qcitems.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';
   }
@@ -63,7 +63,7 @@ function launchVisualSearch() {
         const url=imageURL(p.image);if(!url || !/^\/[a-z0-9-]+\/\d+\.html$/i.test(p.path))return;
         const a=document.createElement('a'),holder=document.createElement('div'),img=new Image(),name=document.createElement('div');
         a.className='tile';a.href='/'+lang+'/product'+p.path+'?'+new URLSearchParams({match:url});
-        holder.className='frame';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
+        holder.className='frame';img.referrerPolicy='no-referrer';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
         name.className='name';name.textContent=titles[index];a.append(holder,name);results.append(a);
       });
     }catch(error){if(!signal.aborted){status.textContent=words[decoded?8:10];retry.hidden=!decoded;}}

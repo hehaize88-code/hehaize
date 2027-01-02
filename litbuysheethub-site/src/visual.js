@@ -2,7 +2,9 @@ const visualLabels = {"en":["Search by image","Search product, detail and style 
 
 const visualPrefix = '/_visual';
 const visualRepo = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net';
-const visualMirror = 'https://cssbuychina.net';
+const catalogRoot = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/';
+const publishedIndex = catalogRoot + 'oopbuyfinds-store/published';
+const sharedIndex = catalogRoot + 'oopbuysheethub-store/published';
 
 function imageSearchLabel(lang) {
   return (visualLabels[lang] || visualLabels.en)[0];
@@ -35,7 +37,8 @@ async function visualResponse(request) {
   }
   const manifest=pathname==='/catalog-image-index.json';
   if(!manifest && !/^\/assets\/visual-index\/[a-f0-9]{16}\/(?:titles\.json|\d{1,4}\.bin)$/.test(pathname))return new Response('',{status:404});
-  for(const base of [visualRepo,visualMirror]){
+  const origins = pathname.startsWith('/assets/visual-index/7996f0e6fed508e9/') ? [visualRepo] : [publishedIndex, sharedIndex];
+  for(const base of origins){
     try{
       const response=await fetch(base+pathname,{headers:{Accept:'*/*'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':manifest?300:604800,'400-599':0}}});
       if(!response.ok || (response.headers.get('Content-Type')||'').includes('text/html'))continue;
