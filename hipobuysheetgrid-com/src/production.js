@@ -1,14 +1,24 @@
 const publicOrigin='https://hipobuysheetgrid.com';
-function sitemap(path){
+async function catalogSitemapPaths(){
+ try{
+  const response=await fetch('https://cnbuycha.com/sitemap.xml',{cf:{cacheEverything:true,cacheTtl:600},signal:AbortSignal.timeout(4500)});
+  if(!response.ok)return sitemapPaths;
+  const xml=await response.text();
+  if(!xml.trimEnd().endsWith('</urlset>'))return sitemapPaths;
+  const paths=[...new Set(Array.from(xml.matchAll(/<loc>https:\/\/cnbuycha\.com(\/[a-z-]+\/\d+\.html)<\/loc>/g),match=>match[1]))];
+  return paths.length?paths:sitemapPaths;
+ }catch{return sitemapPaths}
+}
+async function sitemap(path){
  const languages=Object.keys(locales);
  const ns='http://www.sitemaps.org/schemas/sitemap/0.9';
  let document;
  if(path==='/sitemap.xml'){
-  document='<sitemapindex xmlns="'+ns+'">'+languages.map(l=>'<sitemap><loc>'+publicOrigin+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'</sitemapindex>';
+  document='<sitemapindex xmlns="'+ns+'">'+[...languages,'field-notes'].map(l=>'<sitemap><loc>'+publicOrigin+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'</sitemapindex>';
  }else{
   const l=languages.find(lang=>path==='/sitemap-'+lang+'.xml');
   if(!l)return new Response('Not found',{status:404});
-  const routes=['','spreadsheet/','categories/','guide/','image-search/','faq/','articles/',...Object.keys(stories).map(slug=>'articles/'+slug+'/'),...sitemapPaths.map(path=>'product'+path)];
+  const routes=['','spreadsheet/','categories/','guide/','image-search/','faq/','articles/',...Object.keys(stories).map(slug=>'articles/'+slug+'/'),...(await catalogSitemapPaths()).map(path=>'product'+path)];
   document='<urlset xmlns="'+ns+'">'+routes.map(route=>'<url><loc>'+publicOrigin+'/'+l+'/'+route+'</loc></url>').join('')+'</urlset>';
  }
  return new Response('<?xml version="1.0" encoding="UTF-8"?>'+document,{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=600'}});
