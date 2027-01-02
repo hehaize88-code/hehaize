@@ -83,8 +83,8 @@ async function hubHome(u,l){
  const products=cards(h).slice(0,12);
  if(!products.length)throw Error('catalogue');
  await prepareProductNames(products.map(p=>p.name),l);
- const quick=[[b+'spreadsheet/',t[1]],[b+'image-search/',imageSearchLabel(l)],[b+'guide/',readingLabels[l][1]]];
- const hero='<section class="piko-hero"><div><h1>PikoBuy<br>'+e(t[1])+'</h1>'+search(l)+'<div class="hero-tools">'+quick.map(([href,label])=>'<a href="'+e(href)+'">'+e(label)+' ↗</a>').join('')+'</div></div><img class="brand-mascot" src="https://www.pikobuy.com/images/home/lanhu-hero-mascot.png" alt="" fetchpriority="high"></section>';
+ const quick=[1,4,2,11].map(i=>[b+'spreadsheet/?category='+cats[i],t[13].split('|')[i]]);
+ const hero='<section class="piko-hero"><div><h1>PikoBuy<br>'+e(t[1])+'</h1><p class="hero-summary">'+e(t[31])+'</p>'+search(l)+'<div class="hero-tools">'+quick.map(([href,label])=>'<a href="'+e(href)+'">'+e(label)+' ↗</a>').join('')+'</div></div><img class="brand-mascot" src="https://www.pikobuy.com/images/home/lanhu-hero-mascot.png" alt="" fetchpriority="high"></section>';
  return layout(u,l,'PikoBuy '+t[1],hero+'<section><div class=sect><h2>'+e(t[11])+'</h2><a href="'+b+'spreadsheet/">'+e(t[12])+'</a></div>'+chipList(l,'AllProducts')+'<div class=grid>'+products.map(p=>tile(p,l)).join('')+'</div></section>'+latest);
 }
 async function faqPage(u,l){

@@ -4,7 +4,9 @@ function seoHead(u,l,status){
  const url=new URL(publicOrigin+u.pathname);
  for(const k of ['category','page'])if(u.searchParams.has(k))url.searchParams.set(k,u.searchParams.get(k));
  const alt=k=>url.href.replace(publicOrigin+'/'+l+'/',publicOrigin+'/'+k+'/');
- return '<link rel="canonical" href="'+e(url.href)+'">'+[...Object.keys(locales),'x-default'].map(k=>'<link rel="alternate" hreflang="'+k+'" href="'+e(alt(k==='x-default'?'en':k))+'">').join('');
+ const isCatalog=url.pathname==='/'+l+'/'||url.pathname==='/'+l+'/spreadsheet/';
+ const meta=isCatalog?'<meta name="description" content="'+e(messages[l][31])+'">':'';
+ return meta+'<link rel="canonical" href="'+e(url.href)+'">'+[...Object.keys(locales),'x-default'].map(k=>'<link rel="alternate" hreflang="'+k+'" href="'+e(alt(k==='x-default'?'en':k))+'">').join('');
 }
 function seoRoute(u){
  if(u.pathname==='/BingSiteAuth.xml')return new Response('<?xml version="1.0"?><users><user>5C3F81E3632C3A1AB9E5CF1F80D171BD</user></users>',{headers:{'Content-Type':'application/xml; charset=utf-8'}});
