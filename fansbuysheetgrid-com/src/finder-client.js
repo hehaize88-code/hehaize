@@ -57,6 +57,7 @@ function mountFinder() {
   try{const s=await navigator.clipboard.readText();if(s){field.value=s.trim();updateTrack()}}catch{}
  };
  dialog.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){ev.preventDefault();dialog.close();return}
   if(!['ArrowDown','ArrowUp'].includes(ev.key))return;
   const links=[field,...dialog.querySelectorAll('.finder-links a')],pos=links.indexOf(document.activeElement);
   ev.preventDefault();links[(Math.max(pos,0)+(ev.key==='ArrowDown'?1:-1)+links.length)%links.length].focus();
