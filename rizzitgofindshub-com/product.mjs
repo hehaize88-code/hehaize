@@ -113,7 +113,7 @@ export async function readProductAssets(d,allowSeller=false){
   return {...assets,...seller};
 }
 
-function pdAgentLinks(d){
+export function pdAgentLinks(d){
   const idPattern=new RegExp('(^|\\D)'+String(d.id).replace(/\D/g,'')+'(\\D|$)');
   const names={'cssbuy':'CSSBuy','superbuy':'Superbuy','allchinabuy':'AllChinaBuy','acbuy':'ACBuy','ootdbuy':'OOTDBuy','bbdbuy':'BBDBuy','hubbuycn':'HubBuyCN','cnfans':'CNFans','usfans':'USFans','kakobuy':'Kakobuy','eastmallbuy':'EastMallBuy','panglobalbuy':'PanGlobalBuy','basetao':'Basetao','hipobuy':'Hipobuy','oopbuy':'Oopbuy','hoobuy':'Hoobuy','joyagoo':'Joyagoo','mulebuy':'Mulebuy','sugargoo':'Sugargoo','lovegobuy':'Lovegobuy','orientdig':'Orientdig'};
   const choices=[];

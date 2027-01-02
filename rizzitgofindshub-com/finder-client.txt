@@ -1,0 +1,103 @@
+(()=>{
+ const panel=document.getElementById('find-panel'),bar=panel.querySelector('form'),input=bar.elements.q;
+ const file=panel.querySelector('#visual-file'),status=panel.querySelector('#visual-status'),tracker=panel.querySelector('[data-track]'),product=panel.querySelector('[data-product]');
+ let opener,ready,compare=false,lookup,controller;
+ const agents=panel.querySelector("[data-agents]");
+ function loadSearch(){
+   return ready ||= import('/_visual/search.mjs?v=2').catch(error=>{ready=null;throw error});
+ }
+ async function useImage(image){
+   if(!image)return;
+   try{
+     await loadSearch();
+     const transfer=new DataTransfer();transfer.items.add(image);file.files=transfer.files;
+     file.dispatchEvent(new Event('change',{bubbles:true}));
+   }catch{status.textContent=JSON.parse(panel.querySelector('#visual-labels').textContent)[8]}
+ }
+ function listing(raw){
+   try{
+     const u=new URL(raw),host=u.hostname.toLowerCase();
+     let id;
+     if(/(^|\.)weidian\.com$/.test(host))id=u.searchParams.get('itemID');
+     else if(/(^|\.)rizzitgo\.com$/.test(host))id=u.searchParams.get('goodsId');
+     else if(/(^|\.)(taobao|tmall)\.com$/.test(host))id=u.searchParams.get('id');
+     else if(/(^|\.)1688\.com$/.test(host))id=u.pathname.match(/\/offer\/(\d+)\.html/)?.[1];
+     if(/^\d{6,16}$/.test(id||''))return {id,weidian:/(^|\.)weidian\.com$/.test(host)};
+   }catch{}
+ }
+ function showAgents(id){
+   clearTimeout(lookup);controller?.abort();agents.replaceChildren();
+   if(!compare||!/^\d{6,16}$/.test(id||''))return;
+   const req=new AbortController();controller=req;
+   lookup=setTimeout(async()=>{
+     try{
+       const response=await fetch('/finder-agents.json?id='+id,{signal:req.signal});
+       if(!response.ok)throw Error();
+       const rows=await response.json();if(req.signal.aborted)return;
+       if(!rows.length)agents.textContent=agents.dataset.empty;
+       for(const row of rows){
+         if(new URL(row.url).protocol!=='https:')continue;
+         const a=document.createElement('a');a.href=row.url;a.textContent=row.name;a.target='_blank';a.rel='noopener noreferrer';agents.append(a);
+       }
+     }catch{if(!req.signal.aborted)agents.textContent=agents.dataset.error}
+   },250);
+ }
+ function update(){
+   const raw=input.value.trim(),item=listing(raw);
+   showAgents(item?.id||raw);
+   product.hidden=!item?.weidian;
+   if(item?.weidian)product.href='https://www.rizzitgo.com/detailPage?goodsId='+item.id+'&source=3';
+   tracker.hidden=!/^(?=[\da-z-]{8,35}$)(?=.*\d)[\da-z-]+$/i.test(raw);
+   if(!tracker.hidden)tracker.href='https://t.17track.net/en#nums='+encodeURIComponent(raw);
+ }
+ function open(target){
+   opener=target;
+   bar.querySelectorAll('input[type=hidden]').forEach(x=>x.remove());
+   const source=target.closest('.querybox');
+   for(const el of source?.querySelectorAll('input[type=hidden],select[name=sort]')||[]){
+     const copy=document.createElement('input');copy.type='hidden';copy.name=el.name;copy.value=el.value;bar.append(copy);
+   }
+   input.value=document.querySelector('.querybox input[type=search]')?.value||'';
+   panel.showModal();input.focus();update();
+ }
+ document.querySelectorAll('.querybox').forEach(form=>{
+   const field=form.querySelector('input[type=search]');
+   field.setAttribute('aria-haspopup','dialog');
+   form.addEventListener('click',ev=>{
+     if(ev.target.closest('select'))return;
+     ev.preventDefault();open(ev.target.closest('input,a,button')||field);
+     if(ev.target.closest('.camera'))file.click();
+   });
+   form.addEventListener('submit',e=>{e.preventDefault();open(field)});
+   field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(field)}});
+ });
+ panel.querySelector('[data-camera]').onclick=()=>file.click();
+ panel.querySelector('[data-close]').onclick=()=>panel.close();
+ panel.addEventListener('close',()=>opener?.focus());
+ panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
+ file.addEventListener('change',e=>{
+   if(file.onchange)return;
+   const first=file.files[0];e.stopImmediatePropagation();useImage(first);
+ },true);
+ document.addEventListener('paste',e=>{
+   if(!panel.open)return;
+   const img=Array.from(e.clipboardData?.items||[]).find(x=>x.type.startsWith('image/'));
+   if(img){e.preventDefault();e.stopImmediatePropagation();useImage(img.getAsFile())}
+ },true);
+ panel.addEventListener('dragover',e=>e.preventDefault());
+ panel.addEventListener('drop',e=>{e.preventDefault();e.stopImmediatePropagation();useImage(e.dataTransfer.files[0])},true);
+ panel.querySelector('[data-compare]').onclick=()=>{compare=true;input.focus();input.placeholder=panel.querySelector('[data-paste]').textContent;update()};
+ panel.querySelector('[data-convert]').onclick=()=>{compare=false;input.focus();input.placeholder='https://weidian.com/item.html?itemID=…';update()};
+ panel.querySelector('[data-paste]').onclick=async()=>{
+   input.focus();input.placeholder=panel.querySelector('[data-paste]').innerText;
+   try{const raw=await navigator.clipboard.readText();if(raw){input.value=raw.trim();update()}}catch{}
+ };
+ input.addEventListener('input',update);
+ bar.addEventListener('submit',()=>{const item=listing(input.value.trim());if(item)input.value=item.id});
+ panel.addEventListener('keydown',e=>{
+   if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+   const list=[input,...Array.from(panel.querySelectorAll('a[href]')).filter(a=>a.offsetWidth)];
+   e.preventDefault();const dir=e.key==='ArrowDown'?1:-1;
+   list[(Math.max(0,list.indexOf(document.activeElement))+dir+list.length)%list.length].focus();
+ });
+})();

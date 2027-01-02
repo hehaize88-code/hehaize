@@ -1,3 +1,4 @@
+import {finder,finderCopy} from './finder.mjs';
 import {renderEditorial, editorialNav} from './editorial.mjs';
 import {mobileGrid} from './mobile.mjs';
 import {origin,machineRoute,seo} from './production.mjs';
@@ -5,7 +6,7 @@ import {catalog,detail} from './catalog.mjs';
 import {dict,langs} from './locales.mjs';
 import {translateNames,sourceCatalogQuery} from './translation.mjs';
 import {brandLogo,brandIcon,currencyPicker,fxPrice,fxRoute,fxScripts,fxCredit} from './brandfx.mjs';
-import {renderProductDetail} from './product.mjs';
+import {pdAgentLinks,renderProductDetail} from './product.mjs';
 import {imageSearchPage,imageSearchLabel,visualResponse} from './visual.mjs';
 import {brand,allowSeller,remoteTranslation} from './settings.mjs';
 
@@ -69,16 +70,30 @@ async function renderSite(url,request) {
    const hidden=[['cat',cat],['q',q],['sort',sort]].filter(([,v])=>v).map(([k,v])=>'<input type="hidden" name="'+k+'" value="'+escape(v)+'">').join('');
    const paging='<form class="paging" action="'+sheet+'">'+sizeField+hidden+(page>1?'<a href="'+browseTo({page:page-1})+'">'+t.prev+'</a>':'')+'<label>'+t.page+' <input type="number" name="page" min="1" max="'+pages+'" value="'+page+'"> / '+pages+'</label> <button>'+t.go+'</button>'+(page<pages?'<a href="'+browseTo({page:page+1})+'">'+t.next+'</a>':'')+'</form>';
    if(isHome){
-    body='<section class="landing"><div><h1>'+escape(t.headline)+'</h1><p>'+escape(t.intro)+'</p>'+form(true)+'<a href="'+sheet+'">'+escape(t.browse)+' · '+total+'</a></div><div class="featured"><h2>'+escape(t.latest)+'</h2><div class="leadcards">'+cards.slice(0,3).join('')+'</div></div></section>'+chips+'<div class="grid">'+cards.slice(3).join('')+'</div>';
+    const copy=finderCopy(lang)[4],guideLang=lang==='zh'?'zh':'en';
+    const guideBase='/'+guideLang+'/articles/';
+    const reading='<nav class="finder-guide-links">'+(lang==='zh'||lang==='en'?'<a href="'+guideBase+'rizzitgo-qc-photos/">'+(lang==='zh'?'如何看 QC 验货图':'How to read QC photos')+'</a><a href="'+guideBase+'rizzitgo-shipping-cost-estimate/">'+(lang==='zh'?'估算包裹运费':'Estimate shipping costs')+'</a>':'')+'</nav>';
+    title=t.headline+' · '+imageLabel+' & QC';
+    body='<section class="landing"><div><h1>'+escape(t.headline)+'</h1><p>'+escape(copy)+'</p>'+form(true)+'<a href="'+sheet+'">'+escape(t.browse)+' · '+total+'</a>'+reading+'</div><div class="featured"><h2>'+escape(t.latest)+'</h2><div class="leadcards">'+cards.slice(0,3).join('')+'</div></div></section>'+chips+'<div class="grid">'+cards.slice(3).join('')+'</div>';
    }
    else body='<section class="sheet"><div class="bar"><h1>'+escape(t.headline)+'</h1><strong>'+escape(t.items)+' · '+rangeText+'</strong></div>'+form()+chips+paging+(cards.length?mobileGrid(cards,t.items,offset):'<p>'+escape(t.empty)+'</p>')+paging+'</section>';
   }
  }catch(error){status=error.status===404?404:503;title=status===404?t.empty:t.unavailable;body='<section class="notice"><h1>'+escape(title)+'</h1><a href="'+escape(url.pathname+url.search)+'">'+t.retry+'</a> · <a href="'+sheet+'">'+t.back+'</a></section>'}
- const html='<!doctype html><html lang="'+lang+'"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo(lang,url.pathname)+'<title>'+escape(title)+'</title>'+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+mobileCss+'</style><body >'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+fxCredit+'</footer>'+fxScripts()+'</body></html>';
+ const html='<!doctype html><html lang="'+lang+'"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">'+seo(lang,url.pathname)+'<title>'+escape(title)+'</title>'+(isHome?'<meta name="description" content="'+escape(finderCopy(lang)[4])+'">':'')+brandIcon+detectViewport+'<style>'+baseCss+'\n'+productCss+mobileCss+'</style><body >'+head+'<main>'+body+'</main><footer>'+escape(t.headline)+' · '+fxCredit+'</footer>'+fxScripts()+(status===200&&(isSheet||isHome)?finder(lang,t,escape,camera):'')+'</body></html>';
  return new Response(html,{status,headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':status===200?'public,max-age=30':'no-store','Vary':'User-Agent'}});
 }
 export default {async fetch(request,env){const url=new URL(request.url);if(url.origin!==origin)return Response.redirect(origin+url.pathname+url.search,308);
  if(url.pathname==='/')return Response.redirect(origin+'/en/'+url.search,308);
+ if(url.pathname==='/finder-agents.json'){
+   const id=url.searchParams.get('id');
+   if(!/^\d{6,16}$/.test(id||''))return Response.json([],{status:400});
+   try{
+     const data=await catalog({q:id});const candidate=data.items[0];
+     if(!candidate)return Response.json([]);
+     const product=await detail(candidate.path);
+     return Response.json(product.id===id?pdAgentLinks(product):[],{headers:{'Cache-Control':'public,max-age=300'}});
+   }catch{return Response.json([],{status:503})}
+ }
  const machine=await machineRoute(url.pathname);if(machine)return machine;
  const legacy=url.searchParams.get('item');if(legacy&&/^\/[a-z0-9-]+\/\d+\.html$/.test(legacy)){const lang=url.pathname.split('/')[1];if(Object.hasOwn(langs,lang)){url.pathname='/'+lang+'/item'+legacy;url.searchParams.delete('item');return Response.redirect(url.href,308)}}
  if(!/^\/(?:_visual\/|currency\.js$|exchange-rates\.json$|favicon\.ico$)/.test(url.pathname)){const path=url.pathname.split('/');if(!Object.hasOwn(langs,path[1])||!/^\/[a-z]{2}\/(?:spreadsheet\/|image-search\/|faq\/|articles\/(?:[a-z0-9-]+\/)?|item\/[a-z0-9-]+\/\d+\.html)?$/.test(url.pathname))return new Response('Page not found',{status:404})}
