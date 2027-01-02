@@ -20,6 +20,8 @@ const worker = [
 
   define('favicon',fs.readFileSync('src/brand/favicon.png').toString('base64')),
   define('visualLibrary',read('visual-library.mjs')),
+  define('finderClient',read('finder-client.js')),
+  define('currencyClient',read('currency-client.js')),
   define('visualClient',read('visual-client.js')),
   ...modules.map(read)
 ];

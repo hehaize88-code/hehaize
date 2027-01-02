@@ -22,8 +22,8 @@ export default {async fetch(request){const incoming=new URL(request.url);if(inco
 const seo=seoRoute(incoming);if(seo)return seo;const u=new URL(request.url),[l,route,...rest]=u.pathname.split('/').filter(Boolean);
 if(u.pathname==='/exchange-rates.json')return ratesResponse();
 if(u.pathname==='/finder-agents.json')return finderAgents(u);
-if(u.pathname==='/finder.js')return new Response('('+mountFinder.toString()+')()', {headers:{'Content-Type':'application/javascript;charset=utf-8'}});
-if(u.pathname==='/currency.js')return new Response('('+moneyScript.toString()+')()',{headers:{'content-type':'application/javascript;charset=utf-8'}});
+if(u.pathname==='/finder.js')return new Response(finderClient, {headers:{'Content-Type':'application/javascript;charset=utf-8'}});
+if(u.pathname==='/currency.js')return new Response(currencyClient,{headers:{'content-type':'application/javascript;charset=utf-8'}});
 if(u.pathname==='/favicon.png')return new Response(Uint8Array.from(atob(favicon),c=>c.charCodeAt(0)),{headers:{'content-type':'image/png'}});
 if(u.pathname.startsWith('/_visual/'))return visualResponse(request);
 if(!l)return Response.redirect(u.origin+'/en/',308);
