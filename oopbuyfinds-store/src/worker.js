@@ -4,7 +4,12 @@ const register='https://oopbuy.com/register?inviteCode=U68CWQBN5';
 const decode=s=>String(s??'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=s=>decode(String(s??'').replace(/<[^>]+>/g,'')).trim();
-function media(s){try{const u=new URL(decode(s),origin);return u.origin===origin ? u.href:''}catch{return ''}}
+function media(s){if(!s)return '';
+ try{
+  const u=new URL(decode(s),origin);
+  const allowed=['cnbuycha.com','www.cnbuycha.com','qcfinder.eu','r2.qcitems.com'].includes(u.hostname)||u.hostname.endsWith('.geilicdn.com');
+  return allowed&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:'';
+ }catch{return ''}}
 const productPath=/^\/[a-z-]+\/\d+\.html$/;
 async function read(path){const res=await fetch(origin+path,{cf:{cacheTtl:180,cacheEverything:true},signal:AbortSignal.timeout(18000)});if(!res.ok)throw new Error(String(res.status));return res.text()}
 function cards(h){return [...h.matchAll(/<article\b[^>]*class="[^"]*product-card[^"]*"[^>]*>([\s\S]*?)<\/article>/g)].map(([,s])=>({path:s.match(/href="([^"]+)"/)?.[1],name:text(s.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1]),img:media(s.match(/<img[^>]*src="([^"]+)"/)?.[1]),price:s.match(/class="product-price"[^>]*>([\d.]+)/)?.[1]})).filter(p=>productPath.test(p.path)&&p.name)}
@@ -40,7 +45,7 @@ function layout(u,l,heading,body,status=200){
 }
 function search(l,q=''){const t=messages[l];return '<form class=find action="/'+l+'/spreadsheet/"><input type=search name=q value="'+e(q)+'" aria-label="'+e(t[8])+'" placeholder="'+e(t[8])+'"><a class=camera href="/'+l+'/image-search/" aria-label="'+e(imageSearchLabel(l))+'" title="'+e(imageSearchLabel(l))+'"><svg aria-hidden=true width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.6"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx=12 cy=13 r="3.6"/></svg></a><button class=go>'+e(t[9])+'</button></form>'}
 function chipList(l,cat){const labels=messages[l][13].split('|');return '<div class=chips>'+cats.map((c,i)=>'<a class="chip '+(cat===c?'active':'')+'" href="/'+l+'/spreadsheet/?category='+c+'">'+e(labels[i])+'</a>').join('')+'</div>'}
-function tile(p,l){return '<a class=tile href="/'+l+'/product'+p.path+'"><img loading=lazy src="'+e(p.img)+'" alt="'+e(title(p.name,l,p.path))+'"><h3>'+e(title(p.name,l,p.path))+'</h3><span class=price>'+money(p.price,l)+'</span></a>'}
+function tile(p,l){return '<a class=tile href="/'+l+'/product'+p.path+'"><img loading=lazy referrerpolicy=no-referrer src="'+e(p.img)+'" alt="'+e(title(p.name,l,p.path))+'"><h3>'+e(title(p.name,l,p.path))+'</h3><span class=price>'+money(p.price,l)+'</span></a>'}
 function pages(u,p,max,t){const link=n=>{let v=new URLSearchParams(u.search);v.set('page',n);return '?'+e(v)};return '<div class=pages>'+(p>1?'<a href="'+link(p-1)+'">'+e(t[25])+'</a>':'')+'<form>'+[...u.searchParams].filter(([k])=>['q','category'].includes(k)).map(([k,v])=>'<input type=hidden name="'+k+'" value="'+e(v)+'">').join('')+'<input aria-label="'+e(t[1])+'" type=number min=1 max="'+max+'" name=page value="'+p+'"> / '+max+' <button>'+e(t[37])+'</button></form>'+(p<max?'<a href="'+link(p+1)+'">'+e(t[26])+'</a>':'')+'</div>'}
 export default {async fetch(request){const u=new URL(request.url),[l,route,...rest]=u.pathname.split('/').filter(Boolean);
 if(u.protocol!=='https:'){u.protocol='https:';return Response.redirect(u.href,308);}

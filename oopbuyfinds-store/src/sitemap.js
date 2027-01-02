@@ -4,12 +4,12 @@ async function productPaths(){
   if(Date.now()<refreshAfter)return activePaths;
   if(!refreshInFlight)refreshInFlight=(async()=>{
     try{
-      const response=await fetch('https://cnbuycha.com/sitemap.xml',{signal:AbortSignal.timeout(4000),cf:{cacheEverything:true,cacheTtl:3600}});
+      const response=await fetch('https://cnbuycha.com/sitemap.xml',{signal:AbortSignal.timeout(10000),cf:{cacheEverything:true,cacheTtl:300}});
       if(!response.ok)throw Error('Catalogue unavailable');
       const xml=await response.text();
       const paths=[...xml.matchAll(/<loc>https:\/\/cnbuycha\.com(\/[a-z-]+\/\d+\.html)<\/loc>/g)].map(match=>match[1]);
       if(paths.length&&xml.trim().endsWith('</urlset>'))activePaths=[...new Set(paths)].sort();
-      refreshAfter=Date.now()+3600000;
+      refreshAfter=Date.now()+300000;
     }catch{refreshAfter=Date.now()+60000}
     finally{refreshInFlight=null}
   })();
@@ -20,7 +20,7 @@ async function sitemapResponse(path){
  const ns=' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',prefix='<?xml version="1.0" encoding="UTF-8"?>';
  let xml;
  if(path==='/sitemap.xml'){
-   xml='<sitemapindex'+ns+'>'+Object.keys(locales).map(l=>'<sitemap><loc>'+siteRoot+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'</sitemapindex>';
+   xml='<sitemapindex'+ns+'>'+Object.keys(locales).map(l=>'<sitemap><loc>'+siteRoot+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'<sitemap><loc>'+siteRoot+'/sitemap-field-notes.xml</loc></sitemap></sitemapindex>';
  }else{
    const l=path.slice(9,-4);
    if(!Object.hasOwn(locales,l))return new Response('Not found',{status:404});

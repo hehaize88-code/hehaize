@@ -1,0 +1,44 @@
+name: Oopbuy Finds image and sitemap sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/oopbuyfinds-store.yml'
+      - 'oopbuyfinds-store/sync/*.py'
+permissions:
+  contents: write
+concurrency:
+  group: oopbuyfinds-store-catalog
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: oopbuyfinds-store
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            oopbuyfinds-store
+
+      - name: Build and verify images and sitemap source
+        env:
+          THREADS: '12'
+        run: |
+          python3 -m pip install --quiet requests beautifulsoup4 pillow
+          python3 -u sync/sync.py
+      - name: Publish only verified index assets
+        run: |
+          git add -- published/
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Sync Oopbuy Finds catalog and visual index"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
