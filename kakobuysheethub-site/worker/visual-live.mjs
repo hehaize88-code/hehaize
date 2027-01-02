@@ -214,7 +214,7 @@ export function withLiveVisual(site){
       if(p==='/api/image-index'){
         const m=await catalog();return json({...m,total:m.indexedProductCount,images:m.indexedImageCount,updated:m.updatedAt,manifest:base+'/manifest.json'});
       }
-      if(p.startsWith(base+'/assets/')&&/^\/assets\/visual-index\/[a-f0-9]{16}\/(0\.bin|titles\.json)$/.test(p.slice(base.length))){
+      if(p.startsWith(base+'/assets/')&&/^\/assets\/visual-index\/[a-f0-9]{16}\/(\d{1,4}\.bin|titles\.json)$/.test(p.slice(base.length))){
         const r=await get(p.slice(base.length));
         return new Response(req.method==='HEAD'?null:r.body,{headers:{'content-type':p.endsWith('.bin')?'application/octet-stream':'application/json','cache-control':'public,max-age=31536000,immutable'}});
       }
