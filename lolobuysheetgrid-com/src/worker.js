@@ -25,7 +25,7 @@ if(u.pathname==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisa
 if(/^\/sitemap(?:-[a-z]+)?\.xml$/.test(u.pathname))return sitemap(u.pathname);
 if(u.pathname==='/exchange-rates.json')return ratesResponse();
 if(['/logo.png','/favicon.ico','/favicon.png'].includes(u.pathname))return new Response(Uint8Array.from(atob(u.pathname==='/logo.png'?logo:favicon),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png','Cache-Control':'public,max-age=86400'}});
-if(u.pathname==='/currency.js')return new Response('('+moneyScript.toString()+')()',{headers:{'content-type':'application/javascript;charset=utf-8'}});
+if(u.pathname==='/currency.js')return new Response(currencyClient,{headers:{'content-type':'application/javascript;charset=utf-8'}});
 if(u.pathname.startsWith('/_visual/'))return visualResponse(request);
 if(!l)return Response.redirect(u.origin+'/en/',302);
 if(['style.css','robots.txt'].includes(l)){return new Response(l==='style.css'?css:'User-agent: *\nDisallow: /',{headers:{'Content-Type':l==='style.css'?'text/css':l.endsWith('svg')?'image/svg+xml':'text/plain'}})}

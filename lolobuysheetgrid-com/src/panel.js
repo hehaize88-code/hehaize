@@ -35,6 +35,7 @@ const panelClient=String.raw`(()=>{
  document.addEventListener('keydown',ev=>{
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();open(document.body)}
    if(!d.open&&ev.key==='Enter'&&document.activeElement.closest('.find')){ev.preventDefault();open(document.activeElement);return}
+   if(d.open&&ev.key==='Escape'){ev.preventDefault();d.close();return}
    if(!d.open||!['ArrowUp','ArrowDown'].includes(ev.key))return;
    const links=[...d.querySelectorAll('.suggest a,.links a')],idx=links.indexOf(document.activeElement);
    ev.preventDefault();links[(idx<0?(ev.key==='ArrowDown'?0:links.length-1):(idx+(ev.key==='ArrowDown'?1:-1)+links.length)%links.length)].focus();
