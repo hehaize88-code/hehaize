@@ -1,5 +1,5 @@
 const origin='https://cnbuycha.com';
-const publicSellerStyles=false;
+const publicSellerStyles=true;
 messages.zh[1]='商品表';messages.zh[8]='搜索商品名称、商品 ID 或链接';messages.zh[3]='购买指南';messages.zh[11]='最新商品';messages.en[3]='Buying guide';
 const register='https://hipobuy.com/register';
 const decode=s=>String(s??'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');

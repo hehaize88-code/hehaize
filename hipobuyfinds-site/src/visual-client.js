@@ -6,7 +6,7 @@ function launchVisualSearch() {
   let active,selected;
   fetch('/_visual/catalog-image-index.json').then(r=>r.ok?r.json():null).then(m=>{
     if(m?.source==='https://cnbuycha.com'&&m.version===3){
-      const count=m.galleryImageCount+(includeStyles?m.styleImageCount:0);
+      const count=m.galleryImageCount+(m.sellerImageCount||0)+(includeStyles?m.styleImageCount:0);
       const counts=el('coverage').closest('section').dataset;
       const format=new Intl.NumberFormat(lang);
       el('coverage').textContent=counts.countLabel+' · '+format.format(m.indexedProductCount)+'　'+counts.photoLabel+' · '+format.format(count);
@@ -16,7 +16,7 @@ function launchVisualSearch() {
   function imageURL(value) {
     try {
       const u=new URL(value,'https://cnbuycha.com');
-      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||u.hostname.endsWith('.geilicdn.com')))return u.href;
+      if(u.protocol==='https:' && !u.username && !u.password && !u.port && (u.hostname==='cnbuycha.com'||u.hostname==='www.cnbuycha.com'||['qcfinder.eu','r2.qcitems.com','qc-checker.com'].includes(u.hostname)||u.hostname.endsWith('.geilicdn.com')))return u.href;
     }catch{}
     return '';
   }
@@ -66,7 +66,7 @@ function launchVisualSearch() {
         const url=imageURL(p.image);if(!url || !/^\/[a-z0-9-]+\/\d+\.html$/i.test(p.path))return;
         const a=document.createElement('a'),holder=document.createElement('div'),img=new Image(),name=document.createElement('div');
         a.className='tile';a.href='/'+lang+'/product'+p.path+'?'+new URLSearchParams({match:url});
-        holder.className='frame';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
+        holder.className='frame';img.referrerPolicy='no-referrer';img.src=url;img.loading='lazy';img.alt='';holder.append(img);
         name.className='name';name.textContent=titles[index];a.append(holder,name);results.append(a);
       });
     }catch(error){if(!signal.aborted){status.textContent=words[decoded?8:10];retry.hidden=!decoded;}}

@@ -116,7 +116,7 @@ export async function compactSearch(manifest, query, get, onProgress, limit, inc
         paths.add(path);
         let best = null;
         for (const [image,hash,color,kind] of images) {
-          if (kind !== 'source' && !(includeStyles && kind === 'style')) continue;
+          if (kind !== 'source' && kind !== 'gallery' && !(includeStyles && kind === 'style')) continue;
           searched++;
           const score = scorePhoto(hash, color, features);
           if (!best || score < best.score) {

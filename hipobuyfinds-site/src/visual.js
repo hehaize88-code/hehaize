@@ -2,7 +2,8 @@ const visualLabels = {"en":["Search by image","Search product, detail and style 
 
 const visualPrefix = '/_visual';
 const visualRepo = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/cssbuychina-net';
-const visualMirror = 'https://cssbuychina.net';
+const publishedIndex = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/oopbuyfinds-store/published';
+const sharedAssets = 'https://raw.githubusercontent.com/hehaize88-code/hehaize/main/oopbuysheethub-store/published';
 
 function imageSearchLabel(lang) {
   return (visualLabels[lang] || visualLabels.en)[0];
@@ -10,7 +11,7 @@ function imageSearchLabel(lang) {
 
 function imageSearchPage(lang) {
   const words=visualLabels[lang] || visualLabels.en;
-  return '<section class="vis" data-styles="'+String(publicSellerStyles)+'" data-count-label="'+e(messages[lang][13].split('|')[0])+'" data-photo-label="' + e(messages[lang][23]) + '"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{position:relative;display:inline-block;border-radius:24px;background:#2d5581;color:white;padding:10px 22px;font-weight:650;cursor:pointer}.vis label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.vis label:focus-within{outline:3px solid #a62474;outline-offset:3px}.vis h1{margin-bottom:10px}.vis .drop{margin-top:18px}.vis .catalog-coverage{margin-top:12px;color:#5a5462;font-size:.9rem}.vis .name{margin-top:8px;font-weight:600}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p class="catalog-coverage" id="visual-coverage"></p><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=3"></script></section>';
+  return '<section class="vis" data-styles="'+String(publicSellerStyles)+'" data-count-label="'+e(messages[lang][13].split('|')[0])+'" data-photo-label="' + e(messages[lang][23]) + '"><style>.vis{padding:28px 0}.vis h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.05em;margin:0}.vis .drop{display:grid;gap:8px;justify-items:center;border:2px dashed #b6bdc4;background:#fff;border-radius:12px;padding:24px 12px;text-align:center}.vis .drop.over{border-color:currentColor}.vis input:focus-visible+span{outline:3px solid #5180ff}.vis #visual-preview{width:85px;height:85px;object-fit:contain}.vis progress{width:min(100%,400px)}.vis .grid{margin-top:18px}.vis label{position:relative;display:inline-block;border-radius:24px;background:#2d5581;color:white;padding:10px 22px;font-weight:650;cursor:pointer}.vis label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.vis label:focus-within{outline:3px solid #a62474;outline-offset:3px}.vis h1{margin-bottom:10px}.vis .drop{margin-top:18px}.vis .catalog-coverage{margin-top:12px;color:#5a5462;font-size:.9rem}.vis .name{margin-top:8px;font-weight:600}.vis button[hidden],.vis [hidden]{display:none}</style><h1>'+words[0]+'</h1><p>'+words[1]+'</p><div class="drop" id="visual-drop"><img hidden id="visual-preview" alt=""><label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="visual-file" class="sr"><span class="action">'+words[2]+'</span></label><div>'+words[3]+'</div></div><p class="catalog-coverage" id="visual-coverage"></p><p role="status" id="visual-status"></p><progress hidden id="visual-progress"></progress> <button hidden id="visual-retry" type="button">'+words[4]+'</button><div class="grid" id="visual-results"></div><script id="visual-labels" type="application/json">'+JSON.stringify(words).replace(/</g,'\\u003c')+'</script><script type="module" src="/_visual/search.mjs?v=5"></script></section>';
 }
 
 
@@ -35,7 +36,8 @@ async function visualResponse(request) {
   }
   const manifest=pathname==='/catalog-image-index.json';
   if(!manifest && !/^\/assets\/visual-index\/[a-f0-9]{16}\/(?:titles\.json|\d{1,4}\.bin)$/.test(pathname))return new Response('',{status:404});
-  for(const base of [visualRepo,visualMirror]){
+  const origins=manifest ? [publishedIndex] : pathname.startsWith('/assets/visual-index/7996f0e6fed508e9/') ? [visualRepo] : [publishedIndex,sharedAssets];
+  for(const base of origins){
     try{
       const response=await fetch(base+pathname,{headers:{Accept:'*/*'},cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':manifest?300:604800,'400-599':0}}});
       if(!response.ok || (response.headers.get('Content-Type')||'').includes('text/html'))continue;

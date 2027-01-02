@@ -20,7 +20,7 @@ async function sitemap(path){
  const ns=' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',prefix='<?xml version="1.0" encoding="UTF-8"?>';
  let xml;
  if(path==='/sitemap.xml'){
-   xml='<sitemapindex'+ns+'>'+Object.keys(locales).map(l=>'<sitemap><loc>'+publicOrigin+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'</sitemapindex>';
+   xml='<sitemapindex'+ns+'>'+Object.keys(locales).map(l=>'<sitemap><loc>'+publicOrigin+'/sitemap-'+l+'.xml</loc></sitemap>').join('')+'<sitemap><loc>'+publicOrigin+'/sitemap-field-notes.xml</loc></sitemap></sitemapindex>';
  }else{
    const l=path.slice(9,-4);
    if(!Object.hasOwn(locales,l))return new Response('Not found',{status:404});

@@ -26,14 +26,14 @@ function bindSearchPanel([w,v,hint,go,empty,retry,copied]){
  vis.hidden=false
  if(!vis.firstChild){
  const section=document.createElement('section')
- section.className='vis';section.dataset.styles='false';section.dataset.countLabel=w[3];section.dataset.photoLabel=v[0]
+ section.className='vis';section.dataset.styles='true';section.dataset.countLabel=w[3];section.dataset.photoLabel=v[0]
  section.innerHTML='<div id="visual-drop"><img id="visual-preview" hidden alt=""><input hidden type=file id="visual-file"></div><div id="visual-coverage"></div><p id="visual-status"></p><progress id="visual-progress" hidden></progress><button id="visual-retry" hidden></button><div class="grid" id="visual-results"></div><div hidden id="visual-labels"></div>'
  section.querySelector('#visual-labels').textContent=JSON.stringify(v);section.querySelector('button').textContent=v[4];vis.append(section)
  }
  }
  const target=document.getElementById('visual-file'),dt=new DataTransfer();dt.items.add(file);target.files=dt.files
  target.dispatchEvent(new Event('change'))
- if(!own){try{await import('/_visual/search.mjs?v=4')}catch{out.textContent=v[8];add(v[0],base+'image-search/')}}
+ if(!own){try{await import('/_visual/search.mjs?v=5')}catch{out.textContent=v[8];add(v[0],base+'image-search/')}}
  }
  pick.onchange=()=>{photo(pick.files[0]);pick.value=''}
  d.ondragover=ev=>{ev.preventDefault();d.classList.add('drag')}
