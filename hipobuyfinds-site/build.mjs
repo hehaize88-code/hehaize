@@ -21,6 +21,8 @@ const worker = [
   define('favicon',fs.readFileSync('src/brand/favicon.png').toString('base64')),
   define('visualLibrary',read('visual-library.mjs')),
   define('searchPanelClient',read('search-panel-client.js')),
+  define('currencyClient',read('currency-client.js')),
+  define('productClient',read('product-client.js')),
   define('visualClient',read('visual-client.js')),
   define('logo',fs.readFileSync('src/brand/logo.png').toString('base64')),
   define('seed', JSON.parse(read('rates.json'))),
