@@ -4,7 +4,13 @@ const register='https://oopbuy.com/register?inviteCode=U68CWQBN5';
 const decode=s=>String(s??'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const text=s=>decode(String(s??'').replace(/<[^>]+>/g,'')).trim();
-function media(s){try{const u=new URL(decode(s),origin);return u.origin===origin ? u.href:''}catch{return ''}}
+function media(value){
+ if(!value)return '';
+ try{
+  const url=new URL(decode(value),origin);
+  return url.protocol==='https:'&&!url.username&&!url.password&&!url.port?url.href:'';
+ }catch{return ''}
+}
 const productPath=/^\/[a-z-]+\/\d+\.html$/;
 async function read(path){const res=await fetch(origin+path,{cf:{cacheTtl:180,cacheEverything:true},signal:AbortSignal.timeout(18000)});if(!res.ok)throw new Error(String(res.status));return res.text()}
 function cards(h){return [...h.matchAll(/<article\b[^>]*class="[^"]*product-card[^"]*"[^>]*>([\s\S]*?)<\/article>/g)].map(([,s])=>({path:s.match(/href="([^"]+)"/)?.[1],name:text(s.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1]),img:media(s.match(/<img[^>]*src="([^"]+)"/)?.[1]),price:s.match(/class="product-price"[^>]*>([\d.]+)/)?.[1]})).filter(p=>productPath.test(p.path)&&p.name)}
