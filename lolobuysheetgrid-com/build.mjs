@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import {gzipSync} from 'node:zlib';
 const read = name => fs.readFileSync('src/' + name, 'utf8');
 const define = (name, value) => 'const ' + name + ' = ' + JSON.stringify(value) + ';';
-const modules = ['data.js', 'currency.js', 'localization.js', 'detail-upgrade.js', 'visual.js', 'production.js', 'editorial.js', 'worker.js'];
+const modules = ['data.js', 'currency.js', 'localization.js', 'detail-upgrade.js', 'visual.js', 'production.js', 'editorial.js', 'panel.js', 'worker.js'];
 const styles = ['style.css', 'detail-upgrade.css','piko.css'];
 const articleSlugs = 'spreadsheet image-search weidian-links warehouse-qc shipping-estimate parcel-consolidation size-guide price-and-currency first-order after-sales'.split(' ');
 const editionLabels = JSON.parse(fs.readFileSync('content/labels.json', 'utf8'));
