@@ -58,12 +58,12 @@ const panelClient=String.raw`(()=>{
  d.addEventListener('click',ev=>{if(ev.target===d){const r=d.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close()}});
  d.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>file.click());
  d.querySelector('[data-link]').onclick=async()=>{q.focus();try{const value=await navigator.clipboard.readText();if(value.trim())q.value=value.trim()}catch{}};
- function searchFile(photo){
+ function searchFile(photo,sourceURL){
    if(!photo)return;
    const template=d.querySelector('template'),results=d.querySelector('#finder-results');
    if(template&&!results.firstChild)results.append(template.content.cloneNode(true));
    const input=document.getElementById('visual-file');if(!input)return;
-   const transfer=new DataTransfer();transfer.items.add(photo);input.files=transfer.files;
+   const transfer=new DataTransfer();transfer.items.add(photo);input.files=transfer.files;input.dataset.sourceUrl=sourceURL||'';
    if(!template)d.close();
    input.dispatchEvent(new Event('change',{bubbles:true}));
    if(template&&!results.dataset.started){results.dataset.started='1';const module=document.createElement('script');module.type='module';module.src='/_visual/search.mjs?v=3';results.append(module)}
@@ -71,6 +71,6 @@ const panelClient=String.raw`(()=>{
  }
  file.onchange=()=>{searchFile(file.files[0]);file.value=''};
  d.ondragover=ev=>ev.preventDefault();
- d.ondrop=ev=>{ev.preventDefault();searchFile(ev.dataTransfer.files[0])};
- document.addEventListener('paste',ev=>{if(!d.open)return;const item=[...ev.clipboardData.items].find(v=>v.type.startsWith('image/'));if(item){ev.preventDefault();ev.stopImmediatePropagation();searchFile(item.getAsFile())}},true);
+ d.ondrop=ev=>{ev.preventDefault();searchFile(ev.dataTransfer.files[0],ev.dataTransfer.getData('text/uri-list').split(/\r?\n/)[0])};
+ document.addEventListener('paste',ev=>{if(!d.open)return;const item=[...ev.clipboardData.items].find(v=>v.type.startsWith('image/'));if(item){ev.preventDefault();ev.stopImmediatePropagation();searchFile(item.getAsFile(),ev.clipboardData.getData('text/uri-list'))}},true);
 })();`;
